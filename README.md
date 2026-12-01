@@ -1,8 +1,9 @@
 # ORBITAL — live satellite tracker
 
-A 3D real-time visualization of every active satellite in the public catalog
-plus the three big fragmentation-event debris clouds (~18,000 objects),
-rendered on a CesiumJS globe with live SGP4 propagation.
+A 3D real-time visualization of everything tracked in Earth orbit — about
+17,000 active satellites to begin with, and the inactive satellites, rocket
+bodies and debris (over 30,000 objects in all) one tick away — rendered on a
+CesiumJS globe with live SGP4 propagation.
 
 ## Quick start
 
@@ -43,7 +44,7 @@ connection (from the cached shell and the cached element sets).
 | Zoom | scroll / pinch |
 | Tilt | middle-drag or ctrl-drag |
 | Select satellite | click a point |
-| What the dots are | blue / violet / yellow / orange: **active satellites** by orbit (LEO / MEO / GEO / HEO); pink: **inactive satellites**; green: **rocket bodies**; grey: **debris** and objects not yet identified. Each has a legend row with a live count and a switch. Headline counts (the first-visit card, the timeline, capture mode) count active satellites only |
+| What the dots are | blue / violet / yellow / orange: **active satellites** by orbit (LEO / MEO / GEO / HEO); pink: **inactive satellites**; green: **rocket bodies**; grey: **debris** and objects not yet identified. Each has a legend row with a live count and a switch. The globe opens with the active satellites only; the other three kinds start switched off, and a visitor's choice of them is kept on their device (`src/legend-prefs.js`). Headline counts (the first-visit card, the timeline, capture mode) count active satellites only |
 | Search | `/` or click the search box (name or NORAD ID) |
 | Deselect / close | `Esc` or click empty space |
 | First visit | a small starter card beside the globe (never over it): the live satellite count, and three ways in — **Find the Space Station**, **Watch 1957 → today**, **Take the tour**. It goes away for good once you pick a satellite, press one of its buttons or use the top bar (`src/starter.js`) |

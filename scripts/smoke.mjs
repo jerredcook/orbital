@@ -225,6 +225,26 @@ try {
     document.getElementById('tour-next').click();   // → GPS + coverage
     await nap(1200);
     const s3 = { group: O.groups.activeId(), coverage: document.getElementById('toggle-coverage').checked };
+    // The GPS stop must actually show GPS satellites: the camera has to back off
+    // far enough to have the shell in view (it once stayed inside it — an empty globe).
+    await nap(2600);   // the 1.5 s flight, and a frame or two
+    {
+      const scene = O.viewer.scene, w = scene.canvas.clientWidth, h = scene.canvas.clientHeight;
+      let shown = 0, onScreen = 0;
+      for (let i = 0; i < O.catalog.length; i++) {
+        if (!O.swarm._visible[i] || !Number.isFinite(O.lastBuf[3 * i])) continue;
+        shown++;
+        const P = { x: O.lastBuf[3 * i], y: O.lastBuf[3 * i + 1], z: O.lastBuf[3 * i + 2] };
+        const at = scene.cartesianToCanvasCoordinates(P);
+        if (!at || at.x < 0 || at.x > w || at.y < 0 || at.y > h) continue;
+        // …and not behind the Earth: the sight line from the camera must clear the globe.
+        const C = O.viewer.camera.positionWC, d = { x: P.x - C.x, y: P.y - C.y, z: P.z - C.z };
+        const t = Math.max(0, Math.min(1, -(C.x * d.x + C.y * d.y + C.z * d.z) / (d.x * d.x + d.y * d.y + d.z * d.z)));
+        if (Math.hypot(C.x + t * d.x, C.y + t * d.y, C.z + t * d.z) > 6.4e6) onScreen++;
+      }
+      const c = O.viewer.camera.positionWC;
+      s3.gps = { shown, onScreen, cameraKm: Math.round(Math.hypot(c.x, c.y, c.z) / 1000) };
+    }
     O.tour.end();
     await nap(600);
     const done = {
@@ -235,11 +255,56 @@ try {
     };
     return { s1, s2, s3, done };
   });
-  check('tourStarts', tourRes.s1.cardShown && /^1 \/ 12$/.test(tourRes.s1.step) && tourRes.s1.issSelected);
-  check('tourAdvances', tourRes.s2.group === 'starlink' && /^2 \/ 12$/.test(tourRes.s2.step)
+  check('tourStarts', tourRes.s1.cardShown && /^1 \/ 5$/.test(tourRes.s1.step) && tourRes.s1.issSelected);
+  check('tourAdvances', tourRes.s2.group === 'starlink' && /^2 \/ 5$/.test(tourRes.s2.step)
     && tourRes.s3.group === 'gps' && tourRes.s3.coverage);
+  // (The shell fits across the longer side of the window, so on a wide screen some
+  // satellites are above and below the view: at least half must be in plain sight.)
+  check('tourGpsStopShowsTheSatellites', tourRes.s3.gps.shown >= 20 && tourRes.s3.gps.onScreen >= tourRes.s3.gps.shown * 0.5 && tourRes.s3.gps.cameraKm > 40000);
   check('tourEndsClean', tourRes.done.cardHidden && tourRes.done.groupCleared && tourRes.done.coverageOff && !tourRes.done.active);
   R._tour = tourRes;
+
+  // The tour's two parts: the fifth stop is the end of the short tour and
+  // offers both ways on.  Real clicks — these buttons are new.
+  {
+    const card = () => p.evaluate(() => ({
+      step: document.getElementById('tour-step').textContent,
+      next: document.getElementById('tour-next').textContent,
+      stop: !document.getElementById('tour-stop').hidden,
+      hint: !document.getElementById('tour-hint').hidden,
+      shown: !document.getElementById('tour-card').hidden,
+      active: window.__orbital.tour.active,
+    }));
+    const toFifth = async () => {
+      await p.evaluate(() => window.__orbital.tour.start());
+      await sleep(1200);
+      for (let i = 0; i < 4; i++) { await p.locator('#tour-next').click(); await sleep(900); }
+    };
+    await p.evaluate(() => window.__orbital.tour.start());
+    await sleep(1200);
+    const first = await card();
+    await p.evaluate(() => window.__orbital.tour.end());
+    await toFifth();
+    const fifth = await card();
+    await p.locator('#tour-stop').click();
+    await sleep(600);
+    const stopped = await card();
+    const tidy = await p.evaluate(() => ({ timelineOff: !document.getElementById('toggle-timeline').checked, group: window.__orbital.groups.activeId() }));
+    await toFifth();
+    await p.locator('#tour-next').click();
+    await sleep(1500);
+    const sixth = await card();
+    const moon = await p.evaluate(() => window.__orbital.moonView.visible);
+    await p.locator('#tour-close').click();
+    await sleep(900);
+    const closed = await p.evaluate(() => ({ active: window.__orbital.tour.active, moon: window.__orbital.moonView.visible, earth: !document.body.classList.contains('moon-mode') }));
+    R._tourParts = { first, fifth, stopped, tidy, sixth, moon, closed };
+    check('tourShortPartOffersNoExitEarly', !first.stop && !first.hint && /^Next/.test(first.next));
+    check('tourFifthStopOffersBothWays', /^5 \/ 5$/.test(fifth.step) && fifth.stop && fifth.hint && /Moon and planets/.test(fifth.next));
+    check('tourFinishHereEndsItCleanly', !stopped.shown && !stopped.active && tidy.timelineOff && tidy.group === null);
+    check('tourCarriesOnToTheSecondPart', /^1 \/ 7$/.test(sixth.step) && moon && !sixth.stop && !sixth.hint && sixth.active);
+    if (closed.moon) { await p.evaluate(() => window.__orbital.moonView.hide()); await sleep(900); }
+  }
   await p.evaluate(() => { document.getElementById('info-close')?.click(); });   // drop the tour's ISS selection
   await sleep(400);
 
@@ -580,14 +645,20 @@ try {
       const pick = (kind) => o.catalog.findIndex((s, i) => s.kind === kind && Number.isFinite(o.lastBuf[3 * i]) && s.norad < 900000000);
       const label = async (kind) => { const i = pick(kind); if (i < 0) return null; o.selectByIndex(i); await nap(500); const t = document.getElementById('info-regime').textContent; document.getElementById('info-close').click(); await nap(200); return t; };
       out.labels = { SAT: await label('SAT'), DEAD: await label('DEAD'), RB: await label('RB'), DEB: await label('DEB') };
-      // Switching a row off hides exactly that kind.
+      // The globe opens on the working satellites; the other three kinds are
+      // unticked.  A row switches exactly its own kind on and off.
       const shown = (kind) => { let n = 0; const v = o.swarm._visible; for (let i = 0; i < o.catalog.length; i++) if (o.catalog[i].kind === kind && v[i]) n++; return n; };
       const box = document.querySelector('input[data-cat="DEAD"]');
-      const before = { DEAD: shown('DEAD'), SAT: shown('SAT') };
+      const ticks = (cats) => cats.map((c) => document.querySelector(`input[data-cat="${c}"]`).checked);
+      out.opening = { orbits: ticks(['LEO', 'MEO', 'GEO', 'HEO']), others: ticks(['DEAD', 'RB', 'DEB']), SAT: shown('SAT'), DEAD: shown('DEAD'), RB: shown('RB'), DEB: shown('DEB') };
       box.click(); await nap(300);
-      out.toggle = { before, offDead: shown('DEAD'), offSat: shown('SAT') };
+      out.toggle = { onDead: shown('DEAD'), onSat: shown('SAT'), onDeb: shown('DEB'), saved: localStorage.getItem('orbital.show') };
       box.click(); await nap(300);
-      out.toggle.backOn = shown('DEAD');
+      out.toggle.backOff = shown('DEAD');
+      out.toggle.savedAfter = localStorage.getItem('orbital.show');
+      // An object of a hidden kind can still be picked from search or the catalog, and is drawn on its own.
+      const deb = pick('DEB');
+      if (deb >= 0) { o.selectByIndex(deb); await nap(600); out.hiddenKindSelected = { panel: !document.getElementById('infopanel').hidden, dotHidden: !o.swarm._visible[deb], selected: o.selected?.index === deb }; document.getElementById('info-close').click(); await nap(200); }
       return out;
     });
     R._categories = { by: cats.by, legend: cats.legend, labels: cats.labels };
@@ -595,7 +666,12 @@ try {
     check('legendCountsMatchTheCatalogue', cats.legend.active === (cats.by.SAT || 0) && cats.legend.DEAD === (cats.by.DEAD || 0) && cats.legend.RB === (cats.by.RB || 0) && cats.legend.DEB === (cats.by.DEB || 0));
     check('labelsSayWhatAnObjectIs', /NORAD catalog$/.test(cats.labels.SAT || '') && (cats.labels.DEAD === null || /^INACTIVE SATELLITE · /.test(cats.labels.DEAD))
       && (cats.labels.RB === null || /^ROCKET BODY · /.test(cats.labels.RB)) && (cats.labels.DEB === null || /^(DEBRIS|UNIDENTIFIED OBJECT) · /.test(cats.labels.DEB)));
-    check('legendRowHidesItsOwnKindOnly', cats.toggle.offDead === 0 && cats.toggle.offSat === cats.toggle.before.SAT && cats.toggle.backOn === cats.toggle.before.DEAD);
+    R._opening = cats.opening;
+    check('globeOpensOnWorkingSatellitesOnly', cats.opening.orbits.every(Boolean) && !cats.opening.others.some(Boolean)
+      && cats.opening.SAT === (cats.by.SAT || 0) && cats.opening.DEAD === 0 && cats.opening.RB === 0 && cats.opening.DEB === 0);
+    check('legendRowShowsItsOwnKindOnly', cats.toggle.onDead === (cats.by.DEAD || 0) && cats.toggle.onSat === cats.opening.SAT && cats.toggle.onDeb === 0 && cats.toggle.backOff === 0);
+    check('legendChoiceIsRemembered', cats.toggle.saved === '{"DEAD":true,"RB":false,"DEB":false}' && cats.toggle.savedAfter === '{"DEAD":false,"RB":false,"DEB":false}');
+    check('hiddenKindCanStillBeSelected', !cats.hiddenKindSelected || (cats.hiddenKindSelected.panel && cats.hiddenKindSelected.dotHidden && cats.hiddenKindSelected.selected));
   }
 
   // "What is this?" — the About section of the detail panel (src/about.js):

@@ -10,6 +10,25 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.7 — 1 December 2026
+
+Five changes from watching a first-time visitor use Orbital.
+
+- **The globe opens on the working satellites.** It used to open with
+  everything in orbit, about 33,000 dots. Inactive satellites, rocket bodies
+  and debris are now one tick away in the side panel, and your choice of those
+  three is remembered on your device.
+- **The ? button now reads "? Help".** It is the way back to the welcome card,
+  the guided tour and the guide, and it was easy to miss.
+- **The tour has a short version.** The first five stops stay around Earth, and
+  the fifth offers "Finish here". Seven more go on to the Moon, the planets and
+  the edge of the solar system for anyone who wants them.
+- **The tour's GPS stop shows the GPS satellites.** The camera used to sit
+  inside their orbit, so the globe looked empty. It now pulls back and draws
+  them larger.
+- **Missions: the "why it mattered" lines no longer look like links.** They
+  were coloured and arrowed like something to click, and were not.
+
 ## 0.6.6 — 25 November 2026
 
 - **A satellite that is only presumed active says so.** A newly launched

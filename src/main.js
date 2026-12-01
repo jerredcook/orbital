@@ -26,6 +26,7 @@ import { initGroups } from './groups.js';
 import { initCoverage } from './coverage.js';
 import { initTour } from './tour.js';
 import { initStarter } from './starter.js';
+import { initialVisibility, prefsToSave, PREFS_KEY } from './legend-prefs.js';
 import { initAbout } from './about.js';
 import { initMissions } from './missions.js';
 import { initCatalogBrowser } from './catalog-browser.js';
@@ -108,12 +109,19 @@ const stationLabels = viewer.scene.primitives.add(new LabelCollection());
 
 let catalog = [];          // [{ name, l1, l2, norad, kind, meta, regime }] — kind: SAT (active), DEAD, RB or DEB
 let swarm = null;          // SatSwarm, one point per catalog index
+let dotScale = 1;          // swarm.scale, kept here so it survives a catalog swap (the tour's GPS stop enlarges the dots)
 let selected = null;       // { index, satrec, highlight }
 let following = false;
 let autoFollowHoldUntil = 0;   // suppress auto-follow during camera flights
 let autoFollowDisabled = false; // set when the user manually stops following
 let lastBuf = null;        // most recent worker position buffer (meters, ECF)
-const catVisible = Object.fromEntries(CATEGORIES.map((c) => [c, true]));
+// Which legend rows are on.  Working satellites only to begin with; the visitor's
+// choice of the other three kinds is remembered (legend-prefs.js).
+const catVisible = (() => {
+  let raw = null;
+  try { raw = localStorage.getItem(PREFS_KEY); } catch { /* storage blocked: the default */ }
+  return initialVisibility(raw);
+})();
 let catalogEpochMs = null;   // median TLE epoch — how far the propagation is being extrapolated
 let feedSettled = false;      // this load's attempt at the live list has finished, one way or the other (see boot)
 const catOf = categoryOf;   // an active satellite by its orbit regime; anything else by what it is
@@ -264,6 +272,7 @@ function applyCatalog(list) {
 
   catalog = list;
   swarm = new SatSwarm(catalog.length);
+  swarm.scale = dotScale;
   if (carried) { swarm.updatePositions(carried); lastBuf = carried; }   // (lastBuf is indexed like the catalog — keep them in step)
   for (let i = 0; i < catalog.length; i++) {
     const cat = catOf(catalog[i]);
@@ -794,9 +803,12 @@ const { inspect: inspectShowpiece, leave: leaveShowpiece } = showpieces;
 // ---------------------------------------------------------------- legend ----
 
 document.querySelectorAll('#legend input[data-cat]').forEach((box) => {
+  box.checked = catVisible[box.dataset.cat];   // the page's own ticks are only the no-script default
   box.addEventListener('change', () => {
     catVisible[box.dataset.cat] = box.checked;
     timeline.refreshVisibility();
+    // Remembered for next time — but not what capture mode switches off for a recording.
+    if (!clipMode) { try { localStorage.setItem(PREFS_KEY, prefsToSave(catVisible)); } catch { /* private mode / quota */ } }
   });
 });
 
@@ -1106,6 +1118,7 @@ const groundStation = initStation({
 const tour = initTour({
   // strip any state a previous stop armed (never touches the user's own selection)
   tidy: () => {
+    dotScale = 1; if (swarm) swarm.scale = 1;
     const cov = $('toggle-coverage');
     if (cov.checked) cov.click();
     const g = groups.activeId();
@@ -1121,6 +1134,14 @@ const tour = initTour({
   focusGroup: (id) => { if (groups.activeId() !== id) groups.setActive(id); },
   setCoverage: (on) => { const c = $('toggle-coverage'); if (c.checked !== on) c.click(); },
   flyHome: () => { holdAutoFollow(2500); viewer.camera.flyHome(1.5); },
+  setDotScale: (k) => { dotScale = k; if (swarm) swarm.scale = k; },
+  // Straight back from wherever the camera is, to `km` from Earth's centre, looking at Earth.
+  flyOut: (km) => {
+    holdAutoFollow(2500);
+    const from = viewer.camera.positionWC;
+    const dir = Cartesian3.magnitude(from) > 1 ? Cartesian3.normalize(from, new Cartesian3()) : new Cartesian3(1, 0, 0);
+    viewer.camera.flyTo({ destination: Cartesian3.multiplyByScalar(dir, km * 1000, new Cartesian3()), duration: 1.5 });
+  },
   // a famous geostationary bird if one is up today (GOES weather), else any GEO payload
   findGeo: () => (catalog.find((s) => s.name.startsWith('GOES') && s.regime === 'GEO')
     || catalog.find((s) => s.regime === 'GEO' && isActiveSat(s)))?.norad,

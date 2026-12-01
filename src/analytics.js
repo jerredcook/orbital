@@ -48,7 +48,7 @@ export function landingKind(hash) {
 const CLICK_IDS = {
   'system-toggle': 'system', 'moon-toggle': 'moon', 'missions-toggle': 'missions',
   'catalog-toggle': 'catalog', 'help-toggle': 'help', 'welcome-tour': 'tour',
-  'welcome-guide': 'guide', 'welcome-install': 'install-prompt',
+  'welcome-guide': 'guide', 'welcome-install': 'install-prompt', 'tour-stop': 'tour-finish-short',
   'tl-play': 'timeline-play', 'tl-hud-play': 'timeline-play', 'ptl-play': 'probe-timeline-play',
   'starter-iss': 'starter-iss', 'starter-timeline': 'starter-timeline', 'starter-tour': 'starter-tour',
   'starter-close': 'starter-close',

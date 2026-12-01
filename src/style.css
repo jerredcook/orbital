@@ -48,7 +48,13 @@
 }
 #tour-close:hover { color: #FFB454; }
 .tour-story { margin: 8px 0 10px; font: 13.5px/1.55 Inter, system-ui, sans-serif; color: #C9D4E3; }
-.tour-nav { display: flex; justify-content: space-between; gap: 10px; }
+.tour-hint { margin: -2px 0 10px; font: 12.5px/1.5 Inter, system-ui, sans-serif; color: #8FA0B5; }
+.tour-hint[hidden], #tour-stop[hidden] { display: none; }
+.tour-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 10px; }
+.tour-nav #tour-stop { margin-left: auto; }
+@media (max-width: 560px) {
+  #tour-card.tour-break .tour-nav .tour-next { flex: 1 0 100%; }
+}
 .tour-nav button {
   min-height: 34px; padding: 6px 16px; border-radius: 8px; cursor: pointer;
   font: 600 13px Inter, system-ui, sans-serif;
@@ -170,8 +176,14 @@
 .mi-name-live { font-size: 13.5px; }
 .mi-crew { margin-top: 2px; font: 12px Inter, system-ui, sans-serif; color: #C9A0FF; }
 .mi-story { margin: 6px 0 0; font: 13px/1.55 Inter, system-ui, sans-serif; color: #C9D4E3; }
-.mi-disc { margin: 6px 0 0; font: 12.5px/1.5 Inter, system-ui, sans-serif; color: #8FD8C9; }
-.mi-disc::before { content: '→ '; color: #41E1CD; }
+/* Why the mission mattered.  Plain text: it used to be teal with a leading
+   arrow, the way this app draws links ("Read more on Wikipedia →"), and a
+   tester clicked it twice expecting to go somewhere (November 2026).  A quiet
+   rule down the side marks it as a note instead. */
+.mi-disc {
+  margin: 8px 0 0; padding-left: 9px; border-left: 2px solid #2B4A47;
+  font: italic 12.5px/1.5 Inter, system-ui, sans-serif; color: #A9B8CB; cursor: default;
+}
 .mi-fly {
   margin-top: 9px; padding: 5px 13px; border-radius: 8px; cursor: pointer;
   background: rgba(255, 180, 84, 0.1); border: 1px solid #FFB454; color: #FFB454;
@@ -545,12 +557,19 @@ body:not(.system-mode) #system-legend { display: none; }
 #legend-toggle:hover { border-color: #FFB454; color: #FFB454; }
 #legend-scrim { display: none; position: fixed; inset: 0; background: rgba(2,4,10,0.5); }
 
+/* The way back to the welcome card, the tour and the guide.  It was a bare "?"
+   in a 28 px circle; a first-time tester (November 2026) took four minutes to
+   find the tour behind it and asked for it to be "more visible".  It now reads
+   "? Help" and is drawn like the buttons beside it. */
 #help-toggle {
-  background: rgba(13,19,29,0.9); border: 1px solid #1E2A3A; border-radius: 50%;
-  color: #C9D4E3; font-size: 13px; line-height: 1; width: 28px; height: 28px;
-  cursor: pointer; flex: none;
+  pointer-events: auto; padding: 8px 14px; flex: none;
+  background: rgba(13,19,29,0.9); color: #C9D4E3;
+  border: 1px solid #1E2A3A; border-radius: 4px;
+  font-family: ui-monospace, monospace; font-size: 12px;
+  letter-spacing: 0.08em; line-height: normal; cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
 }
-#help-toggle:hover { border-color: #FFB454; color: #FFB454; }
+#help-toggle:hover { border-color: #FFB454; color: #E8EFF8; }
 
 /* First-run welcome / how-to (also re-openable from the ? button) */
 #welcome {
@@ -985,6 +1004,12 @@ body.tl-on:not(.system-mode):not(.moon-mode):not(.clip-mode) #tl-era { top: calc
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+}
+
+/* Between a phone and a wide window the five labelled buttons and the search
+   box do not fit side by side (they need about 885 px): drop the labels first. */
+@media (max-width: 900px) {
+  .tb-label { display: none; }
 }
 
 @media (max-width: 760px) {

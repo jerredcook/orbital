@@ -1,5 +1,5 @@
 // tour.js — "Take the tour": a guided, narrated flight through the real sky.
-// Twelve stops, each one true thing worth knowing, each riding navigation the
+// Twelve stops in two parts (five around Earth, seven beyond), each one true thing worth knowing, each riding navigation the
 // app already has (select/fly, group focus, coverage, the timelines, the system
 // view, the showpieces).  Manual Next/Back so people read at their own pace; a
 // stop's go() prepares its own state via tidy(), so stops are order-independent
@@ -7,6 +7,13 @@
 //
 // Copy rules: plain text (rendered with textContent), short, concrete, and only
 // facts we'd defend — this is the teaching surface of the app.
+
+// Far enough back to see the GPS shell (26,600 km from Earth's centre) across
+// the longer side of any screen, with Earth still a good part of the view.
+// From there a few dozen ordinary dots are lost among the stars, so this stop
+// draws them larger.
+const GPS_VIEW_KM = 55_000;
+const GPS_DOT_SCALE = 2.4;
 
 const STOPS = [
   {
@@ -22,7 +29,10 @@ const STOPS = [
   {
     title: 'You used space today',
     story: 'These are the GPS satellites — just a few dozen, but flying high at 20,200 km so each one sees a third of the planet. The glow shows how many are in view from every point on Earth: everywhere is covered, which is why your phone always knows where it is. Their atomic clocks even correct for Einstein’s relativity — without that, GPS would drift by kilometres a day.',
-    go: (d) => { d.tidy(); d.ensureEarth(); d.clearSelection(); d.focusGroup('gps'); d.setCoverage(true); d.flyHome(); },
+    // (flyOut, not flyHome: the home view sits about 16,000 km from Earth's centre,
+    // INSIDE this shell — every GPS satellite was off-screen, and a tester turned
+    // the empty globe round 16 times looking for them.  November 2026.)
+    go: (d) => { d.tidy(); d.ensureEarth(); d.clearSelection(); d.focusGroup('gps'); d.setCoverage(true); d.setDotScale(GPS_DOT_SCALE); d.flyOut(GPS_VIEW_KM); },
   },
   {
     title: 'The orbit that stands still',
@@ -71,6 +81,30 @@ const STOPS = [
   },
 ];
 
+// The tour is in two parts.  The first five stops stay in Earth orbit and are
+// the whole tour for anyone short on time: the card counts "1 / 5", and the
+// fifth stop offers "Finish here".  The other seven (the Moon, the planets, the
+// Voyagers) follow for whoever wants them, counted "1 / 7".  It used to read
+// "1 / 12" throughout; a first-time tester asked for "a short two or three
+// steps onboarding" and clicked through the last seven stops in 65 seconds
+// (November 2026).
+export const SHORT_TOUR = 5;
+export const TOUR_STOPS = STOPS.length;
+
+/**
+ * Pure: where stop `at` (0-based) sits — its number within its part, the
+ * part's length, and whether it is the last stop of the short tour or of all.
+ */
+export function tourProgress(at, total = TOUR_STOPS, short = SHORT_TOUR) {
+  const first = at < short;
+  return {
+    n: first ? at + 1 : at - short + 1,
+    of: first ? short : total - short,
+    endOfShort: at === short - 1 && total > short,
+    last: at === total - 1,
+  };
+}
+
 export function initTour(deps) {
   const $ = (id) => document.getElementById(id);
   const card = $('tour-card');
@@ -78,11 +112,16 @@ export function initTour(deps) {
 
   function render() {
     const s = STOPS[at];
-    $('tour-step').textContent = `${at + 1} / ${STOPS.length}`;
+    const p = tourProgress(at);
+    $('tour-step').textContent = `${p.n} / ${p.of}`;
     $('tour-title').textContent = s.title;
     $('tour-story').textContent = s.story;
     $('tour-back').disabled = at === 0;
-    $('tour-next').textContent = at === STOPS.length - 1 ? 'Finish ✓' : 'Next →';
+    // At the end of the short tour: stop here, or carry on to the second part.
+    $('tour-hint').hidden = !p.endOfShort;
+    $('tour-stop').hidden = !p.endOfShort;
+    card.classList.toggle('tour-break', p.endOfShort);   // three buttons: on a phone the main one takes its own row
+    $('tour-next').textContent = p.last ? 'Finish ✓' : p.endOfShort ? 'Moon and planets →' : 'Next →';
   }
 
   function show(i) {
@@ -106,6 +145,7 @@ export function initTour(deps) {
 
   $('tour-next').addEventListener('click', next);
   $('tour-back').addEventListener('click', back);
+  $('tour-stop').addEventListener('click', () => end(true));
   $('tour-close').addEventListener('click', () => end(false));
 
   return { start, next, back, end, get active() { return at >= 0; } };

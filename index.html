@@ -54,7 +54,7 @@
   <div id="starter" role="region" aria-label="Getting started" hidden>
     <button id="starter-close" type="button" aria-label="Close this introduction">✕</button>
     <p class="starter-head" id="starter-head">Every active satellite, where it is right now.</p>
-    <p class="starter-sub">Each dot is a real object — working satellites in colour, with the dead ones, rocket stages and debris around them. <span id="starter-verb">Tap</span> any dot to see what it is, or start here:</p>
+    <p class="starter-sub">Each dot is a real, working satellite. <span id="starter-verb">Tap</span> any dot to see what it is, or start here:</p>
     <div class="starter-row">
       <button id="starter-iss" class="starter-btn" type="button">🛰 Find the Space Station</button>
       <button id="starter-timeline" class="starter-btn" type="button">▶ Watch 1957 → today</button>
@@ -64,13 +64,15 @@
 
   <div id="tour-card" role="region" aria-label="Guided tour" hidden>
     <div class="tour-head">
-      <span class="tour-step" id="tour-step">1 / 12</span>
+      <span class="tour-step" id="tour-step">1 / 5</span>
       <span class="tour-title" id="tour-title"></span>
       <button id="tour-close" type="button" aria-label="End the tour">✕</button>
     </div>
     <p class="tour-story" id="tour-story" aria-live="polite"></p>
+    <p class="tour-hint" id="tour-hint" hidden>That is the short tour. Seven more stops go on to the Moon, the planets and the edge of the solar system.</p>
     <div class="tour-nav">
       <button id="tour-back" type="button">← Back</button>
+      <button id="tour-stop" type="button" hidden>Finish here ✓</button>
       <button id="tour-next" type="button" class="tour-next">Next →</button>
     </div>
   </div>
@@ -80,7 +82,7 @@
       <div class="welcome-mark" id="welcome-title">ORBITAL</div>
       <p class="welcome-lede">Thousands of satellites circling Earth live — and the whole solar system to fly through.</p>
       <ul class="welcome-tips">
-        <li><span>🛰</span><div><b>Tap any dot</b> to track a satellite — blue, violet, yellow and orange are working satellites by how high they orbit; pink, green and grey are dead satellites, spent rocket stages and debris. Search up top by name or number.</div></li>
+        <li><span>🛰</span><div><b>Tap any dot</b> to track a satellite — blue, violet, yellow and orange are working satellites by how high they orbit. Tick <b>Inactive</b>, <b>Rocket bodies</b> or <b>Debris</b> in the side panel to add the dead satellites, spent rocket stages and debris. Search up top by name or number.</div></li>
         <li><span>☉</span><div><b>System</b> flies you out to the Sun, the planets, their moons and the spacecraft visiting them — tap anything to fly to it.</div></li>
         <li><span>☰</span><div>The <b>side panel</b> (tap <b>☰</b> on a phone) has orbit filters, close-approach alerts, and <b>ground-station passes</b>: drop a spot on Earth and see what flies over.</div></li>
       </ul>
@@ -134,10 +136,10 @@
 
       <section class="guide-sec">
         <h3>🛰 The live satellite tracker</h3>
-        <p>The opening view is every <b>active</b> satellite in the public catalog plus the three biggest debris clouds — about 18,000 objects — each flown live from real tracking data, moving in real time.</p>
+        <p>The opening view is every <b>active</b> satellite in the public catalog — about 17,000 — each flown live from real tracking data, moving in real time. Everything else in orbit is one tick away: over 30,000 objects in all.</p>
         <ul>
           <li><b>Tap any dot</b> to lock on and follow it. The panel shows its name, catalog number, altitude, speed and orbit — and, for the ones somebody has written about, a real photo, what it is for, when it stopped working and a link to read more; the big, well-known craft (ISS, Hubble, Tiangong…) load a real 3D model as you zoom in.</li>
-          <li><b>Colour says what it is</b> — working satellites by orbit type (low-Earth, medium, geostationary, highly-elliptical), then everything else up there: inactive satellites, spent rocket bodies and debris. The legend (top-left — behind ☰ on a phone) explains it and lets you switch any of them off to declutter.</li>
+          <li><b>Colour says what it is</b> — working satellites by orbit type (low-Earth, medium, geostationary, highly-elliptical), then everything else up there: inactive satellites, spent rocket bodies and debris. The legend (top-left — behind ☰ on a phone) explains it and switches each kind on or off. Those last three start switched off; tick them to see the whole crowd, and your choice is remembered.</li>
           <li><b>Search</b> up top by name or catalog number to jump straight to a craft.</li>
         </ul>
       </section>
@@ -300,7 +302,7 @@
     <button id="moon-toggle" title="Fly to the Moon" aria-label="Moon view">◐ <span class="tb-label">Moon</span></button>
     <button id="missions-toggle" title="The story of spaceflight, Sputnik to this week" aria-label="Missions — the story of spaceflight">✦ <span class="tb-label">Missions</span></button>
     <button id="catalog-toggle" title="Browse every tracked object by name or NORAD ID" aria-label="Satellite catalog — browse and search by NORAD ID">▦ <span class="tb-label">Catalog</span></button>
-    <button id="help-toggle" title="What is this?" aria-label="What is this?">?</button>
+    <button id="help-toggle" title="What this is, the guided tour and the guide" aria-label="Help: what this is, the guided tour and the guide">? <span class="tb-label">Help</span></button>
     <div class="topbar-right">
       <input id="search" type="search" placeholder="Search name or NORAD ID…" autocomplete="off" aria-label="Search satellites, planets and spacecraft by name or NORAD ID" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" />
       <div id="search-results" role="listbox" aria-label="Search results" hidden></div>
@@ -314,10 +316,10 @@
     <label class="legend-row" title="Medium Earth orbit — where the navigation constellations live (GPS, Galileo…)"><input type="checkbox" data-cat="MEO" checked /><span class="swatch meo"></span>MEO <span class="count" id="count-MEO"></span></label>
     <label class="legend-row" title="Geostationary — ~35,800 km up, hovering over one spot on Earth (TV, weather)"><input type="checkbox" data-cat="GEO" checked /><span class="swatch geo"></span>GEO <span class="count" id="count-GEO"></span></label>
     <label class="legend-row" title="Highly-elliptical orbits — swinging far out and diving back in"><input type="checkbox" data-cat="HEO" checked /><span class="swatch heo"></span>HEO <span class="count" id="count-HEO"></span></label>
-    <div class="legend-title legend-title-sub">Also in orbit</div>
-    <label class="legend-row" title="Satellites that no longer work but have not come down — some have been up since the 1950s"><input type="checkbox" data-cat="DEAD" checked /><span class="swatch dead"></span>Inactive <span class="count" id="count-DEAD"></span></label>
-    <label class="legend-row" title="Spent rocket stages left in orbit after delivering their payloads"><input type="checkbox" data-cat="RB" checked /><span class="swatch rb"></span>Rocket bodies <span class="count" id="count-RB"></span></label>
-    <label class="legend-row" title="Tracked fragments from breakups, collisions and anti-satellite tests, and objects not yet identified"><input type="checkbox" data-cat="DEB" checked /><span class="swatch deb"></span>Debris <span class="count" id="count-DEB"></span></label>
+    <div class="legend-title legend-title-sub">Also in orbit <span class="legend-hint">tick to show</span></div>
+    <label class="legend-row" title="Satellites that no longer work but have not come down — some have been up since the 1950s"><input type="checkbox" data-cat="DEAD" /><span class="swatch dead"></span>Inactive <span class="count" id="count-DEAD"></span></label>
+    <label class="legend-row" title="Spent rocket stages left in orbit after delivering their payloads"><input type="checkbox" data-cat="RB" /><span class="swatch rb"></span>Rocket bodies <span class="count" id="count-RB"></span></label>
+    <label class="legend-row" title="Tracked fragments from breakups, collisions and anti-satellite tests, and objects not yet identified"><input type="checkbox" data-cat="DEB" /><span class="swatch deb"></span>Debris <span class="count" id="count-DEB"></span></label>
     <div class="legend-divider"></div>
     <div class="legend-title">Focus a group <span class="legend-hint">tap to isolate</span></div>
     <div id="group-filter"></div>
