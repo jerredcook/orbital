@@ -651,10 +651,17 @@ try {
       const box = document.querySelector('input[data-cat="DEAD"]');
       const ticks = (cats) => cats.map((c) => document.querySelector(`input[data-cat="${c}"]`).checked);
       out.opening = { orbits: ticks(['LEO', 'MEO', 'GEO', 'HEO']), others: ticks(['DEAD', 'RB', 'DEB']), SAT: shown('SAT'), DEAD: shown('DEAD'), RB: shown('RB'), DEB: shown('DEB') };
+      // A group chip's number counts the kinds that are ticked, so it matches the dots the chip shows.
+      const chipNum = (id) => { const el = document.querySelector(`.group-chip[data-id=${id}]`); return el && !el.hidden ? Number(el.querySelector('.g-count').textContent.replace(/\D/g, '')) : null; };
+      const members = (test, kinds) => o.catalog.filter((s) => kinds.includes(s.kind) && test(s)).length;
+      const isUs = (s) => s.meta?.owner === 'US', isStarlink = (s) => s.name.toUpperCase().startsWith('STARLINK');
+      out.chips = { us: chipNum('us'), starlink: chipNum('starlink'), usWant: members(isUs, ['SAT']), starlinkWant: members(isStarlink, ['SAT']), usAll: members(isUs, ['SAT', 'DEAD', 'RB', 'DEB']) };
       box.click(); await nap(300);
       out.toggle = { onDead: shown('DEAD'), onSat: shown('SAT'), onDeb: shown('DEB'), saved: localStorage.getItem('orbital.show') };
+      out.chips.usWithDead = chipNum('us'); out.chips.usWithDeadWant = members(isUs, ['SAT', 'DEAD']);
       box.click(); await nap(300);
       out.toggle.backOff = shown('DEAD');
+      out.chips.usAfter = chipNum('us');
       out.toggle.savedAfter = localStorage.getItem('orbital.show');
       // An object of a hidden kind can still be picked from search or the catalog, and is drawn on its own.
       const deb = pick('DEB');
@@ -670,6 +677,9 @@ try {
     check('globeOpensOnWorkingSatellitesOnly', cats.opening.orbits.every(Boolean) && !cats.opening.others.some(Boolean)
       && cats.opening.SAT === (cats.by.SAT || 0) && cats.opening.DEAD === 0 && cats.opening.RB === 0 && cats.opening.DEB === 0);
     check('legendRowShowsItsOwnKindOnly', cats.toggle.onDead === (cats.by.DEAD || 0) && cats.toggle.onSat === cats.opening.SAT && cats.toggle.onDeb === 0 && cats.toggle.backOff === 0);
+    R._chips = cats.chips;
+    check('groupChipCountsWhatIsTicked', cats.chips.starlink === cats.chips.starlinkWant && cats.chips.starlink > 1000
+      && (cats.chips.us === null ? cats.chips.usAll === 0 : cats.chips.us === cats.chips.usWant && cats.chips.usWithDead === cats.chips.usWithDeadWant && cats.chips.usAfter === cats.chips.usWant));
     check('legendChoiceIsRemembered', cats.toggle.saved === '{"DEAD":true,"RB":false,"DEB":false}' && cats.toggle.savedAfter === '{"DEAD":false,"RB":false,"DEB":false}');
     check('hiddenKindCanStillBeSelected', !cats.hiddenKindSelected || (cats.hiddenKindSelected.panel && cats.hiddenKindSelected.dotHidden && cats.hiddenKindSelected.selected));
   }

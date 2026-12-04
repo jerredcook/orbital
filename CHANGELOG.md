@@ -10,6 +10,15 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.8 — 4 December 2026
+
+- **The numbers on the group chips match the dots.** With only working
+  satellites showing, "USA" used to count American debris and rocket bodies
+  too (about 17,100, on a globe of 16,900 satellites). Each chip now counts
+  the kinds ticked in the side panel, and updates when you tick another.
+- **The illustrated guide has new pictures.** All thirteen screenshots were
+  from July and showed an older Orbital. They now show the app as it is.
+
 ## 0.6.7 — 1 December 2026
 
 Five changes from watching a first-time visitor use Orbital.

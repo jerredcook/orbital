@@ -807,6 +807,7 @@ document.querySelectorAll('#legend input[data-cat]').forEach((box) => {
   box.addEventListener('change', () => {
     catVisible[box.dataset.cat] = box.checked;
     timeline.refreshVisibility();
+    groups.recount();   // the group chips count what is ticked
     // Remembered for next time — but not what capture mode switches off for a recording.
     if (!clipMode) { try { localStorage.setItem(PREFS_KEY, prefsToSave(catVisible)); } catch { /* private mode / quota */ } }
   });
@@ -1023,6 +1024,7 @@ document.querySelectorAll('.welcome-chip').forEach((chip) => chip.addEventListen
 // hash, an active group is shareable as #group=<id>.
 const groups = initGroups({
   getCatalog: () => catalog,
+  isShown: (s) => catVisible[catOf(s)],   // a chip's number counts the kinds ticked in the legend
   onChange: () => {
     timeline.refreshVisibility();
     timeline.refreshCounts();   // legend numbers follow the focused group
