@@ -14,6 +14,7 @@ import { decodeOwner, decodeSite } from './decode.js';
 import { SatSwarm } from './swarm.js';
 import { initMoonView } from './moon.js';
 import { initSystemView } from './solarsystem.js';
+import { initGalaxyView } from './galaxy.js';
 import { writeHash, readHash } from './deeplink.js';
 import { flySeconds } from './motion.js';
 import { CAT_COLORS, CAT_SIZE, SELECT_COLOR } from './palette.js';
@@ -88,6 +89,17 @@ function returnToEarthView() {
   viewer.camera.flyHome(1.0);
 }
 const systemView = initSystemView(viewer, moonView, returnToEarthView);
+// The Galaxy view lies over the System view.  While it is up, whichever scene was
+// rendering underneath is paused, and started again when it closes.
+const galaxyView = initGalaxyView({
+  pause: () => {
+    const running = [viewer, systemView.viewer, moonView.viewer].filter((v) => v && v.useDefaultRenderLoop);
+    running.forEach((v) => { v.useDefaultRenderLoop = false; });
+    return () => running.forEach((v) => { v.useDefaultRenderLoop = true; });
+  },
+  onHide: () => systemView.syncHash(),
+});
+document.getElementById('system-galaxy').addEventListener('click', () => galaxyView.show());
 
 // The whole catalog renders through one GPU point-cloud primitive; this
 // little collection only ever holds the enlarged selection highlight.
@@ -1129,6 +1141,7 @@ const tour = initTour({
     if (tl.checked) tl.click();
   },
   ensureEarth: () => {
+    if (galaxyView.visible) galaxyView.hide();
     if (systemView.visible) systemView.hide();
     if (moonView.visible) moonView.hide();
   },
@@ -1219,6 +1232,8 @@ function navigateTo(s, tries = 0) {
   if (s.luna) { moonView.show(); return; }
   if (s.show) { inspectShowpiece(s.show); return; }
   if (s.system) { systemView.show(); return; }
+  // The stars sit above the System view, so "back" from them lands there.
+  if (s.galaxy) { systemView.show(); galaxyView.show(s.galaxy === true ? null : s.galaxy); return; }
   if (s.group) { if (groups.has(s.group) && groups.activeId() !== s.group) groups.setActive(s.group); return; }
   const name = s.body || s.moon || s.probe;
   if (name) { systemView.show(); systemView.focus(name); }
@@ -1390,7 +1405,8 @@ document.addEventListener('keydown', (e) => {
   if (!missionsEl.hidden) { closeModal(missionsEl); return; }
   if (!catalogUI.hidden) { closeModal(catalogUI); return; }
   if (tour.active) { tour.end(); return; }                 // one press ends the tour, keeps the view
-  if (moonView.visible) { moonView.hide(); return; }         // then the open view
+  if (galaxyView.visible) { galaxyView.hide(); return; }     // then the open view: the stars lie over the system
+  if (moonView.visible) { moonView.hide(); return; }
   if (systemView.visible) { systemView.stepBack(); return; } // (handles body globe + selections)
   if (!leaveShowpiece()) { clearSelection(); $('infopanel').hidden = true; }   // Earth view
 }, true);
@@ -1410,6 +1426,7 @@ window.__orbital = {
   viewer,
   moonView,
   systemView,
+  galaxyView,
   selectByIndex,
   refreshCatalog,
   applyCatalog,   // debug: force a full hot-swap (e.g. to check selection survival)

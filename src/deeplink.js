@@ -11,6 +11,7 @@
 //   #moon=Europa  a natural satellite in the system view
 //   #probe=Juno   a robotic spacecraft in the system view
 //   #luna         the Moon globe
+//   #galaxy       the stars beyond the solar system (#galaxy=pleiades flies to a stop)
 //   #jwst         a showpiece craft, up close (also #voyager1, #soho, …)
 //   #group=starlink  the Earth view focused on a group (constellation / operator)
 //   #timeline     the launch timeline, playing 1957 → today
@@ -25,6 +26,7 @@ export function writeHash(state) {
     else if (state.moon) h = `moon=${encodeURIComponent(state.moon)}`;
     else if (state.probe) h = `probe=${encodeURIComponent(state.probe)}`;
     else if (state.luna) h = 'luna';
+    else if (state.galaxy) h = state.galaxy === true ? 'galaxy' : `galaxy=${encodeURIComponent(state.galaxy)}`;
     else if (state.show) h = state.show;
     else if (state.system) h = 'system';
     else if (state.group) h = `group=${encodeURIComponent(state.group)}`;
@@ -40,6 +42,7 @@ export function readHash() {
   if (!h) return null;
   if (h === 'luna') return { luna: true };
   if (h === 'system') return { system: true };
+  if (h === 'galaxy') return { galaxy: true };
   if (h === 'guide') return { guide: true };   // the full guide overlay
   if (h === 'tour') return { tour: true };     // start the guided tour
   if (h === 'missions') return { missions: true };   // open the missions chapter
@@ -52,6 +55,6 @@ export function readHash() {
   try { v = decodeURIComponent(h.slice(eq + 1)); }
   catch { return null; }   // malformed %-encoding in a shared link — ignore, don't abort boot
   if (!v) return null;
-  if (k === 'sat' || k === 'body' || k === 'moon' || k === 'probe' || k === 'group') return { [k]: v };
+  if (k === 'sat' || k === 'body' || k === 'moon' || k === 'probe' || k === 'group' || k === 'galaxy') return { [k]: v };
   return null;
 }

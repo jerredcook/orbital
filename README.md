@@ -57,6 +57,7 @@ connection (from the cached shell and the cached element sets).
 | See the spacecraft | select → Follow → scroll in; inside 150 km the dot becomes a 3D model |
 | Visit the Moon | `◐ Moon` in the top bar — a separate lunar globe you can rotate and zoom down to the surface; `← Back to Earth` or `Esc` returns |
 | Fly the solar system | `☉ System` in the top bar — a heliocentric view of the Sun, all eight planets on their real orbits, the five dwarf planets (Ceres, Pluto, Haumea, Makemake, Eris) on their real tilted/eccentric paths (dashed orbits), famous comets (Halley, Encke, Hale-Bopp, NEOWISE) on their real plunges (glowing orbits — select one to frame its whole sweep), the three known interstellar visitors (ʻOumuamua, Borisov, 3I/ATLAS) on their unbound hyperbolic paths (open violet arcs), the asteroid belt, the two Jupiter Trojan clouds (~60° ahead of and behind Jupiter), the Hilda group's 3:2-resonance triangle, the major asteroid families as coloured rings (toggle + legend, top-right), major moons, Saturn's rings, and an accurate NASA star sky; click anything — planet, dwarf planet, moon, or robotic spacecraft — to fly to it and orbit/zoom around it (like the tracker does Earth), down to just above its surface; a moon opens a panel with its size, orbit, discovery and a fact, and a spacecraft opens one with its operator, arrival, status and mission; a planet's panel has a **Show moon orbits** button to ring it with its natural satellites' paths; toggle **True scale**; from Earth drop into the satellite tracker or the Moon; `Esc` / exit returns |
+| Fly out to the stars | In the system view, **✦ Fly out to the stars** — 415,000 real stars from ESA's Gaia DR4 at their measured distances. Drag to turn, scroll or pinch to move; **Fly out** goes 12,000 light-years, and there are stops at Alpha Centauri, Sirius, Vega, the Pleiades, Betelgeuse and the nearest known black hole. `#galaxy` links straight in |
 | See moons & rings | In the system view, click a planet — the camera frames its moons (Galilean, Titan, Luna, Triton…) and, for Saturn, its rings |
 | Descend to a planet | Select a planet → **Descend to the surface** (Mars/Mercury/Ceres in NASA high-res Trek tiles, others — including Pluto — as their map); on Mars, keep zooming and the colour Viking overview gives way to the ~5 m/px CTX mosaic — ~46× sharper, real craters and channels under every landing site; landing sites are pinned at their real coordinates — gold = crewed, orange = rover, cyan = lander; `← Back` / `Esc` returns |
 | Landing sites | Mars rovers & landers (Viking → Perseverance, Zhurong), the Moon's Apollo + Luna/Lunokhod/Surveyor/Chang'e/Chandrayaan sites, and Venus's Venera landers — visible on the surface globes, near-side only as you rotate |
@@ -71,6 +72,9 @@ src/main.js                 Cesium scene, picking, selection, UI wiring
 src/swarm.js                custom GPU point-cloud primitive (one draw call)
 src/moon.js                 standalone lunar globe (Moon ellipsoid + LRO imagery)
 src/solarsystem.js          heliocentric view: Sun, planets, rings, moons, sky
+src/galaxy.js               the stars beyond the solar system: its own small WebGL view over the system view
+src/galaxy-data.js          the star file's format, the stops and the captions (pure)
+src/sky-frame.js            galactic ⟷ ecliptic: places the Gaia sky and stars behind the planets (pure)
 src/bodyglobe.js            descend to a planet's surface globe (Treks / local map)
 src/surface.js              landing-site markers pinned on the surface globes
 src/ephemeris.js            JPL Keplerian planet positions (pure, no Cesium globe)
@@ -502,6 +506,16 @@ Design notes for the 3D close-up view:
   renders the right sphere but fences the camera off 6,378 km out and
   you can never reach the surface.  Earth's WGS84 math is untouched
   because the two scenes hold their own ellipsoids.
+- The stars beyond the solar system (`public/galaxy/`): positions, brightness and colour from
+  **ESA's Gaia Data Release 4** (ESA/Gaia/DPAC), fetched through the Gaia service at
+  [ARI Heidelberg](https://gaia.ari.uni-heidelberg.de/) by `tools/galaxy/fetch-gaia.mjs` and
+  packed by `tools/galaxy/build-galaxy.mjs` (8 bytes a star; `src/galaxy-data.js` has the
+  format).  The sample is every star brighter than G 9.5 with a parallax good to 20%, plus the
+  luminous ones (absolute magnitude under −1) out to G 12 and 4,000 parsecs.  The 359 nearest
+  stars and the 26 named black holes are Gaia's own DR4 tables.  Star names, and about 2,150
+  stars Gaia gives no distance for (the very brightest, and faint ones within 80 light-years),
+  come from the [HYG 4.1 catalog](https://github.com/astronexus/HYG-Database) (CC BY-SA 4.0).
+  The sky behind them is ESA's Gaia DR4 all-sky picture (ESA/Gaia/DPAC, CC BY-SA 3.0 IGO).
 - Planet & Sun surface maps: [Solar System Scope](https://www.solarsystemscope.com/textures/)
   equirectangular textures (CC BY 4.0), fetched into `public/textures/planets/`
   by `tools/fetch-textures.mjs`.
@@ -545,11 +559,11 @@ Design notes for the 3D close-up view:
   (Nesvorný 2024, doi:10.26033/5hyq-6k90; public domain), brightest ~600 each via
   `tools/fetch-families.mjs` → `public/families.json`.  Saturn's ring map: Solar
   System Scope (CC BY 4.0).
-- Night sky: NASA SVS [Deep Star Map 2020](https://svs.gsfc.nasa.gov/4851)
-  (Tycho-2 + Gaia DR2, with the Milky Way and Magellanic Clouds), the 8k EXR
-  tone-mapped to `public/textures/starmap.jpg`.  Real star positions and
-  colours, wrapped on a celestial sphere tilted by the obliquity so it sits
-  correctly against the planets' ecliptic plane.
+- Night sky of the system view: ESA's Gaia DR4 all-sky picture (`public/galaxy/sky.jpg`,
+  ESA/Gaia/DPAC, CC BY-SA 3.0 IGO) on a celestial sphere, with the 56,000 stars brighter
+  than magnitude 8 drawn over it as points (`public/galaxy/sky-stars.bin`).  Both are in
+  galactic coordinates and are turned into the planets' ecliptic frame by `src/sky-frame.js`,
+  so the Milky Way crosses the planets' plane at its real angle.
 - Authoritative upstream: US Space Force 18th SDS via space-track.org
   (free account; needed only if you outgrow CelesTrak).
 

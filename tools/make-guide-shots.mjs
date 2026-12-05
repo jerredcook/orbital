@@ -5,7 +5,7 @@
 // the pass list differ from run to run.
 //
 //   npm run build && node scripts/serve-dist.mjs 4173      (in another terminal)
-//   node tools/make-guide-shots.mjs                        (all thirteen)
+//   node tools/make-guide-shots.mjs                        (all fifteen)
 //   node tools/make-guide-shots.mjs earth,station          (only these)
 //   node tools/make-guide-shots.mjs all <folder>           (somewhere else than public/guide/img)
 //
@@ -183,6 +183,25 @@ const SHOTS = {
     await turn(p, 'system', Number(process.env.PLUTO_TURN ?? -60));
     await sleep(2000);
     await save(p, 'pluto');
+  },
+  // The stars beyond the solar system: the Sun's neighbourhood, then the far view.
+  galaxy: async () => {
+    const p = await open('#galaxy');
+    await p.waitForFunction(() => window.__orbital.galaxyView.ready, null, { timeout: 60000 });
+    await p.waitForFunction(() => !window.__orbital.galaxyView.flying, null, { timeout: 30000 });   // the opening pull-back
+    await p.evaluate(() => { window.__orbital.galaxyView.cam.yaw = 2.75; });   // by hand, so the picture is the same every time
+    await sleep(1500);
+    await save(p, 'galaxy');
+  },
+  'galaxy-far': async () => {
+    const p = await open('#galaxy');
+    await p.waitForFunction(() => window.__orbital.galaxyView.ready && !window.__orbital.galaxyView.flying, null, { timeout: 90000 });
+    await p.locator('#galaxy-out').click();
+    await sleep(2000);
+    await p.waitForFunction(() => !window.__orbital.galaxyView.flying, null, { timeout: 90000 });
+    await p.evaluate(() => { const c = window.__orbital.galaxyView.cam; c.yaw = 5.4; c.pitch = 0.2; });   // low, so the disc shows as a band
+    await sleep(1500);
+    await save(p, 'galaxy-far');
   },
   moon: async () => {
     const p = await open('#luna');

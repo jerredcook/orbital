@@ -256,6 +256,23 @@
     <img src="img/pluto.jpg" alt="Pluto beside its large moon Charon, both wearing their New Horizons surface maps, with a small moon nearby" loading="lazy" />
     <figcaption>Pluto &amp; Charon — a true binary, with the real New Horizons maps. Drag to swing round to Pluto's heart.</figcaption>
   </figure>
+
+  <h3 id="stars">Keep going: out to the stars</h3>
+  <p>From the solar system, <b>✦ Fly out to the stars</b> takes you past the planets and into the Sun's neighborhood. You're flying through more than 400,000 real stars, each one where the Gaia space telescope measured it. Gaia's newest map came out in December 2026, and this is it.</p>
+  <figure>
+    <img src="img/galaxy.jpg" alt="The Sun marked with a ring among nearby named stars, with the Milky Way across the sky behind" loading="lazy" />
+    <figcaption>The Sun's neighborhood from 14 light-years out. Drag to turn it, scroll or pinch to move in and out.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Fly out</b> pulls you back 12,000 light-years, far enough to see the flat disc of our part of the galaxy. <b>Fly home</b> brings you back to the Sun.</li>
+    <li><b>Fly to</b> has stops worth the trip: Alpha Centauri, Sirius, Vega, the Pleiades, Betelgeuse and the nearest known black hole.</li>
+    <li><b>The brightness is real up close.</b> Fly toward a star and it brightens the way it would for you. Past 80 light-years the stars are boosted, or you'd lose sight of them.</li>
+    <li><b>You can't see a black hole</b>, so Orbital doesn't pretend to show you one. It marks the spot, and up close it draws the hole as a dark disc with its star circling it, labeled “not to scale”.</li>
+  </ul>
+  <figure>
+    <img src="img/galaxy-far.jpg" alt="Hundreds of thousands of stars forming a flat glowing band, seen from far outside, with rings marking black holes" loading="lazy" />
+    <figcaption>12,000 light-years out. The violet rings are black holes Gaia found by the wobble of the stars that circle them.</figcaption>
+  </figure>
 </section>
 
 <section id="worlds">
@@ -297,6 +314,7 @@
     <tr><td><code>#body=Saturn</code></td><td>flying over a planet, dwarf planet or comet</td></tr>
     <tr><td><code>#moon=Europa</code> · <code>#probe=Juno</code></td><td>a natural moon, or a spacecraft at its planet</td></tr>
     <tr><td><code>#luna</code></td><td>the Moon globe</td></tr>
+    <tr><td><code>#galaxy</code> · <code>#galaxy=pleiades</code></td><td>the stars beyond the solar system, or one of the stops there</td></tr>
     <tr><td><code>#jwst</code>, <code>#voyager1</code>, …</td><td>a showpiece, up close</td></tr>
   </table>
 </section>
@@ -318,10 +336,11 @@
   <ul>
     <li><b>Satellites</b> fly their current public element sets (CelesTrak), propagated with the standard SGP4 model — the same math ground stations use. Fresh data is fetched every couple of hours.</li>
     <li><b>Planets</b> ride JPL's Keplerian elements; <b>moons, dwarf planets, comets, interstellar visitors and probes</b> carry real osculating elements from JPL Horizons, validated against JPL's own positions by an automated test suite. The major moons land within about a degree of the truth.</li>
+    <li><b>The stars</b> beyond the solar system are where ESA's Gaia telescope measured them (Data Release 4, December 2026). The map holds the ones brighter than magnitude 9.5 from Earth, plus the most luminous out to 13,000 light-years, so far from home you're seeing giants only. About 400 of the very brightest, Sirius and Betelgeuse among them, are too bright for Gaia and come from the older Hipparcos measurements.</li>
     <li><b>The cheats:</b> planet sizes and moon spacings are exaggerated by default so things are visible (flip <b>True scale</b> for reality); probe orbits keep their real tilt and shape-character but are gently eased to stay in frame; the system view is lit for viewing, so day/night lines out there aren't physical; and which side of a planet faces you at a given hour is illustrative (the spin <em>rate</em> and axis are real).</li>
   </ul>
   <div class="foot">
-    <p>Live orbital data: <a href="https://celestrak.org/">CelesTrak</a> (Dr. T.S. Kelso) · planet &amp; moon ephemerides: NASA/JPL Horizons · Earth imagery © Esri · planet &amp; Moon maps © Solar System Scope (CC BY 4.0) · other moon, Pluto &amp; Ceres maps S. Albers / B. Jónsson (NASA/JPL/USGS data) · Mars/Mercury/Ceres/Moon surface tiles: NASA Solar System Treks · star sky: NASA SVS / ESA Gaia · spacecraft models: NASA 3D Resources.</p>
+    <p>Live orbital data: <a href="https://celestrak.org/">CelesTrak</a> (Dr. T.S. Kelso) · planet &amp; moon ephemerides: NASA/JPL Horizons · Earth imagery © Esri · planet &amp; Moon maps © Solar System Scope (CC BY 4.0) · other moon, Pluto &amp; Ceres maps S. Albers / B. Jónsson (NASA/JPL/USGS data) · Mars/Mercury/Ceres/Moon surface tiles: NASA Solar System Treks · the star sky and the stars beyond the solar system: ESA/Gaia/DPAC, Gaia Data Release 4 (sky picture CC BY-SA 3.0 IGO), with star names from the HYG catalog (CC BY-SA 4.0) · spacecraft models: NASA 3D Resources.</p>
     <p style="margin-top:10px">Orbital is a non-commercial labour of love — a free page for family and friends. Clear skies! 🌌 &nbsp; <a href="../">← Back to Orbital</a></p>
   </div>
 </section>

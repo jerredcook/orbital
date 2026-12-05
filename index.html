@@ -215,10 +215,36 @@
   <div id="moon-attr">NASA/USGS LRO WAC Global Mosaic · NASA Solar System Treks</div>
 
   <div id="systemContainer" hidden></div>
+
+  <!-- The Galaxy view (src/galaxy.js): one level above the System view. -->
+  <div id="galaxyContainer" hidden>
+    <canvas id="galaxy-stars" tabindex="0" aria-label="A field of stars around the Sun. Drag to turn it, scroll or pinch to move in and out. Arrow keys turn it; plus and minus move in and out."></canvas>
+    <canvas id="galaxy-overlay" aria-hidden="true"></canvas>
+    <button id="galaxy-exit" type="button">← Back to the solar system</button>
+    <div id="galaxy-intro" class="galaxy-panel">
+      <div class="galaxy-eyebrow">Orbital · the stars</div>
+      <h2>Out of the solar system, into the stars</h2>
+      <p>Fly beyond the solar system through <span id="galaxy-count">416,000</span> real stars at their actual distances. Nearby stars shine at their true apparent brightness; past 80 light-years, they’re boosted so you don’t lose sight of the starfield.</p>
+    </div>
+    <div id="galaxy-stops" class="galaxy-panel" role="group" aria-label="Fly to"><div class="galaxy-label">Fly to</div></div>
+    <div id="galaxy-readout" class="galaxy-panel">
+      <div id="galaxy-dist"><b>14</b> <small>light-years from the Sun</small></div>
+      <div id="galaxy-speed"></div>
+      <p id="galaxy-caption" aria-live="polite"></p>
+      <div id="galaxy-controls">
+        <button id="galaxy-out" type="button">Fly out ▶</button>
+        <button id="galaxy-home" type="button">◀ Fly home</button>
+      </div>
+      <div id="galaxy-hint">drag to turn · scroll or pinch to move in and out</div>
+    </div>
+    <div id="galaxy-status" hidden><span></span><button id="galaxy-retry" type="button" hidden>Try again</button></div>
+    <div id="galaxy-attr">Sky: ESA/Gaia/DPAC, CC BY-SA 3.0 IGO · Stars &amp; black holes: ESA/Gaia/DPAC, Gaia Data Release 4, via ARI Heidelberg · Star names &amp; the brightest stars: HYG 4.1, astronexus.com, CC BY-SA 4.0</div>
+  </div>
   <div id="bodyContainer" hidden></div>
   <button id="body-exit" hidden>← Back to the system</button>
   <div id="body-attr">NASA Solar System Treks</div>
   <button id="system-exit" hidden>✕ Exit solar system</button>
+  <button id="system-galaxy" type="button" title="Leave the solar system and fly through the stars Gaia has mapped" aria-label="Fly out to the stars">✦ <span class="sg-wide">Fly out to the stars</span><span class="sg-narrow">Stars</span></button>
   <label id="system-scale" hidden><input type="checkbox" /> True scale</label>
   <button id="system-legend-toggle" type="button" aria-label="What's in orbit — legend">☰ Legend</button>
   <div id="probe-timeline" hidden>
@@ -229,7 +255,7 @@
       <input id="ptl-year" type="range" min="1970" max="2026" step="1" value="2026" aria-label="Spacecraft timeline year" />
     </div>
   </div>
-  <div id="system-attr">Planet &amp; Moon maps © Solar System Scope (CC BY 4.0) · other moon, Pluto &amp; Ceres maps S. Albers / B. Jónsson (NASA/JPL/USGS data) · planet positions: JPL Keplerian elements · moon, probe, dwarf-planet, comet &amp; interstellar orbits: JPL Horizons · star sky: NASA SVS / ESA Gaia</div>
+  <div id="system-attr">Planet &amp; Moon maps © Solar System Scope (CC BY 4.0) · other moon, Pluto &amp; Ceres maps S. Albers / B. Jónsson (NASA/JPL/USGS data) · planet positions: JPL Keplerian elements · moon, probe, dwarf-planet, comet &amp; interstellar orbits: JPL Horizons · star sky: ESA/Gaia/DPAC (CC BY-SA 3.0 IGO)</div>
 
   <aside id="system-legend" hidden aria-label="What's in orbit">
     <div class="sl-title">In orbit · fly to a planet</div>

@@ -331,6 +331,39 @@ try {
   const collapsed = await rect('#system-panel');
   check('bodyPanelCollapsesByTap', !!collapsed && collapsed.h < sysPanel.h * 0.6);
   check('systemNoSideScroll', await noSideScroll());
+  // The Galaxy view, by touch: in from the System view, the stops in reach, a pinch, and out.
+  {
+    const gBtn = await rect('#system-galaxy');
+    // on screen, clear of the other controls and of the picked planet's card, and nothing lying over it
+    check('galaxyButtonOnScreen', fits(gBtn) && gBtn.h >= 24
+      && !overlap(gBtn, await rect('#system-exit')) && !overlap(gBtn, await rect('#system-scale')) && !overlap(gBtn, await rect('#system-legend-toggle')) && !overlap(gBtn, await rect('#system-panel'))
+      && await O(() => { const r = document.getElementById('system-galaxy').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('#system-galaxy') != null; }));
+    await p.locator('#system-galaxy').tap();
+    await poll(() => O(() => window.__orbital.galaxyView.ready), (v) => v, 120);
+    check('galaxyOpensByTap', await O(() => window.__orbital.galaxyView.ready && window.__orbital.galaxyView.count > 400000));
+    await poll(() => O(() => !window.__orbital.galaxyView.flying), (v) => v, 60);
+    const gExit = await rect('#galaxy-exit'), gStops = await rect('#galaxy-stops'), gRead = await rect('#galaxy-readout');
+    check('galaxyControlsOnScreen', fits(gExit) && fits(gRead) && !overlap(gExit, gStops) && !overlap(gStops, gRead) && gRead.h < H * 0.42);
+    check('galaxyNoSideScroll', await noSideScroll());
+    check('galaxyHidesSystemControls', await O(() => ['system-exit', 'system-scale', 'system-galaxy', 'system-legend-toggle', 'timebar'].every((id) => getComputedStyle(document.getElementById(id)).display === 'none')));
+    const g0 = await O(() => window.__orbital.galaxyView.cam.range);
+    await pinch([W / 2, H * 0.45], 240, 80);
+    await sleep(300);
+    const g1 = await O(() => window.__orbital.galaxyView.cam.range);
+    check('galaxyPinchMovesOut', g1 > g0 * 1.5);
+    const y0 = await O(() => window.__orbital.galaxyView.cam.yaw);
+    await drag([W * 0.3, H * 0.45], [W * 0.7, H * 0.45]);
+    check('galaxyDragTurns', Math.abs(await O(() => window.__orbital.galaxyView.cam.yaw) - y0) > 0.3);
+    // the last stop is off the right edge of the row: it scrolls into reach and takes a tap
+    await p.locator('.galaxy-stop[data-stop="black-hole"]').scrollIntoViewIfNeeded();
+    await p.locator('.galaxy-stop[data-stop="black-hole"]').tap();
+    await poll(() => O(() => window.__orbital.galaxyView.focus === 'black-hole' && !window.__orbital.galaxyView.flying), (v) => v, 60);
+    check('galaxyStopByTap', await O(() => window.__orbital.galaxyView.focus === 'black-hole' && /can’t see it/.test(document.getElementById('galaxy-caption').textContent)));
+    check('galaxyCaptionFitsItsBox', await O(() => { const c = document.getElementById('galaxy-caption').getBoundingClientRect(), b = document.getElementById('galaxy-readout').getBoundingClientRect(); return c.bottom <= b.bottom && c.left >= b.left && c.right <= b.right; }));
+    await p.locator('#galaxy-exit').tap();
+    await sleep(500);
+    check('galaxyExitsByTapToSystem', await O(() => !window.__orbital.galaxyView.visible && window.__orbital.systemView.visible && window.__orbital.systemView.viewer.useDefaultRenderLoop));
+  }
   await p.locator('#system-exit').tap();
   await poll(() => O(() => !window.__orbital.systemView.visible), (v) => v, 20);
   check('systemExitsByTap', await O(() => !window.__orbital.systemView.visible));

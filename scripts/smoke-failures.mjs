@@ -642,7 +642,7 @@ await scenario('corruptStorage', { storage: GARBAGE }, async ({ p, errs }) => {
   check('corruptStorage:noPageErrors', errs.length === 0);
 });
 
-const HASHES = ['#sat=%E0%A4%A', '#sat=99999999', '#body=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E', '#group=%22%3E%3Cscript%3Ealert(1)%3C%2Fscript%3E', '#moon=', '#%3Csvg%2Fonload%3Dalert(1)%3E', '#probe=nope&sat=1'];
+const HASHES = ['#sat=%E0%A4%A', '#sat=99999999', '#body=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E', '#group=%22%3E%3Cscript%3Ealert(1)%3C%2Fscript%3E', '#moon=', '#%3Csvg%2Fonload%3Dalert(1)%3E', '#probe=nope&sat=1', '#galaxy=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E'];
 await scenario('hostileLinks', {}, async ({ p, errs }) => {
   for (const h of HASHES) {
     await p.goto('about:blank');
@@ -653,6 +653,39 @@ await scenario('hostileLinks', {}, async ({ p, errs }) => {
     check(`hostileLinks:${h.slice(0, 24)}`, s.catalog > 5000 && s.topbar && !(await state(p)).card && injected === 0);
   }
   check('hostileLinks:noPageErrorsOrDialogs', errs.length === 0);
+});
+
+// ======================================================== the Galaxy view ====
+
+// The star file is 3 MB and loads only when the view opens.  If it does not
+// arrive — or arrives as something else, like a hotel's sign-in page — the view
+// says so and offers to try again, nothing breaks, and the way back still works.
+await scenario('starsDoNotLoad', {}, async ({ ctx, p, errs }) => {
+  const STARS = '**/galaxy/stars.bin';
+  const refuse = (route) => route.abort('failed');
+  const g = () => O(p, () => { const v = window.__orbital.galaxyView, st = document.getElementById('galaxy-status');
+    return { visible: v.visible, ready: v.ready, count: v.count, said: st.hidden ? '' : st.textContent, retry: !document.getElementById('galaxy-retry').hidden, card: !!document.getElementById('recover-card') }; });
+  await ctx.route(STARS, refuse);
+  await p.goto(`${SITE}#galaxy`, { waitUntil: 'load', timeout: 30000 });
+  await booted(p);
+  const failed = await poll(g, (v) => v.retry, 15000);
+  check('starsDoNotLoad:saysSoAndOffersRetry', failed.visible && !failed.ready && /didn’t load/.test(failed.said) && failed.retry && !failed.card);
+  // a sign-in page where the stars should be
+  await ctx.unroute(STARS, refuse);
+  const garbage = (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>Sign in to the airport Wi-Fi</body></html>' });
+  await ctx.route(STARS, garbage);
+  await p.locator('#galaxy-retry').click(); await sleep(1500);
+  const junk = await g();
+  check('starsDoNotLoad:garbageIsRefusedToo', !junk.ready && junk.retry && /didn’t load/.test(junk.said));
+  // the connection comes back
+  await ctx.unroute(STARS, garbage);
+  await p.locator('#galaxy-retry').click();
+  const ok = await poll(g, (v) => v.ready, 30000);
+  check('starsDoNotLoad:retryBringsTheStars', ok.ready && ok.count > 400000 && ok.said === '');
+  // and the way back works throughout
+  await p.keyboard.press('Escape'); await sleep(500);
+  check('starsDoNotLoad:escStillLeaves', await O(p, () => !window.__orbital.galaxyView.visible && window.__orbital.systemView.visible));
+  check('starsDoNotLoad:noPageErrors', errs.length === 0);
 });
 
 // ============================================================ a newer build ====

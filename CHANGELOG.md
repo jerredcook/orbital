@@ -10,6 +10,27 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.9 — 5 December 2026
+
+- **Fly out to the stars.** From the solar system, **✦ Fly out to the stars**
+  takes you past the planets and through 415,000 real stars, each where ESA's
+  Gaia telescope measured it. This is Gaia's new map, released December 2,
+  2026. Drag to turn, scroll or pinch to move in and out.
+- **Fly out and fly home.** One button pulls you back 12,000 light-years, far
+  enough to see the flat disc of our part of the galaxy. The other brings you
+  back to the Sun.
+- **Places to go.** Alpha Centauri, Sirius, Vega, the Pleiades, Betelgeuse, and
+  the nearest known black hole, 657 light-years away. You can't see a black
+  hole, so Orbital marks the spot and draws its star circling it, labeled "not
+  to scale".
+- **A real sky behind the planets.** The solar system now sits in front of
+  Gaia's picture of the Milky Way, with 56,000 real stars drawn sharp on top
+  and everything where it is in the real sky. The old star background had
+  stopped showing at all: it sat past the edge of what the camera could see,
+  so you got a plain, grainy stand-in. That's fixed.
+- **Links.** `#galaxy` opens the stars, and `#galaxy=pleiades` goes straight to
+  a stop.
+
 ## 0.6.8 — 4 December 2026
 
 - **The numbers on the group chips match the dots.** With only working

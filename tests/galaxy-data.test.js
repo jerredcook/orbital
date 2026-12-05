@@ -1,0 +1,183 @@
+import { describe, it, expect, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { encodeStars, decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, LY_PER_PC } from '../src/galaxy-data.js';
+import { readHash, writeHash } from '../src/deeplink.js';
+
+const file = (name) => new URL(`../public/galaxy/${name}`, import.meta.url);
+const dist = (p) => Math.hypot(p[0], p[1], p[2]);
+
+describe('the star file format', () => {
+  const stars = [
+    { p: [0, 0, 0], M: 4.85, ci: 0.656 },                       // the Sun
+    { p: [0.95, -0.9, -0.02], M: 4.38, ci: 0.71 },              // about where Alpha Centauri is
+    { p: [-41.2, 127.6, -54.3], M: -2.4, ci: -0.09 },           // about where the Pleiades are
+    { p: [3900, 250, -120], M: -6.1, ci: 1.6 },                 // a far supergiant
+    { p: [0, 0, 55], M: 14.2, ci: 2.0 },                        // straight up out of the galaxy's plane
+    { p: [0, 0, -55], M: 0, ci: 0 },                            // and straight down
+    { p: [-10, -0.0001, 0], M: 1, ci: 0.3 },                    // just short of longitude 180°
+  ];
+
+  it('gives every star back where it was put, to a hair', () => {
+    const back = decodeStars(encodeStars(stars));
+    expect(back.count).toBe(stars.length);
+    stars.forEach((s, i) => {
+      const got = [back.pos[3 * i], back.pos[3 * i + 1], back.pos[3 * i + 2]], d = dist(s.p) || 1;
+      expect(Math.hypot(got[0] - s.p[0], got[1] - s.p[1], got[2] - s.p[2]) / d).toBeLessThan(3e-4);
+      expect(Math.abs(back.mag[i] - s.M)).toBeLessThanOrEqual(1 / 12 + 1e-6);
+      expect(Math.abs(back.ci[i] - s.ci)).toBeLessThanOrEqual(0.005 + 1e-6);
+    });
+  });
+
+  it('keeps the Sun exactly at the middle', () => {
+    const back = decodeStars(encodeStars(stars));
+    expect([back.pos[0], back.pos[1], back.pos[2]]).toEqual([0, 0, 0]);
+  });
+
+  it('takes eight bytes a star after a sixteen-byte header', () => {
+    expect(encodeStars(stars).byteLength).toBe(16 + 8 * stars.length);
+  });
+
+  it('holds magnitudes and colours beyond its range at the nearest value it can', () => {
+    const back = decodeStars(encodeStars([{ p: [1, 2, 3], M: -40, ci: 9 }, { p: [1, 2, 3], M: 99, ci: -9 }]));
+    expect(back.mag[0]).toBe(-12); expect(back.ci[0]).toBeCloseTo(2.05, 5);
+    expect(back.mag[1]).toBeCloseTo(30.5, 5); expect(back.ci[1]).toBe(-0.5);
+  });
+
+  it('refuses a file that is not one, or is cut short', () => {
+    expect(() => decodeStars(new ArrayBuffer(4))).toThrow(/not a star file/);
+    expect(() => decodeStars(new TextEncoder().encode('<!doctype html><html>…not found…').buffer)).toThrow(/not a star file/);
+    const whole = encodeStars(stars);
+    expect(() => decodeStars(whole.slice(0, whole.byteLength - 5))).toThrow(/cut short/);
+  });
+});
+
+describe('the star file the app ships (public/galaxy/)', () => {
+  const info = JSON.parse(readFileSync(file('galaxy.json'), 'utf8'));
+  const bin = readFileSync(file('stars.bin'));
+  const s = decodeStars(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
+  const at = (name) => { const e = info.names.find((n) => n[1] === name); return e ? [s.pos[3 * e[0]], s.pos[3 * e[0] + 1], s.pos[3 * e[0] + 2]] : null; };
+  const ly = (p) => dist(p) * LY_PER_PC;
+
+  it('has the stars it says it has', () => {
+    expect(s.count).toBe(info.counts.stars);
+    expect(s.count).toBeGreaterThan(400_000);
+    expect(info.counts.gaia + info.counts.gaiaNearest + info.counts.hyg).toBe(s.count);
+    expect(info.counts.gaia / s.count).toBeGreaterThan(0.95);          // it is Gaia's map, with a few borrowed stars
+  });
+
+  it('puts the Sun first, at the middle', () => {
+    expect(info.names[0]).toEqual([0, 'Sun']);
+    expect([s.pos[0], s.pos[1], s.pos[2]]).toEqual([0, 0, 0]);
+  });
+
+  it('has the well-known stars at their distances', () => {
+    expect(ly(at('Rigil Kentaurus'))).toBeCloseTo(4.3, 0);
+    expect(ly(at('Sirius'))).toBeCloseTo(8.6, 0);
+    expect(ly(at('Vega'))).toBeCloseTo(25, 0);
+    expect(ly(at('Betelgeuse'))).toBeGreaterThan(400);
+    expect(ly(at('Betelgeuse'))).toBeLessThan(800);
+    expect(ly(at('Polaris'))).toBeGreaterThan(300);
+  });
+
+  it('has the Pleiades as a cluster at Gaia’s distance, not Hipparcos’s', () => {
+    // Hipparcos put them near 390 light-years; Gaia, and every other method, about 440–445.
+    const p = info.places.Pleiades;
+    expect(ly(p)).toBeGreaterThan(430); expect(ly(p)).toBeLessThan(455);
+    let within = 0;
+    for (let i = 0; i < s.count; i++) if (Math.hypot(s.pos[3 * i] - p[0], s.pos[3 * i + 1] - p[1], s.pos[3 * i + 2] - p[2]) < 6) within++;
+    expect(within).toBeGreaterThan(40);                                // a knot of stars, twenty light-years across
+  });
+
+  it('has Gaia’s black holes, nearest first, away from the star list', () => {
+    expect(info.holes.length).toBe(info.counts.holes);
+    expect(info.holes.length).toBeGreaterThan(10);
+    const d = info.holes.map((h) => ly(h.p));
+    expect([...d].sort((a, b) => a - b)).toEqual(d);
+    expect(d[0]).toBeGreaterThan(500); expect(d[0]).toBeLessThan(800);  // Gaia-BH21: about 657 light-years
+    for (const h of info.holes) { expect(h.n).toMatch(/^Gaia-BH\d+$/); expect(h.m).toBeGreaterThan(2.5); expect(h.days).toBeGreaterThan(0); }
+  });
+
+  it('can reach every stop', () => {
+    for (const stop of STOPS) {
+      const p = stop.at.place ? info.places[stop.at.place] : stop.at.hole != null ? info.holes[stop.at.hole]?.p : at(stop.at.star);
+      expect(p, stop.id).toBeTruthy();
+      expect(p.every(Number.isFinite), stop.id).toBe(true);
+    }
+  });
+
+  it('has no star nearer than the nearest star, and none off the map', () => {
+    let nearest = Infinity, farthest = 0;
+    for (let i = 1; i < s.count; i++) { const d = Math.hypot(s.pos[3 * i], s.pos[3 * i + 1], s.pos[3 * i + 2]); if (d < nearest) nearest = d; if (d > farthest) farthest = d; }
+    expect(nearest * LY_PER_PC).toBeGreaterThan(4.1);                   // Proxima, 4.25 light-years
+    expect(nearest * LY_PER_PC).toBeLessThan(4.4);
+    expect(farthest * LY_PER_PC).toBeLessThan(13_100);                  // the map stops at 4,000 parsecs
+  });
+});
+
+describe('the stops and the words', () => {
+  it('finds a stop by its id, whatever the case, and nothing for nonsense', () => {
+    expect(stopById('pleiades').label).toBe('The Pleiades');
+    expect(stopById('Black-Hole').at).toEqual({ hole: 0 });
+    expect(stopById('<script>')).toBeNull();
+    expect(new Set(STOPS.map((s) => s.id)).size).toBe(STOPS.length);
+    expect(STOPS[0].id).toBe('sun');
+  });
+
+  it('says plainly that a black hole cannot be seen', () => {
+    const c = holeCaption({ n: 'Gaia-BH21', m: 10.2, days: 173 }, true);
+    expect(c).toContain('Gaia-BH21 is the nearest black hole');
+    expect(c).toContain('about 10 times the Sun’s mass');
+    expect(c).toContain('you can’t see it');
+    expect(c).toContain('every 173 days');
+    expect(holeCaption({ n: 'Gaia-BH3', m: 31.1, days: 4400 }, false)).toContain('one of the black holes');
+    expect(holeCaption({ n: 'Gaia-BH3', m: 31.1, days: 4400 }, false)).toContain('every 4,400 days');
+  });
+
+  it('has a caption for every distance from the Sun', () => {
+    const seen = new Set();
+    for (const d of [0.01, 0.3, 4, 14, 60, 200, 600, 2800, 12000, 50000]) { const c = sunCaption(d); expect(c.length).toBeGreaterThan(40); seen.add(c); }
+    expect(seen.size).toBe(8);
+    expect(sunCaption(14)).toMatch(/neighborhood/);                     // American spelling, as the app's owner writes
+    expect(sunCaption(60)).toBe('You’d need a telescope to see the Sun from about 60 light-years away. Look for the ring that marks it.');
+  });
+
+  it('writes distances and speeds the way a person would read them', () => {
+    expect(fmtLy(0.0123)).toBe('0.012');
+    expect(fmtLy(4.25)).toBe('4.3');
+    expect(fmtLy(14)).toBe('14');
+    expect(fmtLy(446.4)).toBe('446');
+    expect(fmtLy(12003)).toBe('12,000');
+    expect(fmtSpeed(10)).toBe('');
+    expect(fmtSpeed(36472)).toBe('moving at 36,472 times the speed of light');
+    expect(fmtSpeed(2.6e6)).toBe('moving at 2.6 million times the speed of light');
+    expect(fmtSpeed(139.2e9)).toBe('moving at 139.2 billion times the speed of light');
+  });
+
+  it('tints hot stars blue-white and cool stars orange', () => {
+    const hot = tint(-0.2), sun = tint(0.65), cool = tint(1.8);
+    expect(hot[2]).toBeGreaterThan(hot[0]);
+    expect(cool[0]).toBeGreaterThan(cool[2] + 0.3);
+    for (const c of [hot, sun, cool]) for (const v of c) { expect(v).toBeGreaterThanOrEqual(0.25); expect(v).toBeLessThanOrEqual(1); }
+  });
+});
+
+describe('links to the Galaxy view', () => {
+  const real = { location: globalThis.location, history: globalThis.history };
+  afterEach(() => { globalThis.location = real.location; globalThis.history = real.history; });
+  const page = (hash) => {
+    globalThis.location = { hash, pathname: '/orbital/', search: '' };
+    globalThis.history = { replaceState: (_s, _t, to) => { globalThis.location.hash = to.startsWith('#') ? to : ''; } };
+  };
+
+  it('reads #galaxy and #galaxy=stop', () => {
+    page('#galaxy'); expect(readHash()).toEqual({ galaxy: true });
+    page('#galaxy=pleiades'); expect(readHash()).toEqual({ galaxy: 'pleiades' });
+    page('#galaxy='); expect(readHash()).toBeNull();
+  });
+
+  it('writes them back the same way', () => {
+    page(''); writeHash({ galaxy: true }); expect(globalThis.location.hash).toBe('#galaxy');
+    writeHash({ galaxy: 'black-hole' }); expect(globalThis.location.hash).toBe('#galaxy=black-hole');
+    writeHash({ system: true }); expect(globalThis.location.hash).toBe('#system');
+  });
+});

@@ -56,8 +56,9 @@ const CLICK_IDS = {
   'pass-setloc': 'station-place', 'pass-geoloc': 'station-geolocate',
   'info-track': 'follow', 'info-screen': 'screening',
   'sys-enter-planet': 'planet-descend', 'sys-moon-orbits': 'moon-orbits',
+  'system-galaxy': 'galaxy', 'galaxy-out': 'galaxy-fly-out', 'galaxy-home': 'galaxy-fly-home',
 };
-const CLICK_CLASSES = { 'copy-link': 'copy-link', 'welcome-chip': 'jump-chip', 'group-chip': 'group-focus' };
+const CLICK_CLASSES = { 'copy-link': 'copy-link', 'welcome-chip': 'jump-chip', 'group-chip': 'group-focus', 'galaxy-stop': 'galaxy-stop' };
 const CHECK_IDS = {
   'toggle-conj': 'conjunctions', 'toggle-station': 'station', 'toggle-timeline': 'timeline',
   'toggle-coverage': 'coverage', 'ptl-toggle': 'probe-timeline',

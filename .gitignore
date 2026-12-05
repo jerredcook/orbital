@@ -12,3 +12,7 @@ public/review/
 # (tools/fetch-data.mjs on the deploy runner, tools/prepare-data.mjs everywhere else)
 public/data/
 .fetch-state.json
+
+# Raw star catalogs for the Galaxy view (74 MB) — fetched by tools/galaxy/fetch-gaia.mjs, never committed;
+# public/galaxy/ holds what is built from them
+tools/galaxy/cache/

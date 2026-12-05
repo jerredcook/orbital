@@ -173,6 +173,23 @@ try {
   await p.evaluate(() => window.__orbital.systemView.focus('Pluto')); await sleep(1200);
   await p.evaluate(() => window.__orbital.systemView.focus('Cassini')); await sleep(1200);
   check('systemFocus', await p.evaluate(() => !!window.__orbital.systemView.visible));
+  // The sky behind the planets: Gaia's stars are drawn, and the camera can see as far as the sky
+  // (it once could not, and Cesium's plain star box showed in its place for months).
+  {
+    const t0 = Date.now(); let sky = null;
+    while (Date.now() - t0 < 15000) { sky = await p.evaluate(() => ({ stars: window.__orbital.systemView.skyStarCount, inSight: window.__orbital.systemView.skyInSight })); if (sky.stars) break; await sleep(250); }
+    check('systemSkyHasGaiaStars', sky.stars > 40000 && sky.stars < 80000);
+    check('systemSkyIsInSight', sky.inSight === true);
+    check('systemStarsOverTheSky', await p.evaluate(() => window.__orbital.systemView.skyStarsOnTop));
+    await p.locator('#system-scale input').check(); await sleep(1500);
+    check('systemSkyInSightAtTrueScale', await p.evaluate(() => window.__orbital.systemView.skyInSight));
+    // …and after the change of scale the stars are still drawn over the sky picture, not under it
+    const top = async () => { const t1 = Date.now(); let ok = false; while (Date.now() - t1 < 8000 && !ok) { ok = await p.evaluate(() => window.__orbital.systemView.skyStarsOnTop && window.__orbital.systemView.skyStarCount > 40000); if (!ok) await sleep(250); } return ok; };
+    check('systemStarsOverTheSkyAtTrueScale', await top());
+    await p.locator('#system-scale input').uncheck(); await sleep(1500);
+    check('systemStarsOverTheSkyBackAtReadableScale', await top());
+    R._systemSky = sky;
+  }
 
   // --- spacecraft arrival timeline (sys-probes.js): toggle, scrub, era flash ---
   const ptl = await p.evaluate(async () => {
@@ -190,6 +207,44 @@ try {
   });
   check('probeTimeline', ptl.at1970 === '1970' && ptl.at2005 === '2005' && ptl.era.length > 0);
   R._ptl = ptl;
+  // --- the Galaxy view (galaxy.js): out from the System view, to a stop, and back ---
+  {
+    const G = (fn, arg) => p.evaluate(fn, arg);
+    const until = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await G(fn)) return true; await sleep(250); } return false; };
+    await p.locator('#system-galaxy').click();
+    const ready = await until(() => window.__orbital.galaxyView.ready, 30000);
+    const opened = await G(() => ({ count: window.__orbital.galaxyView.count, mode: document.body.classList.contains('galaxy-mode'), hash: location.hash,
+      systemPaused: window.__orbital.systemView.viewer.useDefaultRenderLoop === false, shown: Number(document.getElementById('galaxy-count').textContent.replace(/,/g, '')) }));
+    check('galaxyOpensFromSystem', ready && opened.mode && opened.hash === '#galaxy' && opened.systemPaused);
+    check('galaxyHasTheStars', opened.count > 400000 && opened.shown === opened.count);
+    await until(() => !window.__orbital.galaxyView.flying, 15000);          // the opening pull-back
+    const lit = await G(() => window.__orbital.galaxyView.litShare());
+    check('galaxyDrawsStars', lit > 0.002 && lit < 0.9);
+    const home = await G(() => ({ ly: window.__orbital.galaxyView.cam.range * 3.26156, cap: document.getElementById('galaxy-caption').textContent }));
+    check('galaxyOpensOnTheNeighborhood', Math.abs(home.ly - 14) < 0.5 && /neighborhood/.test(home.cap));
+    // a stop: the nearest black hole, 657 light-years out
+    await p.locator('.galaxy-stop[data-stop="black-hole"]').click();
+    await until(() => !window.__orbital.galaxyView.flying, 15000);
+    const bh = await G(() => { const g = window.__orbital.galaxyView, h = g.holes[0], q = g.screenOf(h.p); return { focus: g.focus, hash: location.hash, cap: document.getElementById('galaxy-caption').textContent,
+      ly: Math.hypot(...h.p) * 3.26156, name: h.n, centred: !!q && Math.abs(q[0] - innerWidth / 2) < 4 && Math.abs(q[1] - innerHeight / 2) < 4, yaw: g.cam.yaw, pressed: document.querySelector('.galaxy-stop[aria-pressed="true"]')?.dataset.stop }; });
+    check('galaxyFliesToAStop', bh.focus === 'black-hole' && bh.centred && bh.hash === '#galaxy=black-hole' && bh.pressed === 'black-hole');
+    check('galaxyBlackHoleSaysItCannotBeSeen', bh.cap.includes(bh.name) && /can’t see it/.test(bh.cap) && bh.cap.includes(`${Math.round(bh.ly)} light-years`) && bh.ly > 500 && bh.ly < 800);
+    // the same stop again: nothing to fly, so the view must not swing round
+    await p.locator('.galaxy-stop[data-stop="black-hole"]').click(); await sleep(1500);
+    check('galaxySameStopTwiceStaysPut', Math.abs(await G(() => window.__orbital.galaxyView.cam.yaw) - bh.yaw) < 1e-6);
+    // hands on: the wheel moves out, a drag turns
+    const r0 = await G(() => window.__orbital.galaxyView.cam.range);
+    await p.mouse.move(700, 400); await p.mouse.wheel(0, 500); await sleep(300);
+    const r1 = await G(() => window.__orbital.galaxyView.cam.range);
+    await p.mouse.down(); await p.mouse.move(820, 430, { steps: 6 }); await p.mouse.up(); await sleep(200);
+    check('galaxyWheelAndDrag', r1 > r0 * 1.5 && Math.abs(await G(() => window.__orbital.galaxyView.cam.yaw) - bh.yaw) > 0.3);
+    R._galaxy = { count: opened.count, lit: +lit.toFixed(4), hole: bh.name, holeLy: Math.round(bh.ly) };
+    // Esc is one level back: to the System view, which picks up where it was
+    await p.keyboard.press('Escape'); await sleep(600);
+    const back = await G(() => ({ galaxy: window.__orbital.galaxyView.visible, system: window.__orbital.systemView.visible, running: window.__orbital.systemView.viewer.useDefaultRenderLoop,
+      mode: document.body.classList.contains('galaxy-mode'), hash: location.hash, exit: getComputedStyle(document.getElementById('system-exit')).display !== 'none' }));
+    check('galaxyEscReturnsToSystem', !back.galaxy && back.system && back.running && !back.mode && back.exit && !back.hash.startsWith('#galaxy'));
+  }
   await p.evaluate(() => { if (window.__orbital.systemView.visible) window.__orbital.systemView.hide(); }); await sleep(900);
   check('systemHide', await p.evaluate(() => !window.__orbital.systemView.visible));
   await p.evaluate(() => window.__orbital.moonView.show()); await sleep(1400);
