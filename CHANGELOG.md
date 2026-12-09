@@ -10,6 +10,27 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.10 — 6 December 2026
+
+- **Descend to 14 moons.** Pick Io, Europa, Ganymede, Callisto, Titan,
+  Enceladus, Mimas, Tethys, Dione, Rhea, Iapetus, Phoebe, Triton or Charon and
+  press **Descend to the surface**. You get the moon's own globe to fly over,
+  the way you already could on Mars.
+- **Zoom in and it gets sharper.** The globes now wear the pictures the
+  spacecraft took, and more detail loads as you get close. Pluto and Charon are
+  New Horizons, Jupiter's moons are Galileo and Voyager, Saturn's are Cassini,
+  and Venus is Magellan's radar. Pluto is about 12 times sharper than before and
+  Venus more than 200 times.
+- **Famous places are labeled.** Look for Olympus Mons and Valles Marineris on
+  Mars, Pluto's heart, Io's volcanoes, Europa's Conamara Chaos, the giant
+  crater on Mimas, and the spot where Huygens landed on Titan.
+- **Pluto opens over its heart**, and a few moons open over the thing they're
+  known for, so the first thing you see isn't the side nobody photographed.
+- **Venus was upside down** when you descended to it, which put the Venera
+  landers over the wrong ground. It's the right way up now.
+- If NASA's or USGS's map servers can't be reached, the globes still open with
+  the maps Orbital carries.
+
 ## 0.6.9 — 5 December 2026
 
 - **Fly out to the stars.** From the solar system, **✦ Fly out to the stars**

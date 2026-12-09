@@ -59,7 +59,7 @@ connection (from the cached shell and the cached element sets).
 | Fly the solar system | `☉ System` in the top bar — a heliocentric view of the Sun, all eight planets on their real orbits, the five dwarf planets (Ceres, Pluto, Haumea, Makemake, Eris) on their real tilted/eccentric paths (dashed orbits), famous comets (Halley, Encke, Hale-Bopp, NEOWISE) on their real plunges (glowing orbits — select one to frame its whole sweep), the three known interstellar visitors (ʻOumuamua, Borisov, 3I/ATLAS) on their unbound hyperbolic paths (open violet arcs), the asteroid belt, the two Jupiter Trojan clouds (~60° ahead of and behind Jupiter), the Hilda group's 3:2-resonance triangle, the major asteroid families as coloured rings (toggle + legend, top-right), major moons, Saturn's rings, and an accurate NASA star sky; click anything — planet, dwarf planet, moon, or robotic spacecraft — to fly to it and orbit/zoom around it (like the tracker does Earth), down to just above its surface; a moon opens a panel with its size, orbit, discovery and a fact, and a spacecraft opens one with its operator, arrival, status and mission; a planet's panel has a **Show moon orbits** button to ring it with its natural satellites' paths; toggle **True scale**; from Earth drop into the satellite tracker or the Moon; `Esc` / exit returns |
 | Fly out to the stars | In the system view, **✦ Fly out to the stars** — 415,000 real stars from ESA's Gaia DR4 at their measured distances. Drag to turn, scroll or pinch to move; **Fly out** goes 12,000 light-years, and there are stops at Alpha Centauri, Sirius, Vega, the Pleiades, Betelgeuse and the nearest known black hole. `#galaxy` links straight in |
 | See moons & rings | In the system view, click a planet — the camera frames its moons (Galilean, Titan, Luna, Triton…) and, for Saturn, its rings |
-| Descend to a planet | Select a planet → **Descend to the surface** (Mars/Mercury/Ceres in NASA high-res Trek tiles, others — including Pluto — as their map); on Mars, keep zooming and the colour Viking overview gives way to the ~5 m/px CTX mosaic — ~46× sharper, real craters and channels under every landing site; landing sites are pinned at their real coordinates — gold = crewed, orange = rover, cyan = lander; `← Back` / `Esc` returns |
+| Descend to a planet or a moon | Select a planet, or one of 14 moons (Jupiter's four big ones, eight of Saturn's, Triton, Charon) → **Descend to the surface**.  The globe wears the mission mosaics, sharper as you zoom: NASA Treks tiles on Mars, Mercury, Ceres, Titan and Saturn's icy moons; USGS Astrogeology's mosaics streamed over the shipped map on Venus, Pluto, Charon, Triton, Io, Europa, Ganymede and Callisto; the gas giants as their one map.  Famous places are labeled (Olympus Mons, Pluto's heart, Pele, where Huygens landed).  On Mars, keep zooming and the colour Viking overview gives way to the ~5 m/px CTX mosaic — ~46× sharper, real craters and channels under every landing site; landing sites are pinned at their real coordinates — gold = crewed, orange = rover, cyan = lander; `← Back` / `Esc` returns |
 | Landing sites | Mars rovers & landers (Viking → Perseverance, Zhurong), the Moon's Apollo + Luna/Lunokhod/Surveyor/Chang'e/Chandrayaan sites, and Venus's Venera landers — visible on the surface globes, near-side only as you rotate |
 | Planetary spacecraft | Fly to a planet to see its robotic orbiters alongside its moons, colored by status (a legend, top-right, explains them): **bright cyan** = operating, **dim slate** = derelict (dead but still in orbit), and craft that **deorbited fade out** (orange) and are gone. The **Spacecraft timeline** (bottom-left) plays/scrubs from 1971 by arrival year — with the deorbit fades animating live — and flashes its own era banners |
 
@@ -75,8 +75,9 @@ src/solarsystem.js          heliocentric view: Sun, planets, rings, moons, sky
 src/galaxy.js               the stars beyond the solar system: its own small WebGL view over the system view
 src/galaxy-data.js          the star file's format, the stops and the captions (pure)
 src/sky-frame.js            galactic ⟷ ecliptic: places the Gaia sky and stars behind the planets (pure)
-src/bodyglobe.js            descend to a planet's surface globe (Treks / local map)
-src/surface.js              landing-site markers pinned on the surface globes
+src/bodyglobe.js            descend to a planet's or a moon's surface globe
+src/surface-maps.js         which worlds have a globe, and the pictures draped on each (pure)
+src/surface.js              landing sites and named places pinned on the surface globes
 src/ephemeris.js            JPL Keplerian planet positions (pure, no Cesium globe)
 src/scale.js                readable ⟷ true-scale mapping for the system view
 src/belt.js                 belt + Trojans + Hildas + families: Kepler swarms
@@ -224,7 +225,7 @@ Design decisions worth knowing before you extend it:
 - **Descend to a planet** ([src/bodyglobe.js](src/bodyglobe.js)) reuses the
   moon.js pattern — a Cesium globe scoped to the planet's own `Ellipsoid` (passed
   to the *Viewer*, so the camera controller collides against the right surface),
-  clad in NASA Treks tiles (Mars/Mercury) or the local map as a single tile.  One
+  clad in the layers [src/surface-maps.js](src/surface-maps.js) lists for it.  One
   globe lives at a time on a shared container — switching planets destroys and
   rebuilds it — to keep the WebGL-context count low.  The system scene idles
   beneath and is restored on exit; a guard flag keeps the system view's Esc from
@@ -243,6 +244,26 @@ Design decisions worth knowing before you extend it:
   the geographic landing-site markers floating over the wrong terrain.  Every
   Treks/CTX provider is now handed an explicit `GeographicTilingScheme`.  (Earth's
   Esri World Imagery genuinely *is* Web Mercator, so it keeps the default.)
+- **Every other world's pictures are data** ([src/surface-maps.js](src/surface-maps.js)):
+  a pile of layers per world, bottom to top.  `local` is a map the app ships;
+  `tiles` a ready-made pyramid (NASA Treks, the CTX mosaic); `wms` USGS
+  Astrogeology's map server, asked for 512-pixel tiles in `image/vnd.jpeg-png`
+  (JPEG where a tile is all picture, PNG with a clear hole where nothing was
+  photographed, so the layer below shows through); `wash` the local map again,
+  faintly, to put its colour back over a sharper grey mosaic.  Three things that
+  bit: (1) most of the shipped Albers maps are drawn 0…360°, the mosaics −180…180°,
+  and Solar System Scope's Venus is drawn south-up — the local map is rolled or
+  turned on a canvas once, before it goes on the globe (each offset was measured
+  by correlating the map against the mosaic); (2) Treks' Titan pyramid is laid
+  out 0…360° although addressed as −180…180°, so its columns are asked for half
+  way round (`shiftedColumn`); (3) a sharper layer that only starts part-way down
+  leaves the middle of the globe a different colour from its limb, where the
+  tiles are coarser, so the mosaics show from level 0.  How near the camera may
+  come is worked out from the sharpest layer (about 350 of its pixels across
+  the view).  With both servers unreachable the globe still opens on the shipped
+  map (`mapServersDown` in the bad-day suite).  **The test suites never ask USGS
+  for a tile**: its server draws each one to order, so `scripts/celestrak-stub.mjs`
+  answers it with a clear pixel in every browser the suites open.
 
 ## Roadmap (good Claude Code sessions)
 
@@ -538,10 +559,16 @@ Design notes for the 3D close-up view:
   positions are computed locally from
   JPL's low-precision Keplerian elements (no service, no key); see
   `src/ephemeris.js`.
-- Planet surface globes: NASA Solar System Treks tile pyramids — Mars (Viking
-  MDIM2.1 color) and Mercury (MESSENGER MDIS) — zoomable to the surface, the
-  same source and tiling as the Moon; Venus and the gas giants use their local
-  equirectangular map as a single-tile globe.  Mars also layers the global
+- Surface globes: NASA Solar System Treks tile pyramids — Mars (Viking
+  MDIM2.1 color), Mercury (MESSENGER MDIS), Ceres (Dawn FC), Titan (Cassini ISS,
+  938 nm) and Mimas, Enceladus, Tethys, Dione, Rhea, Iapetus and Phoebe (Cassini
+  ISS; DLR and USGS mosaics) — the same source and tiling as the Moon.
+  [USGS Astrogeology](https://www.usgs.gov/centers/astrogeology-science-center)'s
+  map server (`planetarymaps.usgs.gov`, keyless, open to browsers) supplies the
+  mosaics over the shipped maps of Venus (Magellan radar, to 75 m/px), Pluto and
+  Charon (New Horizons), Triton (Voyager 2), and Io, Europa, Ganymede and
+  Callisto (Galileo and Voyager).  The gas giants use their local map as a
+  single-tile globe.  Mars also layers the global
   **CTX mosaic** (~5 m/px) — the [Bruce Murray Laboratory](https://murray-lab.caltech.edu/CTX/)
   beta01 mosaic (NASA/JPL/MSSS · Caltech), streamed keylessly from Esri's
   `astro.arcgis.com` on the same Mars_2000 geographic tiling.

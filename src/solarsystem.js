@@ -40,6 +40,7 @@ import {
 } from './scale.js';
 import { createBelt, createTrojans, createFamilies, createHildas } from './belt.js';
 import { initBodyGlobes } from './bodyglobe.js';
+import { hasMoonSurface } from './surface-maps.js';
 import { writeHash } from './deeplink.js';
 import { flySeconds } from './motion.js';
 import {
@@ -939,6 +940,7 @@ function fillMoonPanel(name, info) {
   $('moon-dist').textContent = `${Math.round(info.realR / 1000).toLocaleString()} km`;
   $('moon-disc').textContent = disc;
   $('moon-fact').textContent = f.fact || '';
+  $('moon-enter').hidden = !hasMoonSurface(name);   // the moons with a surface globe (bodyglobe.js)
 }
 
 // Click a manmade orbiter: show its mission panel and frame it over its planet,
@@ -1029,7 +1031,7 @@ function releaseAnchor() {
   }
 }
 
-// Drop from the system view onto a planet's own globe (bodyglobe.js).  The system
+// Drop from the system view onto a planet's or a moon's own globe (bodyglobe.js).  The system
 // scene idles underneath and is restored when the globe is exited.
 function enterPlanet(name) {
   if (!bodyGlobes) return;
@@ -1285,6 +1287,7 @@ export function initSystemView(earthViewer, moonView, onReturn) {
   // imagery, the rest via their local map).
   bodyGlobes = initBodyGlobes();
   $('sys-enter-planet').addEventListener('click', () => { if (selectedName) enterPlanet(selectedName); });
+  $('moon-enter').addEventListener('click', () => { if (selectedMoonName && hasMoonSurface(selectedMoonName)) enterPlanet(selectedMoonName); });
 
   // Esc is routed by main.js's single dispatcher (which calls stepBack below) so
   // one keypress can't fire four capture-phase handlers at once.

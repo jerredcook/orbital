@@ -63,6 +63,13 @@ async function open(hash = '', { firstVisit = false, viewport = SIZE, storage = 
 }
 const earthSettled = (page) => page.waitForFunction(() => window.__orbital.viewer.scene.globe.tilesLoaded, null, { timeout: 60000 }).catch(() => {});
 const systemSettled = async (page, ms = 6000) => { await page.waitForFunction(() => window.__orbital.systemView.visible, null, { timeout: 30000 }); await sleep(ms); };
+// A surface globe (src/bodyglobe.js) is up and has every picture it asked for.
+const surfaceSettled = async (page) => {
+  await page.waitForFunction(() => !document.getElementById('body-exit').hidden && !!window.__orbital.bodyViewer, null, { timeout: 30000 });
+  await sleep(1500);
+  await page.waitForFunction(() => { const v = window.__orbital.bodyViewer; v.scene.requestRender(); return v.scene.globe.tilesLoaded; }, null, { timeout: 60000, polling: 400 }).catch(() => {});
+  await sleep(1500);
+};
 const setRange = (page, id, value) => page.evaluate(([i, v]) => { const el = document.getElementById(i); el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, [id, value]);
 // Swing the camera round what it is looking at, by an exact angle.  (A real
 // drag does this too, but how far it turns varies from run to run.)
@@ -202,6 +209,27 @@ const SHOTS = {
     await p.evaluate(() => { const c = window.__orbital.galaxyView.cam; c.yaw = 5.4; c.pitch = 0.2; });   // low, so the disc shows as a band
     await sleep(1500);
     await save(p, 'galaxy-far');
+  },
+  // Down on a world's own globe: Pluto as it opens, over its heart, and Europa up close.
+  'pluto-surface': async () => {
+    const p = await open('#body=Pluto');
+    await systemSettled(p, 5000);
+    await p.locator('#sys-enter-planet').click();
+    await surfaceSettled(p);
+    await save(p, 'pluto-surface');
+  },
+  'europa-surface': async () => {
+    const p = await open('#moon=Europa');
+    await systemSettled(p, 5000);
+    await p.locator('#moon-enter').click();
+    await surfaceSettled(p);
+    // over Conamara Chaos (9.7° N, 272.7° W), low enough for the cracked ice to show
+    await p.evaluate(() => {
+      const v = window.__orbital.bodyViewer, C = v.scene.globe.ellipsoid;
+      v.camera.setView({ destination: C.cartographicToCartesian({ longitude: (87.3 - 3) * Math.PI / 180, latitude: 6 * Math.PI / 180, height: 900e3 }) });
+    });
+    await surfaceSettled(p);
+    await save(p, 'europa-surface');
   },
   moon: async () => {
     const p = await open('#luna');

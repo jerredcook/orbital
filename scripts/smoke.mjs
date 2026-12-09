@@ -16,7 +16,7 @@
 // Uses playwright-core with channel:'chrome', so it needs Google Chrome present
 // but downloads no browsers.  Default port 5173 (Vite's default).
 import { chromium } from 'playwright-core';
-import { blockCelestrak } from './celestrak-stub.mjs';
+import { blockCelestrak, usgsAsked } from './celestrak-stub.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PORT = process.env.PORT || '5173';
@@ -244,6 +244,58 @@ try {
     const back = await G(() => ({ galaxy: window.__orbital.galaxyView.visible, system: window.__orbital.systemView.visible, running: window.__orbital.systemView.viewer.useDefaultRenderLoop,
       mode: document.body.classList.contains('galaxy-mode'), hash: location.hash, exit: getComputedStyle(document.getElementById('system-exit')).display !== 'none' }));
     check('galaxyEscReturnsToSystem', !back.galaxy && back.system && back.running && !back.mode && back.exit && !back.hash.startsWith('#galaxy'));
+  }
+  // --- surface globes (bodyglobe.js, surface-maps.js): a moon's own globe, sharper up close ---
+  {
+    const until = async (fn, ms, arg) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await p.evaluate(fn, arg)) return true; await sleep(250); } return false; };
+    const shown = (id) => p.evaluate((i) => { const e = document.getElementById(i); return !!e && !e.hidden && e.getClientRects().length > 0; }, id);
+    const globe = () => p.evaluate(() => { const v = window.__orbital.bodyViewer, L = v.imageryLayers; return {
+      layers: L.length, base: String(L.get(0).imageryProvider?.url || ''), credit: document.getElementById('body-attr').textContent,
+      marks: v.entities.values.map((e) => e.name), min: v.scene.screenSpaceCameraController.minimumZoomDistance,
+      lon: v.camera.positionCartographic.longitude * 180 / Math.PI, mode: document.body.classList.contains('body-mode') }; });
+    // Europa: the card offers the surface, and the globe takes its sharp tiles from USGS
+    await p.evaluate(() => window.__orbital.systemView.focus('Europa'));
+    await until(() => !document.getElementById('moon-panel').hidden, 8000);
+    check('moonCardOffersTheSurface', await shown('moon-enter'));
+    usgsAsked.length = 0;
+    await p.locator('#moon-enter').click();
+    await until(() => !document.getElementById('body-exit').hidden && window.__orbital.bodyViewer?.imageryLayers.length === 3 && window.__orbital.bodyViewer.imageryLayers.get(0).ready, 15000);
+    const eu = await globe();
+    check('moonDescends', eu.mode && eu.layers === 3 && eu.credit.startsWith('Europa: ') && eu.credit.includes('USGS Astrogeology'));
+    check('moonMapIsRolledToLongitudeZero', eu.base.startsWith('blob:'));       // the shipped map is drawn 0…360°
+    check('surfaceCreditClearOfTimeBar', await p.evaluate(() => { const a = document.getElementById('body-attr').getBoundingClientRect(), t = document.getElementById('timebar').getBoundingClientRect();
+      return a.width > 100 && a.right < t.left && a.top > 0 && a.bottom <= innerHeight; }));
+    check('moonGlobeMarksPlaces', eu.marks.includes('Conamara Chaos') && eu.marks.includes('Pwyll Crater'));
+    await sleep(2500);
+    const asked = usgsAsked.map((u) => new globalThis.URL(u).searchParams);   // (URL is this file's address of the app)
+    check('moonAsksUsgsForItsMap', asked.length > 0 && asked.length < 60 && asked.every((q) => q.get('map') === '/maps/jupiter/europa_simp_cyl.map' && q.get('layers') === 'GALILEO_VOYAGER'
+      && q.get('width') === '512' && q.get('format') === 'image/vnd.jpeg-png' && q.get('transparent') === 'true' && q.get('srs') === 'EPSG:4326'));
+    R._usgs = asked.length;
+    // Esc is one level back: to the moon's card in the System view
+    await p.keyboard.press('Escape'); await sleep(700);
+    check('moonSurfaceEscReturnsToTheMoon', !(await shown('body-exit')) && await shown('moon-panel') && await p.evaluate(() => location.hash === '#moon=Europa' && !document.body.classList.contains('body-mode')));
+    // Titan: NASA's tiles, and the one thing that has landed there
+    await p.evaluate(() => window.__orbital.systemView.focus('Titan'));
+    await until(() => document.getElementById('moon-name').textContent === 'Titan', 8000);
+    await p.locator('#moon-enter').click();
+    await until(() => !document.getElementById('body-exit').hidden && window.__orbital.bodyViewer?.entities.values.length > 0, 15000);
+    const ti = await globe();
+    check('titanHasHuygens', ti.marks.includes('Huygens') && ti.credit.includes('NASA Solar System Treks') && Math.abs(ti.lon - 167) < 1);   // it opens over the landing site
+    await p.locator('#body-exit').click(); await sleep(700);
+    // a moon with nothing sharper than its one map is not offered
+    await p.evaluate(() => window.__orbital.systemView.focus('Miranda'));
+    await until(() => document.getElementById('moon-name').textContent === 'Miranda', 8000);
+    check('moonWithoutASharperMapHasNoDescend', !(await shown('moon-enter')));
+    // Venus: its map is drawn south-up, so it is turned over before it goes on the globe
+    await p.evaluate(() => window.__orbital.systemView.focus('Venus'));
+    await until(() => !document.getElementById('sys-enter-planet').hidden, 8000);
+    await p.locator('#sys-enter-planet').click();
+    await until(() => !document.getElementById('body-exit').hidden && window.__orbital.bodyViewer?.imageryLayers.length === 5 && window.__orbital.bodyViewer.imageryLayers.get(0).ready, 15000);
+    const ve = await globe();
+    check('venusIsTheRightWayUp', ve.base.startsWith('blob:') && ve.marks.includes('Venera 9') && ve.marks.includes('Maxwell Montes'));
+    check('surfaceZoomStopsWhereThePicturesDo', eu.min > 50e3 && eu.min < 200e3 && ve.min > 10e3 && ve.min < 50e3 && ti.min > 500e3);
+    await p.locator('#body-exit').click(); await sleep(700);
+    check('surfaceExitReturnsToSystem', await p.evaluate(() => window.__orbital.systemView.visible && !document.body.classList.contains('body-mode') && window.__orbital.systemView.viewer.useDefaultRenderLoop));
   }
   await p.evaluate(() => { if (window.__orbital.systemView.visible) window.__orbital.systemView.hide(); }); await sleep(900);
   check('systemHide', await p.evaluate(() => !window.__orbital.systemView.visible));

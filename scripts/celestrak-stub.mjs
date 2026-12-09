@@ -22,6 +22,7 @@ export const CELESTRAK = /^https?:\/\/([a-z0-9-]+\.)*celestrak\.(org|com)\//i;
 
 export async function blockCelestrak(target, hits = []) {
   await stubWikimedia(target, wikimediaAsked);   // every browser these suites open: no real photo requests either (below)
+  await stubUsgs(target, usgsAsked);             // …and no map tiles drawn to order by USGS (below)
   await target.route(CELESTRAK, (route) => {
     hits.push(route.request().url().slice(0, 120));
     return route.abort('blockedbyclient');
@@ -43,3 +44,19 @@ export async function stubWikimedia(target, asked = []) {
   return asked;
 }
 
+// The surface globes of Venus, Pluto, Charon, Triton and Jupiter's big moons ask USGS
+// Astrogeology's map server for their sharp tiles, and that server draws every tile to
+// order.  A test run must not make it work (these suites run hundreds of times a month),
+// so its tiles are answered here with one clear pixel (the map the app ships shows
+// through, as it does wherever USGS has no picture).  Returns the list of what was asked
+// for, which is how the suites check the app asks for the right map.
+const CLEAR = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVQI12NgAAIAAAUAAeImBZsAAAAASUVORK5CYII=', 'base64');
+export const usgsAsked = [];
+export const USGS = /^https?:\/\/([a-z0-9-]+\.)*usgs\.gov\//i;
+export async function stubUsgs(target, asked = []) {
+  await target.route(USGS, (route) => {
+    asked.push(route.request().url());
+    return route.fulfill({ status: 200, contentType: 'image/png', headers: { 'access-control-allow-origin': '*' }, body: CLEAR });
+  });
+  return asked;
+}

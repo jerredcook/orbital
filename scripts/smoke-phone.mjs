@@ -364,6 +364,26 @@ try {
     await sleep(500);
     check('galaxyExitsByTapToSystem', await O(() => !window.__orbital.galaxyView.visible && window.__orbital.systemView.visible && window.__orbital.systemView.viewer.useDefaultRenderLoop));
   }
+  // A moon's surface, by touch: the card's button in reach, the globe, its credit on screen, and back.
+  {
+    await O(() => window.__orbital.systemView.focus('Europa'));
+    await poll(() => O(() => !document.getElementById('moon-panel').hidden && !document.getElementById('moon-enter').hidden), (v) => v, 30);
+    await sleep(1500);
+    const enter = await rect('#moon-enter');
+    check('moonDescendButtonInReach', fits(enter) && enter.h >= 28
+      && await O(() => { const r = document.getElementById('moon-enter').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('#moon-enter') != null; }));
+    await p.locator('#moon-enter').tap();
+    await poll(() => O(() => !document.getElementById('body-exit').hidden && window.__orbital.bodyViewer?.imageryLayers.length === 3), (v) => v, 60);
+    await sleep(1200);
+    const exit = await rect('#body-exit'), attr = await rect('#body-attr');
+    check('moonSurfaceOpensByTap', await O(() => document.body.classList.contains('body-mode') && document.getElementById('body-attr').textContent.startsWith('Europa: ')));
+    check('moonSurfaceChromeOnScreen', fits(exit) && fits(attr) && attr.h < 40 && !overlap(exit, attr) && !overlap(attr, await rect('#timebar')));
+    check('moonSurfaceNoSideScroll', await noSideScroll());
+    if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/phone-europa.png` });
+    await p.locator('#body-exit').tap();
+    await sleep(600);
+    check('moonSurfaceExitsByTap', await O(() => !document.body.classList.contains('body-mode') && window.__orbital.systemView.visible && !document.getElementById('moon-panel').hidden));
+  }
   await p.locator('#system-exit').tap();
   await poll(() => O(() => !window.__orbital.systemView.visible), (v) => v, 20);
   check('systemExitsByTap', await O(() => !window.__orbital.systemView.visible));

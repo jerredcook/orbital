@@ -26,7 +26,8 @@ personal, non-commercial use only**.
 | [CelesTrak](https://celestrak.org/) | live TLEs + SATCAT | be polite (rate limits); credit CelesTrak |
 | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | all fetched orbital elements (via `tools/fetch-*-elements.mjs`) | public domain, credit NASA/JPL |
 | Esri World Imagery | Earth base imagery | Esri terms of use, attributed on-screen |
-| [NASA Solar System Treks](https://trek.nasa.gov/) | Mars / Mercury / Ceres / Moon surface tile pyramids | NASA media guidelines, attributed on-screen |
+| [NASA Solar System Treks](https://trek.nasa.gov/) | surface tile pyramids: the Moon, Mars, Mercury, Ceres, Titan, and Mimas, Enceladus, Tethys, Dione, Rhea, Iapetus, Phoebe | NASA media guidelines, attributed on-screen |
+| [USGS Astrogeology](https://www.usgs.gov/centers/astrogeology-science-center) map server (`planetarymaps.usgs.gov`) | mission mosaics streamed onto the surface globes of Venus, Pluto, Charon, Triton, Io, Europa, Ganymede, Callisto (NASA Magellan, New Horizons, Voyager and Galileo data) | US Government work, public domain; attributed on-screen.  No published usage policy was found: tiles are asked for only when a visitor opens one of those globes, 512 px at a time, and the test suites never ask for any |
 | Caltech Murray Lab / Esri | Mars CTX high-res mosaic | attributed on-screen |
 | Cesium ion | Earth terrain/credit widget default | attributed on-screen |
 | [GoatCounter](https://www.goatcounter.com/) | anonymous usage counts on the live site only (`src/analytics.js`) — no cookies, no personal data | free for non-commercial use |

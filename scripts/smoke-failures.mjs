@@ -360,6 +360,41 @@ await scenario('imageryBlocked', {}, async ({ ctx, p, errs }) => {
   check('imageryBlocked:noPageErrors', errs.length === 0 && !(await state(p)).card);
 });
 
+// The sharp surface pictures come from NASA and USGS as you zoom.  With both servers
+// unreachable a globe must still open — on the map the app ships where there is one, bare
+// where there is not — with no error card, and let you back out.
+await scenario('mapServersDown', {}, async ({ ctx, p, errs }) => {
+  let refused = 0;
+  await ctx.route(/usgs\.gov|trek\.nasa\.gov/, (route) => { refused++; return route.abort('failed'); });
+  await p.goto(SITE, { waitUntil: 'load', timeout: 30000 });
+  await booted(p);
+  await p.locator('#system-toggle').click();
+  await poll(() => O(p, () => window.__orbital.systemView.visible), (v) => v, 10000);
+  await sleep(1200);
+  const opened = {};
+  for (const moon of ['Europa', 'Titan']) {
+    await O(p, (name) => window.__orbital.systemView.focus(name), moon);   // setup only: pick the moon
+    const btn = p.locator('#moon-enter');
+    if (!(await poll(() => btn.isVisible(), (v) => v, 8000))) continue;
+    await btn.click();
+    if (!(await poll(() => p.locator('#body-exit').isVisible(), (v) => v, 10000))) continue;
+    await sleep(3000);
+    // the camera still answers: a wheel turn moves it
+    const h0 = await O(p, () => window.__orbital.bodyViewer.camera.positionCartographic.height);
+    await p.mouse.move(640, 400); await p.mouse.wheel(0, -400); await sleep(800);
+    const h1 = await O(p, () => window.__orbital.bodyViewer.camera.positionCartographic.height);
+    opened[moon] = { moved: h1 < h0, base: await O(p, () => { const l = window.__orbital.bodyViewer.imageryLayers.get(0); return l.ready && String(l.imageryProvider.url || ''); }) };
+    await p.locator('#body-exit').click();
+    await sleep(1000);
+  }
+  const s = await state(p);
+  check('mapServersDown:scenarioIsReal', refused > 0);
+  check('mapServersDown:globesStillOpen', !!opened.Europa?.moved && !!opened.Titan?.moved);
+  check('mapServersDown:shippedMapStillShows', String(opened.Europa?.base).startsWith('blob:'));
+  check('mapServersDown:noErrorCard', !s.card && errs.length === 0);
+  check('mapServersDown:backInTheSystem', await O(p, () => window.__orbital.systemView.visible && !document.body.classList.contains('body-mode')));
+});
+
 // ============================================================= the workers ====
 
 await scenario('workerLoadFails', {}, async ({ ctx, p }) => {
