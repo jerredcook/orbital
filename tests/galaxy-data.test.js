@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { encodeStars, decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, LY_PER_PC } from '../src/galaxy-data.js';
+import { existsSync } from 'node:fs';
+import { encodeStars, decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, pictureById, placePicture, LY_PER_PC } from '../src/galaxy-data.js';
 import { readHash, writeHash } from '../src/deeplink.js';
 
 const file = (name) => new URL(`../public/galaxy/${name}`, import.meta.url);
@@ -99,7 +100,7 @@ describe('the star file the app ships (public/galaxy/)', () => {
 
   it('can reach every stop', () => {
     for (const stop of STOPS) {
-      const p = stop.at.place ? info.places[stop.at.place] : stop.at.hole != null ? info.holes[stop.at.hole]?.p : at(stop.at.star);
+      const p = stop.at.picture ? placePicture(pictureById(stop.at.picture)).center : stop.at.place ? info.places[stop.at.place] : stop.at.hole != null ? info.holes[stop.at.hole]?.p : at(stop.at.star);
       expect(p, stop.id).toBeTruthy();
       expect(p.every(Number.isFinite), stop.id).toBe(true);
     }
@@ -158,6 +159,59 @@ describe('the stops and the words', () => {
     expect(hot[2]).toBeGreaterThan(hot[0]);
     expect(cool[0]).toBeGreaterThan(cool[2] + 0.3);
     for (const c of [hot, sun, cool]) for (const v of c) { expect(v).toBeGreaterThanOrEqual(0.25); expect(v).toBeLessThanOrEqual(1); }
+  });
+});
+
+describe('the telescope pictures', () => {
+  const len = (v) => Math.hypot(v[0], v[1], v[2]);
+  const dotp = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const lonLat = (p) => [((Math.atan2(p[1], p[0]) * 180 / Math.PI) + 360) % 360, Math.asin(p[2] / len(p)) * 180 / Math.PI];
+
+  it('ships every picture it names, and has a stop for each', () => {
+    expect(PICTURES.length).toBeGreaterThanOrEqual(2);
+    for (const p of PICTURES) {
+      expect(existsSync(file(`pictures/${p.file}`)), p.file).toBe(true);
+      expect(STOPS.find((s) => s.at.picture === p.id), p.id).toBeTruthy();
+      expect(p.credit).toContain('NASA');
+    }
+    expect(pictureById('orion-nebula').name).toBe('Orion Nebula');
+    expect(pictureById('nowhere')).toBeNull();
+  });
+
+  it('hangs the Orion Nebula where it is in the sky, at its distance', () => {
+    const o = placePicture(pictureById('orion-nebula')), [l, b] = lonLat(o.center);
+    expect(l).toBeCloseTo(209.0, 0); expect(b).toBeCloseTo(-19.4, 0);         // the nebula's galactic longitude and latitude
+    expect(len(o.center) * LY_PER_PC).toBeGreaterThan(1395); expect(len(o.center) * LY_PER_PC).toBeLessThan(1405);
+    expect(2 * o.halfW * LY_PER_PC).toBeCloseTo(41.5, 0);                     // 1.7° at 1,400 light-years: the release's "42 light-years across"
+    expect(o.halfW / o.halfH).toBeCloseTo(6695 / 7000, 5);
+  });
+
+  it('hangs the Carina picture in the plane of the galaxy, inside the star map', () => {
+    const c = placePicture(pictureById('carina-nebula')), [l, b] = lonLat(c.center);
+    expect(l).toBeGreaterThan(285.5); expect(l).toBeLessThan(287); expect(Math.abs(b)).toBeLessThan(0.6);
+    expect(len(c.center)).toBeLessThan(4000);                                 // parsecs: the map's edge
+    expect(2 * c.halfW * LY_PER_PC).toBeGreaterThan(170); expect(2 * c.halfW * LY_PER_PC).toBeLessThan(195);
+  });
+
+  it('faces every picture at the Sun, square and the right way round', () => {
+    for (const p of PICTURES) {
+      const q = placePicture(p), toSun = q.center.map((v) => -v / len(q.center));
+      expect(len(q.right)).toBeCloseTo(1, 6); expect(len(q.up)).toBeCloseTo(1, 6);
+      expect(dotp(q.right, q.up)).toBeCloseTo(0, 6);
+      expect(Math.abs(dotp(q.right, toSun))).toBeLessThan(0.01); expect(Math.abs(dotp(q.up, toSun))).toBeLessThan(0.01);
+      // seen from the Sun, right × up points back at the viewer: the picture is not mirrored
+      const n = [q.right[1] * q.up[2] - q.right[2] * q.up[1], q.right[2] * q.up[0] - q.right[0] * q.up[2], q.right[0] * q.up[1] - q.right[1] * q.up[0]];
+      expect(dotp(n, toSun), p.id).toBeGreaterThan(0.99);
+    }
+  });
+
+  it('turns a north-up picture so its up is celestial north', () => {
+    const q = placePicture({ ra: 83.8, dec: -5.4, ly: 1000, widthDeg: 1, aspect: 1, ref: [0.5, 0.5], northCW: 0 });
+    // celestial north in the galactic frame is the direction of declination +90°
+    const pole = placePicture({ ra: 0, dec: 90, ly: 1, widthDeg: 1, aspect: 1, ref: [0.5, 0.5], northCW: 0 }).center.map((v) => v * LY_PER_PC);
+    expect(dotp(q.up, pole)).toBeGreaterThan(0.99);
+    const turned = placePicture({ ra: 83.8, dec: -5.4, ly: 1000, widthDeg: 1, aspect: 1, ref: [0.5, 0.5], northCW: 90 });
+    expect(dotp(turned.right, pole)).toBeGreaterThan(0.99);                   // north a quarter turn clockwise: to the right
   });
 });
 

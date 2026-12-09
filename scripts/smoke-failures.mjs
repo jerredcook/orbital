@@ -692,6 +692,23 @@ await scenario('hostileLinks', {}, async ({ p, errs }) => {
 
 // ======================================================== the Galaxy view ====
 
+// The telescope pictures are a nicety.  If they do not arrive, a link to one still opens the
+// view and flies to where the nebula is, with its caption, and nothing complains.
+await scenario('picturesDoNotLoad', {}, async ({ ctx, p, errs }) => {
+  let refused = 0;
+  await ctx.route('**/galaxy/pictures/**', (route) => { refused++; return route.abort('failed'); });
+  await p.goto(`${SITE}#galaxy=orion-nebula`, { waitUntil: 'load', timeout: 30000 });
+  await booted(p);
+  await poll(() => O(p, () => window.__orbital.galaxyView.ready && window.__orbital.galaxyView.focus === 'orion-nebula' && !window.__orbital.galaxyView.flying), (v) => v, 40000);
+  const g = await O(p, () => ({ ready: window.__orbital.galaxyView.ready, focus: window.__orbital.galaxyView.focus, drawn: window.__orbital.galaxyView.pictures.some((q) => q.drawn),
+    ly: Math.hypot(...window.__orbital.galaxyView.cam.focus) * 3.26156, cap: document.getElementById('galaxy-caption').textContent, status: document.getElementById('galaxy-status').hidden }));
+  check('picturesDoNotLoad:scenarioIsReal', refused > 0 && !g.drawn);
+  check('picturesDoNotLoad:stillFliesThere', g.ready && g.focus === 'orion-nebula' && Math.abs(g.ly - 1400) < 10 && /Orion Nebula/.test(g.cap));
+  check('picturesDoNotLoad:noComplaint', g.status && errs.length === 0 && !(await state(p)).card);
+  await p.keyboard.press('Escape'); await sleep(600);
+  check('picturesDoNotLoad:wayBackWorks', await O(p, () => !window.__orbital.galaxyView.visible && window.__orbital.systemView.visible));
+});
+
 // The star file is 3 MB and loads only when the view opens.  If it does not
 // arrive — or arrives as something else, like a hotel's sign-in page — the view
 // says so and offers to try again, nothing breaks, and the way back still works.

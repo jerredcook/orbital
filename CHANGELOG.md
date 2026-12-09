@@ -10,7 +10,20 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
-## 0.6.10 — 6 December 2026
+## 0.6.11 — 9 December 2026
+
+- **Fly to the Orion Nebula and the Carina Nebula.** Two new stops in the star
+  view take you to the pictures NASA's new Roman Space Telescope took of them.
+  NASA released its first images on December 7, 2026.
+- **Each picture hangs where the nebula is.** It's at the nebula's real
+  distance, as big as the nebula is, and turned the way it lies in the sky. You
+  arrive on the Sun's side, so it looks the way it does from Earth.
+- **It's a photograph, and Orbital doesn't pretend otherwise.** Drag to swing
+  around it and you'll see it's flat.
+- From the Sun's neighborhood you can spot both nebulae, labeled, as small as
+  they look in the real sky.
+
+## 0.6.10 — 9 December 2026
 
 - **Descend to 14 moons.** Pick Io, Europa, Ganymede, Callisto, Titan,
   Enceladus, Mimas, Tethys, Dione, Rhea, Iapetus, Phoebe, Triton or Charon and

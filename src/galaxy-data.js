@@ -22,6 +22,8 @@
 // than anything the view can show.  Positions are in the galactic frame: x toward
 // the galactic centre, z toward the galactic north pole, the Sun at the origin.
 
+import { equatorialToGalactic } from './sky-frame.js';
+
 export const LY_PER_PC = 3.26156;
 const MAGIC = 'OGX1', HEADER = 16, PER_STAR = 8;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -97,8 +99,57 @@ export const STOPS = [
   { id: 'betelgeuse', label: 'Betelgeuse', at: { star: 'Betelgeuse' }, range: 30,
     caption: 'Betelgeuse is a red supergiant in Orion’s shoulder. It’s near the end of its life and will go supernova.' },
   { id: 'black-hole', label: 'Nearest black hole', at: { hole: 0 }, range: 1.2 },
+  // Telescope pictures (PICTURES, below).  The view works out the range that fits the picture on the screen.
+  { id: 'orion-nebula', label: 'Orion Nebula', at: { picture: 'orion-nebula' }, range: 22,
+    caption: 'You’re looking at the Orion Nebula the way NASA’s new Roman telescope saw it in October 2026. New stars are forming in that cloud of gas, which is 42 light-years across. It’s a flat picture, set where the nebula is.' },
+  { id: 'carina-nebula', label: 'Carina Nebula', at: { picture: 'carina-nebula' }, range: 60,
+    caption: 'You’re looking at part of the Carina Nebula the way NASA’s new Roman telescope saw it. This stretch of gas and dust is 180 light-years across and full of newborn stars. It’s a flat picture, set where the nebula is.' },
 ];
 export const stopById = (id) => STOPS.find((s) => s.id === String(id).toLowerCase()) || null;
+
+// ---- telescope pictures ----
+// A picture a telescope took, hung in the map where the thing it shows is, as big as that
+// thing is, and turned the way it lies on the sky.  Seen from the Sun it covers the patch
+// of sky it was taken of; fly round it and it is plainly a flat picture.
+//
+//   ra, dec    J2000 degrees of the point the release gives for the object
+//   ref        where that point falls in the picture, as fractions [from the left, from the top]
+//   northCW    how far north is turned clockwise from the picture's "up", degrees (east is
+//              a quarter turn anticlockwise from north: the pictures are not mirrored)
+//   widthDeg   how much sky the picture's width covers;  aspect = width / height in pixels
+//   ly         distance, light-years
+//
+// ref, northCW and the scale were measured, not read off the release: the bright stars in
+// each picture were matched to Gaia's (15 of the 30 brightest for Orion; 4 for Carina,
+// which has few unsaturated bright stars, so its turn is good to a few degrees).
+// The files are in public/galaxy/pictures/, squeezed to powers of two for the graphics card.
+export const PICTURES = [
+  { id: 'orion-nebula', name: 'Orion Nebula', file: 'orion.jpg', ra: 83.84279, dec: -5.40823, ly: 1400, widthDeg: 1.7, aspect: 6695 / 7000, ref: [0.508, 0.496], northCW: 30,
+    credit: 'NASA, STScI, Caltech/IPAC' },
+  { id: 'carina-nebula', name: 'Carina Nebula', file: 'carina.jpg', ra: 159.24583, dec: -58.61667, ly: 7600, widthDeg: 1.4, aspect: 6000 / 3731, ref: [0.491, 0.693], northCW: 80,
+    credit: 'NASA, STScI, Caltech/IPAC' },
+];
+export const pictureById = (id) => PICTURES.find((p) => p.id === id) || null;
+
+/**
+ * Where a picture hangs, in the galactic frame, parsecs:
+ * { center, right, up (unit vectors along the picture's own right and up), halfW, halfH }.
+ */
+export function placePicture(pic) {
+  const rad = Math.PI / 180, ra = pic.ra * rad, dec = pic.dec * rad, th = pic.northCW * rad;
+  const d = [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];        // to the object
+  const east = [-Math.sin(ra), Math.cos(ra), 0];                                                 // the way right ascension grows
+  const north = [-Math.sin(dec) * Math.cos(ra), -Math.sin(dec) * Math.sin(ra), Math.cos(dec)];
+  const c = Math.cos(th), s = Math.sin(th);
+  // On the sky east is to the LEFT of north, so the picture's right is west when north is up.
+  const right = equatorialToGalactic(east.map((e, k) => -c * e + s * north[k]));
+  const up = equatorialToGalactic(east.map((e, k) => s * e + c * north[k]));
+  const dist = pic.ly / LY_PER_PC, halfW = Math.tan(pic.widthDeg / 2 * rad) * dist, halfH = halfW / pic.aspect;
+  const at = equatorialToGalactic(d).map((v) => v * dist);
+  // the release's point is at `ref`; the middle of the picture is a step from it
+  const dx = (0.5 - pic.ref[0]) * 2 * halfW, dy = (pic.ref[1] - 0.5) * 2 * halfH;
+  return { center: at.map((v, k) => v + right[k] * dx + up[k] * dy), right, up, halfW, halfH };
+}
 
 /** The words for a black hole: h = { n, m (solar masses), days } from galaxy.json. */
 export function holeCaption(h, nearest) {

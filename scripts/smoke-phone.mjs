@@ -360,6 +360,16 @@ try {
     await poll(() => O(() => window.__orbital.galaxyView.focus === 'black-hole' && !window.__orbital.galaxyView.flying), (v) => v, 60);
     check('galaxyStopByTap', await O(() => window.__orbital.galaxyView.focus === 'black-hole' && /can’t see it/.test(document.getElementById('galaxy-caption').textContent)));
     check('galaxyCaptionFitsItsBox', await O(() => { const c = document.getElementById('galaxy-caption').getBoundingClientRect(), b = document.getElementById('galaxy-readout').getBoundingClientRect(); return c.bottom <= b.bottom && c.left >= b.left && c.right <= b.right; }));
+    // a telescope picture: the last stop in the row, and it fits a narrow screen whichever way it is turned
+    await p.locator('.galaxy-stop[data-stop="carina-nebula"]').scrollIntoViewIfNeeded();
+    await p.locator('.galaxy-stop[data-stop="carina-nebula"]').tap();
+    await poll(() => O(() => window.__orbital.galaxyView.focus === 'carina-nebula' && !window.__orbital.galaxyView.flying), (v) => v, 60);
+    await poll(() => O(() => window.__orbital.galaxyView.pictures.every((q) => q.drawn)), (v) => v, 60);
+    check('galaxyPictureByTapFitsThePhone', await O(() => { const g = window.__orbital.galaxyView, q = g.pictures.find((x) => x.id === 'carina-nebula');
+      const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => g.screenOf(q.center.map((v, k) => v + a * q.right[k] * q.halfW + b * q.up[k] * q.halfH)));
+      return q.drawn && corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight) && /Carina Nebula/.test(document.getElementById('galaxy-caption').textContent); }));
+    check('galaxyPictureCaptionFitsItsBox', await O(() => { const c = document.getElementById('galaxy-caption').getBoundingClientRect(), b = document.getElementById('galaxy-readout').getBoundingClientRect(); return c.bottom <= b.bottom + 1 && b.bottom <= innerHeight + 1; }));
+    if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/phone-carina.png` });
     await p.locator('#galaxy-exit').tap();
     await sleep(500);
     check('galaxyExitsByTapToSystem', await O(() => !window.__orbital.galaxyView.visible && window.__orbital.systemView.visible && window.__orbital.systemView.viewer.useDefaultRenderLoop));

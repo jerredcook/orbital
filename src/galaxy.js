@@ -18,7 +18,7 @@
 //
 // The star file and what is in it: src/galaxy-data.js, tools/galaxy/.
 
-import { decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, LY_PER_PC as LY } from './galaxy-data.js';
+import { decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, placePicture, LY_PER_PC as LY } from './galaxy-data.js';
 import { writeHash } from './deeplink.js';
 
 const $ = (id) => document.getElementById(id);
@@ -58,6 +58,17 @@ const STAR_FS = `
     gl_FragColor = vec4(mix(vCol.rgb, vec3(1.0), core * 0.55) * (core + halo) * vCol.a, 1.0);
   }`;
 // The sky: an all-sky picture in galactic coordinates, the galactic centre in the middle.
+// A telescope picture: a flat sheet hung in space (galaxy-data.js: PICTURES), added to the light
+// behind it, so its black sky costs nothing, and faded out toward its edges.
+const PIC_VS = 'attribute vec2 aXY; uniform mat4 uVP; uniform vec3 uC, uR, uT; varying vec2 vUV; void main() { vUV = aXY * 0.5 + 0.5; gl_Position = uVP * vec4(uC + aXY.x * uR + aXY.y * uT, 1.0); }';
+const PIC_FS = `
+  precision mediump float;
+  uniform sampler2D uPic; uniform float uGain; varying vec2 vUV;
+  void main() {
+    vec2 e = min(vUV, 1.0 - vUV);
+    float a = smoothstep(0.0, 0.06, e.x) * smoothstep(0.0, 0.06, e.y);
+    gl_FragColor = vec4(texture2D(uPic, vec2(vUV.x, 1.0 - vUV.y)).rgb * a * uGain, 1.0);
+  }`;
 const SKY_VS = 'attribute vec2 aXY; varying vec2 vXY; void main() { vXY = aXY; gl_Position = vec4(aXY, 0.0, 1.0); }';
 const SKY_FS = `
   precision highp float; varying vec2 vXY;
@@ -96,7 +107,10 @@ export function initGalaxyView({ pause, onHide }) {
   }
   const markStop = () => stopsEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.stop === focusId)));
   const P = (i) => [data.pos[3 * i], data.pos[3 * i + 1], data.pos[3 * i + 2]];
-  const placeOf = (stop) => (stop.at.place ? data.places[stop.at.place] : stop.at.hole != null ? data.holes[stop.at.hole]?.p : data.byName[stop.at.star] != null ? P(data.byName[stop.at.star]) : null);
+  // The telescope pictures: where each hangs, its image once it has arrived, and its texture.
+  const pics = PICTURES.map((p) => ({ ...p, ...placePicture(p), img: null, tex: null }));
+  const picOf = (stop) => pics.find((p) => p.id === stop.at.picture) || null;
+  const placeOf = (stop) => (stop.at.picture ? picOf(stop)?.center : stop.at.place ? data.places[stop.at.place] : stop.at.hole != null ? data.holes[stop.at.hole]?.p : data.byName[stop.at.star] != null ? P(data.byName[stop.at.star]) : null);
 
   // ---- loading ----
   function status(text, retry) {
@@ -130,6 +144,8 @@ export function initGalaxyView({ pause, onHide }) {
     });
     // The sky is a nicety: the view works without it.
     if (!skyImg) { const img = new Image(); img.onload = () => { skyImg = img; if (G) uploadSky(); }; img.src = `${BASE}galaxy/sky.jpg`; }
+    // So are the telescope pictures: a stop whose picture has not come is still a place to fly to.
+    for (const p of pics) if (!p.img && !p.asked) { p.asked = true; const img = new Image(); img.onload = () => { p.img = img; if (G) uploadPic(p); }; img.onerror = () => { p.asked = false; }; img.src = `${BASE}galaxy/pictures/${p.file}`; }
     return loading;
   }
   $('galaxy-retry').addEventListener('click', () => { load().then(begin).catch(() => {}); });
@@ -141,6 +157,15 @@ export function initGalaxyView({ pause, onHide }) {
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     G.sky = true;
   }
+  function uploadPic(p) {
+    p.tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, p.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, p.img);
+    const pow2 = (n) => (n & (n - 1)) === 0;                    // WebGL 1 makes smaller copies only of power-of-two pictures
+    const small = pow2(p.img.naturalWidth) && pow2(p.img.naturalHeight);
+    if (small) gl.generateMipmap(gl.TEXTURE_2D);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, small ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  }
   function setupGL() {
     gl = gl || cvs.getContext('webgl', { antialias: false, alpha: false });
     if (!gl) { status('This view needs WebGL, and this browser has it switched off.'); return false; }
@@ -150,7 +175,7 @@ export function initGalaxyView({ pause, onHide }) {
       gl.linkProgram(p);
       return p;
     };
-    const stars = program(STAR_VS, STAR_FS), sky = program(SKY_VS, SKY_FS);
+    const stars = program(STAR_VS, STAR_FS), sky = program(SKY_VS, SKY_FS), pic = program(PIC_VS, PIC_FS);
     const slots = (p, names) => Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(p, n)]));
     const buffer = (arr) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b; };
     G = {
@@ -163,7 +188,10 @@ export function initGalaxyView({ pause, onHide }) {
         { b: buffer(data.col), l: gl.getAttribLocation(stars, 'aCol'), size: 3, type: gl.UNSIGNED_BYTE, norm: true },
       ],
       quad: buffer(new Float32Array([-1, -1, 3, -1, -1, 3])), skyXY: gl.getAttribLocation(sky, 'aXY'),
+      picProg: pic, PU: slots(pic, ['uVP', 'uC', 'uR', 'uT', 'uGain', 'uPic']), picXY: gl.getAttribLocation(pic, 'aXY'),
+      sheet: buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])),
     };
+    for (const p of pics) { p.tex = null; if (p.img) uploadPic(p); }      // a new context has none of the old one's textures
     gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0.016, 0.024, 0.043, 1);
     if (skyImg) uploadSky();
     resize();
@@ -187,6 +215,8 @@ export function initGalaxyView({ pause, onHide }) {
   window.addEventListener('resize', () => { if (visible) resize(); });
 
   // ---- the camera circles a focus (the Sun to begin with) at a range, in parsecs ----
+  // The tangents of half the view, across and up (the view is wider on a phone held upright).
+  const viewTan = () => { const t = 1 / Math.tan((H > W ? 62 : 50) * Math.PI / 360); return [W / H / t, 1 / t]; };
   function updateCamera() {
     const cp = Math.cos(cam.pitch);
     eye = [cam.focus[0] + cam.range * cp * Math.cos(cam.yaw), cam.focus[1] + cam.range * cp * Math.sin(cam.yaw), cam.focus[2] + cam.range * Math.sin(cam.pitch)];
@@ -206,14 +236,17 @@ export function initGalaxyView({ pause, onHide }) {
 
   // ---- flights ----
   // Turning is by the clock, not by the frame, so a fast screen does not spin twice as far.
-  function flyTo(to, range, seconds) {
-    const from = cam.focus.slice(), r0 = cam.range, gap = Math.hypot(...sub(to, from)), yaw0 = cam.yaw;
+  // `face`, when given, is where the camera should end up looking from: [yaw, pitch].
+  function flyTo(to, range, seconds, face) {
+    const from = cam.focus.slice(), r0 = cam.range, gap = Math.hypot(...sub(to, from)), yaw0 = cam.yaw, pitch0 = cam.pitch;
+    const swing = face ? Math.atan2(Math.sin(face[0] - yaw0), Math.cos(face[0] - yaw0)) : 0;       // the short way round
     const peak = Math.max(r0, range, gap * 0.9);
     // Already there (the same stop pressed again): nothing to fly, so the view stays as it is.
     const there = gap < range * 0.02, turn = there ? 0 : 0.15 * seconds;
     idle = false;
     if (there && Math.abs(Math.log(r0 / range)) < 0.05) { flight = null; return; }
-    flight = { t: 0, dur: reduced() ? 0.01 : there ? 1.5 : seconds, step: (x) => { const s = ease(x); cam.focus = from.map((v, k) => v + (to[k] - v) * s); cam.range = Math.exp((1 - s) * (1 - s) * Math.log(r0) + 2 * s * (1 - s) * Math.log(peak) + s * s * Math.log(range)); cam.yaw = yaw0 + turn * x; } };
+    flight = { t: 0, dur: reduced() ? 0.01 : there ? 1.5 : seconds, step: (x) => { const s = ease(x); cam.focus = from.map((v, k) => v + (to[k] - v) * s); cam.range = Math.exp((1 - s) * (1 - s) * Math.log(r0) + 2 * s * (1 - s) * Math.log(peak) + s * s * Math.log(range));
+      if (face) { cam.yaw = yaw0 + swing * s; cam.pitch = pitch0 + (face[1] - pitch0) * s; } else cam.yaw = yaw0 + turn * x; } };
   }
   function zoomTo(range, seconds) {
     const r0 = cam.range, p0 = cam.pitch, p1 = 0.3, yaw0 = cam.yaw;       // settle a little above the galaxy's plane, where its flatness shows
@@ -227,7 +260,13 @@ export function initGalaxyView({ pause, onHide }) {
     const to = placeOf(stop);
     if (!to) return false;
     focusId = stop.id; markStop();
-    flyTo(to, stop.range, seconds);
+    const p = stop.at.picture ? picOf(stop) : null;
+    if (p) {
+      // A picture: stop where it fits the screen whichever way it is turned (so by its diagonal), on the
+      // Sun's side of it, so it looks as it does from Earth.
+      const d = norm(p.center), tan = viewTan(), fit = Math.hypot(p.halfW, p.halfH) / Math.min(tan[0], tan[1]) / 0.62;
+      flyTo(to, fit, seconds, [Math.atan2(-d[1], -d[0]), Math.asin(-d[2])]);
+    } else flyTo(to, stop.range, seconds);
     writeHash({ galaxy: stop.id === 'sun' ? true : stop.id });
     return true;
   }
@@ -283,6 +322,29 @@ export function initGalaxyView({ pause, onHide }) {
     gl.uniform1f(U.uLim, 7.4 + boost); gl.uniform1f(U.uMax, Math.max(TUNE.big, 56 - far * 34)); gl.uniform1f(U.uMin, Math.max(TUNE.small, 1.6 - far * 0.4));
     gl.uniform1f(U.uGain, Math.max(0.4, 1 - TUNE.fade * Math.max(0, far - 1.2)));   // the widest views pile every star into the middle: turn them all down a little
     gl.drawArrays(gl.POINTS, 0, data.count);
+    drawPictures();
+  }
+
+  // The telescope pictures, over the stars.  One fades out as the camera comes right up to it, where
+  // it would be a wall of blur, and is not drawn at all from where it would be a speck.
+  function drawPictures() {
+    let first = true;
+    for (const p of pics) {
+      if (!p.tex) continue;
+      const away = Math.hypot(...sub(p.center, eye)), size = Math.max(p.halfW, p.halfH);
+      const gain = Math.max(0, Math.min(1, (away / size - 0.5) / 0.9));
+      if (gain <= 0 || size / away * H < 3) continue;
+      if (first) {
+        first = false;
+        for (const a of G.attrs) gl.disableVertexAttribArray(a.l);
+        gl.useProgram(G.picProg); gl.bindBuffer(gl.ARRAY_BUFFER, G.sheet); gl.enableVertexAttribArray(G.picXY); gl.vertexAttribPointer(G.picXY, 2, gl.FLOAT, false, 0, 0);
+        gl.uniformMatrix4fv(G.PU.uVP, false, VP); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(G.PU.uPic, 0);
+      }
+      gl.bindTexture(gl.TEXTURE_2D, p.tex);
+      gl.uniform3fv(G.PU.uC, p.center); gl.uniform3fv(G.PU.uR, p.right.map((v) => v * p.halfW)); gl.uniform3fv(G.PU.uT, p.up.map((v) => v * p.halfH)); gl.uniform1f(G.PU.uGain, 0.9 * gain);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    if (!first) gl.disableVertexAttribArray(G.picXY);
   }
 
   function drawOverlay(now, far, boost) {
@@ -336,6 +398,15 @@ export function initGalaxyView({ pause, onHide }) {
       }
       ctx.globalAlpha = 1;
     });
+
+    // the telescope pictures, by name, while they are small enough to miss
+    for (const p of pics) {
+      const q = project(p.center), away = Math.hypot(...sub(p.center, eye));
+      if (q && q[0] > 8 && q[0] < W - 40 && q[1] > 8 && q[1] < H - 8 && Math.max(p.halfW, p.halfH) / away < 0.09 && far < 2.2) {
+        ctx.strokeStyle = 'rgba(255, 180, 84, 0.8)'; ctx.lineWidth = 1; ctx.strokeRect(q[0] - 4, q[1] - 4, 8, 8);
+        label([q[0] + 2, q[1]], p.name, 'rgba(255, 180, 84, 0.9)');
+      }
+    }
 
     // names: the stars nearest the focus first, then the brightest in view
     const inView = [];
@@ -438,6 +509,7 @@ export function initGalaxyView({ pause, onHide }) {
     get focus() { return focusId; },
     get flying() { return !!flight; },
     get holes() { return data ? data.holes : []; },
+    get pictures() { return pics.map((p) => ({ id: p.id, center: p.center, right: p.right, up: p.up, halfW: p.halfW, halfH: p.halfH, drawn: !!p.tex })); },
     screenOf: (p) => project(p),
     litShare: () => new Promise((done) => { probe = done; }),
   };

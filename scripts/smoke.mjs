@@ -238,7 +238,28 @@ try {
     const r1 = await G(() => window.__orbital.galaxyView.cam.range);
     await p.mouse.down(); await p.mouse.move(820, 430, { steps: 6 }); await p.mouse.up(); await sleep(200);
     check('galaxyWheelAndDrag', r1 > r0 * 1.5 && Math.abs(await G(() => window.__orbital.galaxyView.cam.yaw) - bh.yaw) > 0.3);
-    R._galaxy = { count: opened.count, lit: +lit.toFixed(4), hole: bh.name, holeLy: Math.round(bh.ly) };
+    // a telescope picture: Roman's Orion Nebula, hung where the nebula is
+    await until(() => window.__orbital.galaxyView.pictures.every((q) => q.drawn), 20000);
+    await p.locator('.galaxy-stop[data-stop="orion-nebula"]').click();
+    await until(() => window.__orbital.galaxyView.focus === 'orion-nebula' && !window.__orbital.galaxyView.flying, 15000);
+    const pic = await G(() => { const g = window.__orbital.galaxyView, q = g.pictures.find((x) => x.id === 'orion-nebula'), c = g.cam, cp = Math.cos(c.pitch);
+      const eye = [c.focus[0] + c.range * cp * Math.cos(c.yaw), c.focus[1] + c.range * cp * Math.sin(c.yaw), c.focus[2] + c.range * Math.sin(c.pitch)];
+      const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => g.screenOf(q.center.map((v, k) => v + a * q.right[k] * q.halfW + b * q.up[k] * q.halfH)));
+      const mid = g.screenOf(q.center), toSun = q.center.map((v) => -v), fromPic = eye.map((v, k) => v - q.center[k]);
+      return { drawn: q.drawn, hash: location.hash, cap: document.getElementById('galaxy-caption').textContent, pressed: document.querySelector('.galaxy-stop[aria-pressed="true"]')?.dataset.stop,
+        centred: !!mid && Math.abs(mid[0] - innerWidth / 2) < 4 && Math.abs(mid[1] - innerHeight / 2) < 4,
+        onScreen: corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight),
+        span: corners[0] && corners[3] ? Math.hypot(corners[0][0] - corners[3][0], corners[0][1] - corners[3][1]) / innerHeight : 0,
+        // the cosine of the angle between "from the picture to the camera" and "from the picture to the Sun"
+        sunSide: (fromPic[0] * toSun[0] + fromPic[1] * toSun[1] + fromPic[2] * toSun[2]) / (Math.hypot(...fromPic) * Math.hypot(...toSun)),
+        attr: document.getElementById('galaxy-attr').textContent }; });
+    check('galaxyPictureIsDrawn', pic.drawn && pic.pressed === 'orion-nebula' && pic.hash === '#galaxy=orion-nebula');
+    check('galaxyPictureFitsTheScreen', pic.centred && pic.onScreen && pic.span > 0.4 && pic.span < 0.8);
+    check('galaxyPictureSeenFromTheSunsSide', pic.sunSide > 0.999);
+    check('galaxyPictureSaysWhatItIs', /Roman telescope/.test(pic.cap) && /flat picture/.test(pic.cap) && pic.cap.includes('1,400 light-years from the Sun') && /NASA, STScI/.test(pic.attr));
+    const litPic = await G(() => window.__orbital.galaxyView.litShare());
+    check('galaxyPictureLightsTheView', litPic > 0.08);
+    R._galaxy = { count: opened.count, lit: +lit.toFixed(4), litPicture: +litPic.toFixed(4), hole: bh.name, holeLy: Math.round(bh.ly) };
     // Esc is one level back: to the System view, which picks up where it was
     await p.keyboard.press('Escape'); await sleep(600);
     const back = await G(() => ({ galaxy: window.__orbital.galaxyView.visible, system: window.__orbital.systemView.visible, running: window.__orbital.systemView.viewer.useDefaultRenderLoop,

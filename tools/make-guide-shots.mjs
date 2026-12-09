@@ -200,6 +200,14 @@ const SHOTS = {
     await sleep(1500);
     await save(p, 'galaxy');
   },
+  // A telescope picture, hung where the nebula is.
+  'galaxy-orion': async () => {
+    const p = await open('#galaxy=orion-nebula');
+    await p.waitForFunction(() => window.__orbital.galaxyView.ready && window.__orbital.galaxyView.pictures.every((q) => q.drawn), null, { timeout: 90000 });
+    await p.waitForFunction(() => window.__orbital.galaxyView.focus === 'orion-nebula' && !window.__orbital.galaxyView.flying, null, { timeout: 60000 });
+    await sleep(1500);
+    await save(p, 'galaxy-orion');
+  },
   'galaxy-far': async () => {
     const p = await open('#galaxy');
     await p.waitForFunction(() => window.__orbital.galaxyView.ready && !window.__orbital.galaxyView.flying, null, { timeout: 90000 });

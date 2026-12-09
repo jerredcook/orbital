@@ -16,6 +16,11 @@ const EQ_TO_ECL = [[1, 0, 0], [0, c, s], [0, -s, c]];
 const mul = (A, B) => A.map((row) => [0, 1, 2].map((j) => row[0] * B[0][j] + row[1] * B[1][j] + row[2] * B[2][j]));
 const transpose = (A) => [0, 1, 2].map((i) => [0, 1, 2].map((j) => A[j][i]));
 
+/** A J2000 equatorial vector [x, y, z] → the same vector in the galactic frame. */
+export function equatorialToGalactic(v) {
+  return EQ_TO_GAL.map((row) => row[0] * v[0] + row[1] * v[1] + row[2] * v[2]);
+}
+
 /** Galactic → ecliptic, as rows. */
 export const GAL_TO_ECL = mul(EQ_TO_ECL, transpose(EQ_TO_GAL));
 
