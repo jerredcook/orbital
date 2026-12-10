@@ -193,6 +193,16 @@ describe('the telescope pictures', () => {
     expect(2 * c.halfW * LY_PER_PC).toBeGreaterThan(170); expect(2 * c.halfW * LY_PER_PC).toBeLessThan(195);
   });
 
+  it('hangs the Milky Way core picture at the galaxy’s centre, far outside the star map', () => {
+    const c = placePicture(pictureById('milky-way-core')), [l, b] = lonLat(c.center), ly = len(c.center) * LY_PER_PC;
+    expect(Math.min(l, 360 - l)).toBeLessThan(0.6); expect(b).toBeLessThan(0); expect(b).toBeGreaterThan(-0.8);   // its middle is just under the plane
+    expect(ly).toBeGreaterThan(25950); expect(ly).toBeLessThan(26050);
+    expect(len(c.center)).toBeGreaterThan(4000 * 1.9);                        // the map stops at 4,000 parsecs
+    expect(2 * c.halfH * LY_PER_PC).toBeGreaterThan(1400); expect(2 * c.halfH * LY_PER_PC).toBeLessThan(1650);   // the release's "1,600 light-years across"
+    // lined up on the galaxy's plane, south up: the picture's up is the galaxy's −z, its right the galaxy's +y (longitude grows to the right)
+    expect(c.up[2]).toBeLessThan(-0.999); expect(c.right[1]).toBeGreaterThan(0.999);
+  });
+
   it('faces every picture at the Sun, square and the right way round', () => {
     for (const p of PICTURES) {
       const q = placePicture(p), toSun = q.center.map((v) => -v / len(q.center));

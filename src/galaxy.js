@@ -190,6 +190,8 @@ export function initGalaxyView({ pause, onHide }) {
       quad: buffer(new Float32Array([-1, -1, 3, -1, -1, 3])), skyXY: gl.getAttribLocation(sky, 'aXY'),
       picProg: pic, PU: slots(pic, ['uVP', 'uC', 'uR', 'uT', 'uGain', 'uPic']), picXY: gl.getAttribLocation(pic, 'aXY'),
       sheet: buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])),
+      // "The brighter of the two" blending, for the pictures.  Nearly every WebGL has it; without it they are added, dimmer.
+      max: gl.getExtension('EXT_blend_minmax'),
     };
     for (const p of pics) { p.tex = null; if (p.img) uploadPic(p); }      // a new context has none of the old one's textures
     gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0.016, 0.024, 0.043, 1);
@@ -327,6 +329,9 @@ export function initGalaxyView({ pause, onHide }) {
 
   // The telescope pictures, over the stars.  One fades out as the camera comes right up to it, where
   // it would be a wall of blur, and is not drawn at all from where it would be a speck.
+  // A picture does not add to what is behind it: each pixel shows the brighter of the two.  Seen from
+  // the Sun, a picture lies over the very patch of the sky backdrop it is a picture of, and adding the
+  // two would burn it white (the Milky Way's core, most of all).
   function drawPictures() {
     let first = true;
     for (const p of pics) {
@@ -339,12 +344,13 @@ export function initGalaxyView({ pause, onHide }) {
         for (const a of G.attrs) gl.disableVertexAttribArray(a.l);
         gl.useProgram(G.picProg); gl.bindBuffer(gl.ARRAY_BUFFER, G.sheet); gl.enableVertexAttribArray(G.picXY); gl.vertexAttribPointer(G.picXY, 2, gl.FLOAT, false, 0, 0);
         gl.uniformMatrix4fv(G.PU.uVP, false, VP); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(G.PU.uPic, 0);
+        if (G.max) gl.blendEquation(G.max.MAX_EXT);
       }
       gl.bindTexture(gl.TEXTURE_2D, p.tex);
-      gl.uniform3fv(G.PU.uC, p.center); gl.uniform3fv(G.PU.uR, p.right.map((v) => v * p.halfW)); gl.uniform3fv(G.PU.uT, p.up.map((v) => v * p.halfH)); gl.uniform1f(G.PU.uGain, 0.9 * gain);
+      gl.uniform3fv(G.PU.uC, p.center); gl.uniform3fv(G.PU.uR, p.right.map((v) => v * p.halfW)); gl.uniform3fv(G.PU.uT, p.up.map((v) => v * p.halfH)); gl.uniform1f(G.PU.uGain, (G.max ? 0.95 : 0.6) * gain);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
-    if (!first) gl.disableVertexAttribArray(G.picXY);
+    if (!first) { gl.disableVertexAttribArray(G.picXY); if (G.max) gl.blendEquation(gl.FUNC_ADD); }
   }
 
   function drawOverlay(now, far, boost) {

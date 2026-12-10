@@ -10,6 +10,16 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.12 — 10 December 2026
+
+- **Fly to the heart of the Milky Way.** A new stop in the star view takes you
+  26,000 light-years out to the Roman telescope's picture of the galaxy's core,
+  which holds 300 million stars. It's twice as far as the last star in the map.
+  Swing around it and you'll see everything Orbital has mapped as one small
+  cloud behind it.
+- **The nebula pictures blend into the sky better.** The dark edges of each
+  picture no longer show as a gray box over the stars behind it.
+
 ## 0.6.11 — 9 December 2026
 
 - **Fly to the Orion Nebula and the Carina Nebula.** Two new stops in the star

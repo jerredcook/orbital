@@ -104,6 +104,8 @@ export const STOPS = [
     caption: 'You’re looking at the Orion Nebula the way NASA’s new Roman telescope saw it in October 2026. New stars are forming in that cloud of gas, which is 42 light-years across. It’s a flat picture, set where the nebula is.' },
   { id: 'carina-nebula', label: 'Carina Nebula', at: { picture: 'carina-nebula' }, range: 60,
     caption: 'You’re looking at part of the Carina Nebula the way NASA’s new Roman telescope saw it. This stretch of gas and dust is 180 light-years across and full of newborn stars. It’s a flat picture, set where the nebula is.' },
+  { id: 'milky-way-core', label: 'Milky Way core', at: { picture: 'milky-way-core' }, range: 1100,
+    caption: 'You’re looking at the heart of the Milky Way the way NASA’s new Roman telescope saw it, with 300 million stars in one picture. Drag to swing around it and you’ll see every star in this map far behind it. It’s a flat picture, set where the core is.' },
 ];
 export const stopById = (id) => STOPS.find((s) => s.id === String(id).toLowerCase()) || null;
 
@@ -121,12 +123,17 @@ export const stopById = (id) => STOPS.find((s) => s.id === String(id).toLowerCas
 //
 // ref, northCW and the scale were measured, not read off the release: the bright stars in
 // each picture were matched to Gaia's (15 of the 30 brightest for Orion; 4 for Carina,
-// which has few unsaturated bright stars, so its turn is good to a few degrees).
+// which has few unsaturated bright stars, so its turn is good to a few degrees; 7 for the
+// core, where the answer also agrees to within a degree with the picture being lined up
+// on the plane of the galaxy, south up, and puts its middle half a degree below the
+// plane, where Roman's bulge fields are).  The core picture's point is Sagittarius A*.
 // The files are in public/galaxy/pictures/, squeezed to powers of two for the graphics card.
 export const PICTURES = [
   { id: 'orion-nebula', name: 'Orion Nebula', file: 'orion.jpg', ra: 83.84279, dec: -5.40823, ly: 1400, widthDeg: 1.7, aspect: 6695 / 7000, ref: [0.508, 0.496], northCW: 30,
     credit: 'NASA, STScI, Caltech/IPAC' },
   { id: 'carina-nebula', name: 'Carina Nebula', file: 'carina.jpg', ra: 159.24583, dec: -58.61667, ly: 7600, widthDeg: 1.4, aspect: 6000 / 3731, ref: [0.491, 0.693], northCW: 80,
+    credit: 'NASA, STScI, Caltech/IPAC' },
+  { id: 'milky-way-core', name: 'Milky Way core', file: 'core.jpg', ra: 266.41683, dec: -29.00781, ly: 26000, widthDeg: 2.98, aspect: 3617 / 4000, ref: [0.395, 0.623], northCW: 120.8,
     credit: 'NASA, STScI, Caltech/IPAC' },
 ];
 export const pictureById = (id) => PICTURES.find((p) => p.id === id) || null;

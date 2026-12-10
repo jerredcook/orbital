@@ -57,7 +57,7 @@ connection (from the cached shell and the cached element sets).
 | See the spacecraft | select → Follow → scroll in; inside 150 km the dot becomes a 3D model |
 | Visit the Moon | `◐ Moon` in the top bar — a separate lunar globe you can rotate and zoom down to the surface; `← Back to Earth` or `Esc` returns |
 | Fly the solar system | `☉ System` in the top bar — a heliocentric view of the Sun, all eight planets on their real orbits, the five dwarf planets (Ceres, Pluto, Haumea, Makemake, Eris) on their real tilted/eccentric paths (dashed orbits), famous comets (Halley, Encke, Hale-Bopp, NEOWISE) on their real plunges (glowing orbits — select one to frame its whole sweep), the three known interstellar visitors (ʻOumuamua, Borisov, 3I/ATLAS) on their unbound hyperbolic paths (open violet arcs), the asteroid belt, the two Jupiter Trojan clouds (~60° ahead of and behind Jupiter), the Hilda group's 3:2-resonance triangle, the major asteroid families as coloured rings (toggle + legend, top-right), major moons, Saturn's rings, and an accurate NASA star sky; click anything — planet, dwarf planet, moon, or robotic spacecraft — to fly to it and orbit/zoom around it (like the tracker does Earth), down to just above its surface; a moon opens a panel with its size, orbit, discovery and a fact, and a spacecraft opens one with its operator, arrival, status and mission; a planet's panel has a **Show moon orbits** button to ring it with its natural satellites' paths; toggle **True scale**; from Earth drop into the satellite tracker or the Moon; `Esc` / exit returns |
-| Fly out to the stars | In the system view, **✦ Fly out to the stars** — 415,000 real stars from ESA's Gaia DR4 at their measured distances. Drag to turn, scroll or pinch to move; **Fly out** goes 12,000 light-years, and there are stops at Alpha Centauri, Sirius, Vega, the Pleiades, Betelgeuse, the nearest known black hole, and the Orion and Carina nebulae, which are the Roman telescope's own pictures hung where the nebulae are. `#galaxy` links straight in |
+| Fly out to the stars | In the system view, **✦ Fly out to the stars** — 415,000 real stars from ESA's Gaia DR4 at their measured distances. Drag to turn, scroll or pinch to move; **Fly out** goes 12,000 light-years, and there are stops at Alpha Centauri, Sirius, Vega, the Pleiades, Betelgeuse, the nearest known black hole, and three of the Roman telescope's own pictures hung where the things in them are: the Orion Nebula, the Carina Nebula and the Milky Way's core. `#galaxy` links straight in |
 | See moons & rings | In the system view, click a planet — the camera frames its moons (Galilean, Titan, Luna, Triton…) and, for Saturn, its rings |
 | Descend to a planet or a moon | Select a planet, or one of 14 moons (Jupiter's four big ones, eight of Saturn's, Triton, Charon) → **Descend to the surface**.  The globe wears the mission mosaics, sharper as you zoom: NASA Treks tiles on Mars, Mercury, Ceres, Titan and Saturn's icy moons; USGS Astrogeology's mosaics streamed over the shipped map on Venus, Pluto, Charon, Triton, Io, Europa, Ganymede and Callisto; the gas giants as their one map.  Famous places are labeled (Olympus Mons, Pluto's heart, Pele, where Huygens landed).  On Mars, keep zooming and the colour Viking overview gives way to the ~5 m/px CTX mosaic — ~46× sharper, real craters and channels under every landing site; landing sites are pinned at their real coordinates — gold = crewed, orange = rover, cyan = lander; `← Back` / `Esc` returns |
 | Landing sites | Mars rovers & landers (Viking → Perseverance, Zhurong), the Moon's Apollo + Luna/Lunokhod/Surveyor/Chang'e/Chandrayaan sites, and Venus's Venera landers — visible on the surface globes, near-side only as you rotate |
@@ -527,12 +527,17 @@ Design notes for the 3D close-up view:
   renders the right sphere but fences the camera off 6,378 km out and
   you can never reach the surface.  Earth's WGS84 math is untouched
   because the two scenes hold their own ellipsoids.
-- Telescope pictures in the star view (`public/galaxy/pictures/`): the Orion Nebula and
-  part of the Carina Nebula from the **Nancy Grace Roman Space Telescope**'s first images
+- Telescope pictures in the star view (`public/galaxy/pictures/`): the Orion Nebula, part
+  of the Carina Nebula and the Milky Way's core from the **Nancy Grace Roman Space Telescope**'s first images
   (released 7 December 2026; credit NASA, STScI, Caltech/IPAC), scaled down from NASA's
   33 MB copies.  Each is a flat sheet hung at the nebula's position and distance, as wide
   as the sky it covers, facing the Sun (`PICTURES` and `placePicture` in
-  `src/galaxy-data.js`), drawn added to the light behind it so its black sky vanishes.  The
+  `src/galaxy-data.js`).  Each pixel is drawn as the brighter of the picture and what is
+  behind it (`EXT_blend_minmax`), so the picture's black sky vanishes, and so that from
+  the Sun, where a picture lies over the very patch of the Gaia sky backdrop it shows,
+  the two do not add up to white.  The core picture hangs 26,000 light-years out, twice
+  as far as the edge of the star map; its measured turn (7 stars) agrees to within a
+  degree with the picture being lined up on the galactic plane, south up.  The
   releases give a position but not which way is north, so each picture's turn, scale and
   centre were measured by matching its bright stars to Gaia's: 15 of the 30 brightest for
   Orion (north is 30° clockwise of up); only 4 for Carina (80°), which has few bright

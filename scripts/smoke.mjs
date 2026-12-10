@@ -259,7 +259,21 @@ try {
     check('galaxyPictureSaysWhatItIs', /Roman telescope/.test(pic.cap) && /flat picture/.test(pic.cap) && pic.cap.includes('1,400 light-years from the Sun') && /NASA, STScI/.test(pic.attr));
     const litPic = await G(() => window.__orbital.galaxyView.litShare());
     check('galaxyPictureLightsTheView', litPic > 0.08);
-    R._galaxy = { count: opened.count, lit: +lit.toFixed(4), litPicture: +litPic.toFixed(4), hole: bh.name, holeLy: Math.round(bh.ly) };
+    // the farthest stop: the Milky Way's core, 26,000 light-years out, past every star in the map
+    await p.locator('.galaxy-stop[data-stop="milky-way-core"]').click();
+    await until(() => window.__orbital.galaxyView.focus === 'milky-way-core' && !window.__orbital.galaxyView.flying, 20000);
+    const core = await G(() => { const g = window.__orbital.galaxyView, q = g.pictures.find((x) => x.id === 'milky-way-core');
+      const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => g.screenOf(q.center.map((v, k) => v + a * q.right[k] * q.halfW + b * q.up[k] * q.halfH)));
+      return { drawn: q.drawn, ly: Math.hypot(...g.cam.focus) * 3.26156, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent,
+        onScreen: corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight) }; });
+    check('galaxyFliesToTheCore', core.drawn && core.onScreen && Math.abs(core.ly - 26000) < 60 && core.cap.includes('26,000 light-years from the Sun') && /heart of the Milky Way/.test(core.cap));
+    const litCore = await G(() => window.__orbital.galaxyView.litShare());
+    check('galaxyCoreLightsTheView', litCore > 0.04);
+    // …and Fly home finds the way back from out there
+    await p.locator('#galaxy-home').click();
+    await until(() => window.__orbital.galaxyView.focus === 'sun' && !window.__orbital.galaxyView.flying, 25000);
+    check('galaxyFliesHomeFromTheCore', await G(() => Math.hypot(...window.__orbital.galaxyView.cam.focus) < 1e-6 && window.__orbital.galaxyView.cam.range < 1));
+    R._galaxy = { count: opened.count, lit: +lit.toFixed(4), litPicture: +litPic.toFixed(4), litCore: +litCore.toFixed(4), hole: bh.name, holeLy: Math.round(bh.ly) };
     // Esc is one level back: to the System view, which picks up where it was
     await p.keyboard.press('Escape'); await sleep(600);
     const back = await G(() => ({ galaxy: window.__orbital.galaxyView.visible, system: window.__orbital.systemView.visible, running: window.__orbital.systemView.viewer.useDefaultRenderLoop,
