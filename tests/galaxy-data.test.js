@@ -168,7 +168,7 @@ describe('the telescope pictures', () => {
   const lonLat = (p) => [((Math.atan2(p[1], p[0]) * 180 / Math.PI) + 360) % 360, Math.asin(p[2] / len(p)) * 180 / Math.PI];
 
   it('ships every picture it names, and has a stop for each', () => {
-    expect(PICTURES.length).toBeGreaterThanOrEqual(2);
+    expect(PICTURES.length).toBe(7);
     for (const p of PICTURES) {
       expect(existsSync(file(`pictures/${p.file}`)), p.file).toBe(true);
       expect(STOPS.find((s) => s.at.picture === p.id), p.id).toBeTruthy();
@@ -201,6 +201,25 @@ describe('the telescope pictures', () => {
     expect(2 * c.halfH * LY_PER_PC).toBeGreaterThan(1400); expect(2 * c.halfH * LY_PER_PC).toBeLessThan(1650);   // the release's "1,600 light-years across"
     // lined up on the galaxy's plane, south up: the picture's up is the galaxy's −z, its right the galaxy's +y (longitude grows to the right)
     expect(c.up[2]).toBeLessThan(-0.999); expect(c.right[1]).toBeGreaterThan(0.999);
+  });
+
+  it('hangs the Hubble and Webb pictures where their subjects are', () => {
+    // [picture, galactic longitude °, latitude °, light-years, the picture's width in light-years]
+    for (const [id, l0, b0, ly0, wide] of [['helix-nebula', 36.2, -57.1, 650, 5.2], ['horsehead-nebula', 206.9, -16.8, 1300, 2.2], ['pillars-of-creation', 17.0, 0.8, 6500, 8.0], ['crab-nebula', 184.6, -5.8, 6500, 12.1]]) {
+      const q = placePicture(pictureById(id)), [l, b] = lonLat(q.center);
+      expect(Math.abs(l - l0), id).toBeLessThan(0.2); expect(Math.abs(b - b0), id).toBeLessThan(0.2);
+      expect(len(q.center) * LY_PER_PC, id).toBeCloseTo(ly0, 0);
+      expect(2 * q.halfW * LY_PER_PC, id).toBeCloseTo(wide, 0);
+    }
+  });
+
+  it('lists the picture stops nearest first, each saying it is a flat picture', () => {
+    const stops = STOPS.filter((s) => s.at.picture), far = stops.map((s) => pictureById(s.at.picture).ly);
+    expect(stops.length).toBe(PICTURES.length);
+    expect([...far].sort((a, b) => a - b)).toEqual(far);
+    expect(PICTURES.map((p) => p.id)).toEqual(stops.map((s) => s.id));
+    for (const s of stops) { expect(s.caption, s.id).toMatch(/^You’re looking at /); expect(s.caption, s.id).toMatch(/It’s a flat picture, set where the .+ (is|are)\.$/); }
+    for (const p of PICTURES) expect(p.credit, p.id).toMatch(/^NASA, /);
   });
 
   it('faces every picture at the Sun, square and the right way round', () => {

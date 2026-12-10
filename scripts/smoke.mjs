@@ -239,8 +239,11 @@ try {
     await p.mouse.down(); await p.mouse.move(820, 430, { steps: 6 }); await p.mouse.up(); await sleep(200);
     check('galaxyWheelAndDrag', r1 > r0 * 1.5 && Math.abs(await G(() => window.__orbital.galaxyView.cam.yaw) - bh.yaw) > 0.3);
     // a telescope picture: Roman's Orion Nebula, hung where the nebula is
-    await until(() => window.__orbital.galaxyView.pictures.every((q) => q.drawn), 20000);
+    // (a picture is fetched when it is first wanted, so none but the ones in sight from the Sun have been asked for yet)
+    const askedEarly = await G(() => performance.getEntriesByType('resource').filter((e) => /galaxy\/pictures\//.test(e.name)).map((e) => e.name.split('/').pop()));
+    check('galaxyPicturesLoadWhenWanted', !askedEarly.includes('pillars.jpg') && !askedEarly.includes('crab.jpg') && !askedEarly.includes('horsehead.jpg'));
     await p.locator('.galaxy-stop[data-stop="orion-nebula"]').click();
+    await until(() => window.__orbital.galaxyView.pictures.find((q) => q.id === 'orion-nebula').drawn, 20000);
     await until(() => window.__orbital.galaxyView.focus === 'orion-nebula' && !window.__orbital.galaxyView.flying, 15000);
     const pic = await G(() => { const g = window.__orbital.galaxyView, q = g.pictures.find((x) => x.id === 'orion-nebula'), c = g.cam, cp = Math.cos(c.pitch);
       const eye = [c.focus[0] + c.range * cp * Math.cos(c.yaw), c.focus[1] + c.range * cp * Math.sin(c.yaw), c.focus[2] + c.range * Math.sin(c.pitch)];
@@ -258,21 +261,31 @@ try {
     check('galaxyPictureSeenFromTheSunsSide', pic.sunSide > 0.999);
     check('galaxyPictureSaysWhatItIs', /Roman telescope/.test(pic.cap) && /flat picture/.test(pic.cap) && pic.cap.includes('1,400 light-years from the Sun') && /NASA, STScI/.test(pic.attr));
     const litPic = await G(() => window.__orbital.galaxyView.litShare());
-    check('galaxyPictureLightsTheView', litPic > 0.08);
+    check('galaxyPictureLightsTheView', litPic > 0.02);   // (the sky behind is turned down at a picture, so the picture is most of the light)
     // the farthest stop: the Milky Way's core, 26,000 light-years out, past every star in the map
     await p.locator('.galaxy-stop[data-stop="milky-way-core"]').click();
     await until(() => window.__orbital.galaxyView.focus === 'milky-way-core' && !window.__orbital.galaxyView.flying, 20000);
+    await until(() => window.__orbital.galaxyView.pictures.find((q) => q.id === 'milky-way-core').drawn, 20000);
     const core = await G(() => { const g = window.__orbital.galaxyView, q = g.pictures.find((x) => x.id === 'milky-way-core');
       const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => g.screenOf(q.center.map((v, k) => v + a * q.right[k] * q.halfW + b * q.up[k] * q.halfH)));
       return { drawn: q.drawn, ly: Math.hypot(...g.cam.focus) * 3.26156, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent,
         onScreen: corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight) }; });
     check('galaxyFliesToTheCore', core.drawn && core.onScreen && Math.abs(core.ly - 26000) < 60 && core.cap.includes('26,000 light-years from the Sun') && /heart of the Milky Way/.test(core.cap));
     const litCore = await G(() => window.__orbital.galaxyView.litShare());
-    check('galaxyCoreLightsTheView', litCore > 0.04);
+    check('galaxyCoreLightsTheView', litCore > 0.02);
+    // a small one, from ESA's Hubble archive: the Crab Nebula, with its own credit while you are there
+    await p.locator('.galaxy-stop[data-stop="crab-nebula"]').click();
+    await until(() => window.__orbital.galaxyView.focus === 'crab-nebula' && !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.pictures.find((q) => q.id === 'crab-nebula').drawn, 25000);
+    const crab = await G(() => { const g = window.__orbital.galaxyView, q = g.pictures.find((x) => x.id === 'crab-nebula');
+      const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => g.screenOf(q.center.map((v, k) => v + a * q.right[k] * q.halfW + b * q.up[k] * q.halfH)));
+      return { onScreen: corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight), cap: document.getElementById('galaxy-caption').textContent, attr: document.getElementById('galaxy-attr').textContent, rangeLy: g.cam.range * 3.26156 }; });
+    check('galaxySmallPictureFitsToo', crab.onScreen && crab.rangeLy > 10 && crab.rangeLy < 80 && /1054/.test(crab.cap) && crab.cap.includes('6,500 light-years from the Sun'));
+    check('galaxyPictureCreditFollowsTheStop', /This picture: NASA, ESA, J\. Hester/.test(crab.attr) && !/Caltech/.test(crab.attr));
     // …and Fly home finds the way back from out there
     await p.locator('#galaxy-home').click();
     await until(() => window.__orbital.galaxyView.focus === 'sun' && !window.__orbital.galaxyView.flying, 25000);
     check('galaxyFliesHomeFromTheCore', await G(() => Math.hypot(...window.__orbital.galaxyView.cam.focus) < 1e-6 && window.__orbital.galaxyView.cam.range < 1));
+    check('galaxyCreditLeavesWithTheStop', await G(() => !/This picture/.test(document.getElementById('galaxy-attr').textContent)));
     R._galaxy = { count: opened.count, lit: +lit.toFixed(4), litPicture: +litPic.toFixed(4), litCore: +litCore.toFixed(4), hole: bh.name, holeLy: Math.round(bh.ly) };
     // Esc is one level back: to the System view, which picks up where it was
     await p.keyboard.press('Escape'); await sleep(600);

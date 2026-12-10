@@ -364,7 +364,7 @@ try {
     await p.locator('.galaxy-stop[data-stop="milky-way-core"]').scrollIntoViewIfNeeded();
     await p.locator('.galaxy-stop[data-stop="milky-way-core"]').tap();
     await poll(() => O(() => window.__orbital.galaxyView.focus === 'milky-way-core' && !window.__orbital.galaxyView.flying), (v) => v, 80);
-    await poll(() => O(() => window.__orbital.galaxyView.pictures.every((q) => q.drawn)), (v) => v, 60);
+    await poll(() => O(() => window.__orbital.galaxyView.pictures.find((q) => q.id === 'milky-way-core').drawn), (v) => v, 60);
     check('galaxyPictureByTapFitsThePhone', await O(() => { const g = window.__orbital.galaxyView, q = g.pictures.find((x) => x.id === 'milky-way-core');
       const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => g.screenOf(q.center.map((v, k) => v + a * q.right[k] * q.halfW + b * q.up[k] * q.halfH)));
       return q.drawn && corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight) && /heart of the Milky Way/.test(document.getElementById('galaxy-caption').textContent); }));

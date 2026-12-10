@@ -10,6 +10,20 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.13 — 10 December 2026
+
+- **Four more places to fly to.** The star view now has the Pillars of Creation
+  from the Webb telescope, and the Helix Nebula, the Crab Nebula and the
+  Horsehead Nebula from Hubble. Like the others, each picture hangs where the
+  thing is, at its real size.
+- **They're turned the way they lie in the sky**, so a famous picture may not be
+  the way up you're used to.
+- **Each stop names who took its picture**, in the credit line at the bottom.
+- **The sky dims behind a picture** when you fly to one, so it doesn't get lost
+  against the Milky Way.
+- The pictures load one at a time as you need them, so opening the star view
+  doesn't get slower as more are added.
+
 ## 0.6.12 — 10 December 2026
 
 - **Fly to the heart of the Milky Way.** A new stop in the star view takes you

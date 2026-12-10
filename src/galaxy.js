@@ -86,6 +86,7 @@ const SKY_FS = `
 export function initGalaxyView({ pause, onHide }) {
   const box = $('galaxyContainer'), cvs = $('galaxy-stars'), ovl = $('galaxy-overlay'), ctx = ovl.getContext('2d');
   const elDist = $('galaxy-dist'), elSpeed = $('galaxy-speed'), elCap = $('galaxy-caption'), elStatus = $('galaxy-status');
+  const elAttr = $('galaxy-attr'), attrBase = elAttr.textContent;
   const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
   let visible = false, resume = null, raf = 0;
@@ -95,7 +96,7 @@ export function initGalaxyView({ pause, onHide }) {
   let W = 0, H = 0, dpr = 1, eye = [0, 0, 0], basis = null;
   const VP = new Float32Array(16);
   let flight = null, focusId = 'sun', idle = false, pendingStop = null;
-  let prev = 0, lastD = null, speed = 0, lastWords = 0;
+  let prev = 0, lastD = null, speed = 0, lastWords = 0, skyDim = 1;
 
   // ---- the stops ----
   const stopsEl = $('galaxy-stops');
@@ -144,8 +145,6 @@ export function initGalaxyView({ pause, onHide }) {
     });
     // The sky is a nicety: the view works without it.
     if (!skyImg) { const img = new Image(); img.onload = () => { skyImg = img; if (G) uploadSky(); }; img.src = `${BASE}galaxy/sky.jpg`; }
-    // So are the telescope pictures: a stop whose picture has not come is still a place to fly to.
-    for (const p of pics) if (!p.img && !p.asked) { p.asked = true; const img = new Image(); img.onload = () => { p.img = img; if (G) uploadPic(p); }; img.onerror = () => { p.asked = false; }; img.src = `${BASE}galaxy/pictures/${p.file}`; }
     return loading;
   }
   $('galaxy-retry').addEventListener('click', () => { load().then(begin).catch(() => {}); });
@@ -156,6 +155,17 @@ export function initGalaxyView({ pause, onHide }) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, skyImg);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     G.sky = true;
+  }
+  // A telescope picture is fetched when it is first wanted: when its stop is picked, or when it is big
+  // enough on the screen to draw.  Pictures are a nicety: a stop whose picture has not come (or never
+  // comes) is still a place to fly to.  A failed fetch is tried again, but not more than once in 20 s.
+  function want(p) {
+    if (p.img || p.asked || (p.failed && performance.now() - p.failed < 20000)) return;
+    p.asked = true;
+    const img = new Image();
+    img.onload = () => { p.img = img; if (G) uploadPic(p); };
+    img.onerror = () => { p.asked = false; p.failed = performance.now(); };
+    img.src = `${BASE}galaxy/pictures/${p.file}`;
   }
   function uploadPic(p) {
     p.tex = gl.createTexture();
@@ -264,6 +274,7 @@ export function initGalaxyView({ pause, onHide }) {
     focusId = stop.id; markStop();
     const p = stop.at.picture ? picOf(stop) : null;
     if (p) {
+      want(p);
       // A picture: stop where it fits the screen whichever way it is turned (so by its diagonal), on the
       // Sun's side of it, so it looks as it does from Earth.
       const d = norm(p.center), tan = viewTan(), fit = Math.hypot(p.halfW, p.halfH) / Math.min(tan[0], tan[1]) / 0.62;
@@ -307,7 +318,7 @@ export function initGalaxyView({ pause, onHide }) {
 
   // ---- one frame ----
   function drawStars(far, boost) {
-    const skyGain = 0.85 * (1 - Math.max(0, Math.min(1, Math.log(cam.range / 45) / Math.log(12))));
+    const skyGain = 0.85 * skyDim * (1 - Math.max(0, Math.min(1, Math.log(cam.range / 45) / Math.log(12))));
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (G.sky && skyGain > 0.01) {
       gl.disable(gl.BLEND); gl.useProgram(G.skyProg);
@@ -335,10 +346,10 @@ export function initGalaxyView({ pause, onHide }) {
   function drawPictures() {
     let first = true;
     for (const p of pics) {
-      if (!p.tex) continue;
       const away = Math.hypot(...sub(p.center, eye)), size = Math.max(p.halfW, p.halfH);
       const gain = Math.max(0, Math.min(1, (away / size - 0.5) / 0.9));
       if (gain <= 0 || size / away * H < 3) continue;
+      if (!p.tex) { want(p); continue; }
       if (first) {
         first = false;
         for (const a of G.attrs) gl.disableVertexAttribArray(a.l);
@@ -437,6 +448,9 @@ export function initGalaxyView({ pause, onHide }) {
     const stop = stopById(focusId), fd = Math.hypot(...cam.focus) * LY;
     const text = focusId === 'sun' ? sunCaption(dSun) : `${stop.at.hole != null ? holeCaption(data.holes[stop.at.hole], stop.at.hole === 0) : stop.caption} That’s ${fmtLy(fd)} light-years from the Sun.`;
     if (elCap.textContent !== text) elCap.textContent = text;
+    // whose picture this is, while at one
+    const pic = stop.at.picture ? picOf(stop) : null, credit = pic ? `${attrBase} · This picture: ${pic.credit}` : attrBase;
+    if (elAttr.textContent !== credit) elAttr.textContent = credit;
   }
 
   function frame(now) {
@@ -448,6 +462,8 @@ export function initGalaxyView({ pause, onHide }) {
     if (flight) { flight.t += dt / flight.dur; flight.step(Math.min(1, flight.t)); if (flight.t >= 1) flight = null; }
     else if (idle) cam.yaw += dt * 0.02;
     updateCamera();
+    // At a telescope picture the sky backdrop is turned down, so the picture is not lost against the Milky Way.
+    skyDim += ((stopById(focusId)?.at.picture ? 0.4 : 1) - skyDim) * (1 - Math.exp(-dt / 0.9));
     // Out to about 80 light-years a star is as bright as it would really look.  Beyond that the
     // exposure rises with distance, so the mapped stars stay in view as a cloud round the Sun.
     const far = Math.log10(Math.max(1, cam.range / 25));      // 0 out to about 80 light-years, 1 at 800, 2 at 8,000

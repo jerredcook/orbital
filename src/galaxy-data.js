@@ -99,9 +99,17 @@ export const STOPS = [
   { id: 'betelgeuse', label: 'Betelgeuse', at: { star: 'Betelgeuse' }, range: 30,
     caption: 'Betelgeuse is a red supergiant in Orion’s shoulder. It’s near the end of its life and will go supernova.' },
   { id: 'black-hole', label: 'Nearest black hole', at: { hole: 0 }, range: 1.2 },
-  // Telescope pictures (PICTURES, below).  The view works out the range that fits the picture on the screen.
+  // Telescope pictures (PICTURES, below), nearest first.  The view works out the range that fits each on the screen.
+  { id: 'helix-nebula', label: 'Helix Nebula', at: { picture: 'helix-nebula' }, range: 3,
+    caption: 'You’re looking at the Helix Nebula the way the Hubble telescope saw it. It’s the glowing shell a dying star like the Sun threw off, and one of the closest of its kind. It’s a flat picture, set where the nebula is.' },
+  { id: 'horsehead-nebula', label: 'Horsehead Nebula', at: { picture: 'horsehead-nebula' }, range: 2,
+    caption: 'You’re looking at the Horsehead Nebula the way the Hubble telescope saw it in infrared light. It’s a dark cloud of dust in Orion, not far from the Orion Nebula. It’s a flat picture, set where the nebula is.' },
   { id: 'orion-nebula', label: 'Orion Nebula', at: { picture: 'orion-nebula' }, range: 22,
     caption: 'You’re looking at the Orion Nebula the way NASA’s new Roman telescope saw it in October 2026. New stars are forming in that cloud of gas, which is 42 light-years across. It’s a flat picture, set where the nebula is.' },
+  { id: 'pillars-of-creation', label: 'Pillars of Creation', at: { picture: 'pillars-of-creation' }, range: 8,
+    caption: 'You’re looking at the Pillars of Creation the way the Webb telescope saw them in 2022. They’re columns of gas and dust in the Eagle Nebula, a few light-years tall, with new stars forming inside. It’s a flat picture, set where the pillars are.' },
+  { id: 'crab-nebula', label: 'Crab Nebula', at: { picture: 'crab-nebula' }, range: 6,
+    caption: 'You’re looking at the Crab Nebula the way the Hubble telescope saw it. It’s what’s left of a star that people on Earth watched explode in the year 1054. It’s a flat picture, set where the nebula is.' },
   { id: 'carina-nebula', label: 'Carina Nebula', at: { picture: 'carina-nebula' }, range: 60,
     caption: 'You’re looking at part of the Carina Nebula the way NASA’s new Roman telescope saw it. This stretch of gas and dust is 180 light-years across and full of newborn stars. It’s a flat picture, set where the nebula is.' },
   { id: 'milky-way-core', label: 'Milky Way core', at: { picture: 'milky-way-core' }, range: 1100,
@@ -121,16 +129,26 @@ export const stopById = (id) => STOPS.find((s) => s.id === String(id).toLowerCas
 //   widthDeg   how much sky the picture's width covers;  aspect = width / height in pixels
 //   ly         distance, light-years
 //
-// ref, northCW and the scale were measured, not read off the release: the bright stars in
-// each picture were matched to Gaia's (15 of the 30 brightest for Orion; 4 for Carina,
-// which has few unsaturated bright stars, so its turn is good to a few degrees; 7 for the
-// core, where the answer also agrees to within a degree with the picture being lined up
-// on the plane of the galaxy, south up, and puts its middle half a degree below the
-// plane, where Roman's bulge fields are).  The core picture's point is Sagittarius A*.
+// Where the numbers come from.  The three Roman pictures: the release gives a position but
+// not which way is north, so ref, northCW and the scale were measured by matching each
+// picture's bright stars to Gaia's (15 of the 30 brightest for Orion, 7 for the core, 4 for
+// Carina).  The Hubble and Webb pictures: ESA's archive pages (esahubble.org, esawebb.org)
+// give the middle of the picture, its field and "north is N° left/right of vertical".
+// All seven were then checked a second way, by turning each against a north-up survey
+// view of the same field (DSS2 or 2MASS, from CDS's hips2fits service) and taking the
+// turn that fits best: every one came out within a degree of the number here.
 // The files are in public/galaxy/pictures/, squeezed to powers of two for the graphics card.
 export const PICTURES = [
+  { id: 'helix-nebula', name: 'Helix Nebula', file: 'helix.jpg', ra: 337.42467, dec: -20.83703, ly: 650, widthDeg: 27.26 / 60, aspect: 6145 / 6623, ref: [0.5, 0.5], northCW: -0.3,
+    credit: 'NASA, ESA, C.R. O’Dell (Vanderbilt), M. Meixner, P. McCullough and G. Bacon (STScI)' },
+  { id: 'horsehead-nebula', name: 'Horsehead Nebula', file: 'horsehead.jpg', ra: 85.25413, dec: -2.45331, ly: 1300, widthDeg: 5.78 / 60, aspect: 2704 / 2826, ref: [0.5, 0.5], northCW: -103,
+    credit: 'NASA, ESA and the Hubble Heritage Team (AURA/STScI)' },
   { id: 'orion-nebula', name: 'Orion Nebula', file: 'orion.jpg', ra: 83.84279, dec: -5.40823, ly: 1400, widthDeg: 1.7, aspect: 6695 / 7000, ref: [0.508, 0.496], northCW: 30,
     credit: 'NASA, STScI, Caltech/IPAC' },
+  { id: 'pillars-of-creation', name: 'Pillars of Creation', file: 'pillars.jpg', ra: 274.72992, dec: -13.85174, ly: 6500, widthDeg: 4.21 / 60, aspect: 8423 / 14589, ref: [0.5, 0.5], northCW: 2.6,
+    credit: 'NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI)' },
+  { id: 'crab-nebula', name: 'Crab Nebula', file: 'crab.jpg', ra: 83.63554, dec: 22.01524, ly: 6500, widthDeg: 6.41 / 60, aspect: 1, ref: [0.5, 0.5], northCW: 0,
+    credit: 'NASA, ESA, J. Hester and A. Loll (Arizona State University)' },
   { id: 'carina-nebula', name: 'Carina Nebula', file: 'carina.jpg', ra: 159.24583, dec: -58.61667, ly: 7600, widthDeg: 1.4, aspect: 6000 / 3731, ref: [0.491, 0.693], northCW: 80,
     credit: 'NASA, STScI, Caltech/IPAC' },
   { id: 'milky-way-core', name: 'Milky Way core', file: 'core.jpg', ra: 266.41683, dec: -29.00781, ly: 26000, widthDeg: 2.98, aspect: 3617 / 4000, ref: [0.395, 0.623], northCW: 120.8,
