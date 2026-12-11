@@ -100,18 +100,30 @@ export const STOPS = [
     caption: 'Betelgeuse is a red supergiant in Orion’s shoulder. It’s near the end of its life and will go supernova.' },
   { id: 'black-hole', label: 'Nearest black hole', at: { hole: 0 }, range: 1.2 },
   // Telescope pictures (PICTURES, below), nearest first.  The view works out the range that fits each on the screen.
+  { id: 'rho-ophiuchi', label: 'Rho Ophiuchi', at: { picture: 'rho-ophiuchi' }, range: 1,
+    caption: 'You’re looking at the Rho Ophiuchi cloud the way the Webb telescope saw it in 2023. It’s the closest place to us where stars are being born, and the red jets come from newborn stars. It’s a flat picture, set where the cloud is.' },
   { id: 'helix-nebula', label: 'Helix Nebula', at: { picture: 'helix-nebula' }, range: 3,
     caption: 'You’re looking at the Helix Nebula the way the Hubble telescope saw it. It’s the glowing shell a dying star like the Sun threw off, and one of the closest of its kind. It’s a flat picture, set where the nebula is.' },
   { id: 'horsehead-nebula', label: 'Horsehead Nebula', at: { picture: 'horsehead-nebula' }, range: 2,
     caption: 'You’re looking at the Horsehead Nebula the way the Hubble telescope saw it in infrared light. It’s a dark cloud of dust in Orion, not far from the Orion Nebula. It’s a flat picture, set where the nebula is.' },
   { id: 'orion-nebula', label: 'Orion Nebula', at: { picture: 'orion-nebula' }, range: 22,
     caption: 'You’re looking at the Orion Nebula the way NASA’s new Roman telescope saw it in October 2026. New stars are forming in that cloud of gas, which is 42 light-years across. It’s a flat picture, set where the nebula is.' },
+  { id: 'ring-nebula', label: 'Ring Nebula', at: { picture: 'ring-nebula' }, range: 1,
+    caption: 'You’re looking at the Ring Nebula the way the Webb telescope saw it in 2023. It’s a shell of gas a dying star blew off, about a light-year across. It’s a flat picture, set where the nebula is.' },
+  { id: 'cats-eye-nebula', label: 'Cat’s Eye Nebula', at: { picture: 'cats-eye-nebula' }, range: 1,
+    caption: 'You’re looking at the Cat’s Eye Nebula the way the Hubble telescope saw it. A dying star puffed off those shells of gas one after another, about 1,500 years apart. It’s a flat picture, set where the nebula is.' },
+  { id: 'butterfly-nebula', label: 'Butterfly Nebula', at: { picture: 'butterfly-nebula' }, range: 2,
+    caption: 'You’re looking at the Butterfly Nebula the way the Hubble telescope saw it in 2009. Its wings are gas thrown off by a dying star, moving at more than 600,000 miles an hour. It’s a flat picture, set where the nebula is.' },
+  { id: 'lagoon-nebula', label: 'Lagoon Nebula', at: { picture: 'lagoon-nebula' }, range: 3,
+    caption: 'You’re looking at the heart of the Lagoon Nebula the way the Hubble telescope saw it in 2018. A giant young star in the middle is blasting the gas around it into ridges and peaks. It’s a flat picture, set where the nebula is.' },
   { id: 'pillars-of-creation', label: 'Pillars of Creation', at: { picture: 'pillars-of-creation' }, range: 8,
     caption: 'You’re looking at the Pillars of Creation the way the Webb telescope saw them in 2022. They’re columns of gas and dust in the Eagle Nebula, a few light-years tall, with new stars forming inside. It’s a flat picture, set where the pillars are.' },
   { id: 'crab-nebula', label: 'Crab Nebula', at: { picture: 'crab-nebula' }, range: 6,
     caption: 'You’re looking at the Crab Nebula the way the Hubble telescope saw it. It’s what’s left of a star that people on Earth watched explode in the year 1054. It’s a flat picture, set where the nebula is.' },
   { id: 'carina-nebula', label: 'Carina Nebula', at: { picture: 'carina-nebula' }, range: 60,
     caption: 'You’re looking at part of the Carina Nebula the way NASA’s new Roman telescope saw it. This stretch of gas and dust is 180 light-years across and full of newborn stars. It’s a flat picture, set where the nebula is.' },
+  { id: 'bubble-nebula', label: 'Bubble Nebula', at: { picture: 'bubble-nebula' }, range: 6,
+    caption: 'You’re looking at the Bubble Nebula the way the Hubble telescope saw it in 2016. A massive star blew that bubble with its wind, and it’s 7 light-years across. It’s a flat picture, set where the nebula is.' },
   { id: 'milky-way-core', label: 'Milky Way core', at: { picture: 'milky-way-core' }, range: 1100,
     caption: 'You’re looking at the heart of the Milky Way the way NASA’s new Roman telescope saw it, with 300 million stars in one picture. Drag to swing around it and you’ll see every star in this map far behind it. It’s a flat picture, set where the core is.' },
 ];
@@ -134,23 +146,37 @@ export const stopById = (id) => STOPS.find((s) => s.id === String(id).toLowerCas
 // picture's bright stars to Gaia's (15 of the 30 brightest for Orion, 7 for the core, 4 for
 // Carina).  The Hubble and Webb pictures: ESA's archive pages (esahubble.org, esawebb.org)
 // give the middle of the picture, its field and "north is N° left/right of vertical".
-// All seven were then checked a second way, by turning each against a north-up survey
-// view of the same field (DSS2 or 2MASS, from CDS's hips2fits service) and taking the
-// turn that fits best: every one came out within a degree of the number here.
+// Every picture was then checked a second way, by turning it against a north-up survey
+// view of the same field (DSS2, 2MASS or Pan-STARRS, from CDS's hips2fits service) and
+// taking the turn that fits best: each came out within a degree of the number here.  The
+// one exception is the Cat's Eye, a small round blob in every survey, which no turn fits
+// better than another; its number is ESA's alone.
 // The files are in public/galaxy/pictures/, squeezed to powers of two for the graphics card.
 export const PICTURES = [
+  { id: 'rho-ophiuchi', name: 'Rho Ophiuchi', file: 'rho-ophiuchi.jpg', ra: 246.62733, dec: -24.38539, ly: 390, widthDeg: 6.65 / 60, aspect: 12778 / 11968, ref: [0.5, 0.5], northCW: -80.6,
+    credit: 'NASA, ESA, CSA, STScI, K. Pontoppidan (STScI), A. Pagan (STScI)' },
   { id: 'helix-nebula', name: 'Helix Nebula', file: 'helix.jpg', ra: 337.42467, dec: -20.83703, ly: 650, widthDeg: 27.26 / 60, aspect: 6145 / 6623, ref: [0.5, 0.5], northCW: -0.3,
     credit: 'NASA, ESA, C.R. O’Dell (Vanderbilt), M. Meixner, P. McCullough and G. Bacon (STScI)' },
   { id: 'horsehead-nebula', name: 'Horsehead Nebula', file: 'horsehead.jpg', ra: 85.25413, dec: -2.45331, ly: 1300, widthDeg: 5.78 / 60, aspect: 2704 / 2826, ref: [0.5, 0.5], northCW: -103,
     credit: 'NASA, ESA and the Hubble Heritage Team (AURA/STScI)' },
   { id: 'orion-nebula', name: 'Orion Nebula', file: 'orion.jpg', ra: 83.84279, dec: -5.40823, ly: 1400, widthDeg: 1.7, aspect: 6695 / 7000, ref: [0.508, 0.496], northCW: 30,
     credit: 'NASA, STScI, Caltech/IPAC' },
+  { id: 'ring-nebula', name: 'Ring Nebula', file: 'ring.jpg', ra: 283.39504, dec: 33.02928, ly: 2500, widthDeg: 2.14 / 60, aspect: 4097 / 4156, ref: [0.5, 0.5], northCW: 140.2,
+    credit: 'ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson' },
+  { id: 'cats-eye-nebula', name: 'Cat’s Eye Nebula', file: 'cats-eye.jpg', ra: 269.63858, dec: 66.63282, ly: 3000, widthDeg: 1.17 / 60, aspect: 1, ref: [0.5, 0.5], northCW: -144.6,
+    credit: 'ESA, NASA, HEIC and the Hubble Heritage Team (STScI/AURA)' },
+  { id: 'butterfly-nebula', name: 'Butterfly Nebula', file: 'butterfly.jpg', ra: 258.43233, dec: -37.10348, ly: 4000, widthDeg: 2.35 / 60, aspect: 3526 / 4110, ref: [0.5, 0.5], northCW: 128.4,
+    credit: 'NASA, ESA and the Hubble SM4 ERO Team' },
+  { id: 'lagoon-nebula', name: 'Lagoon Nebula', file: 'lagoon.jpg', ra: 270.91425, dec: -24.38049, ly: 4000, widthDeg: 3.19 / 60, aspect: 4782 / 6028, ref: [0.5, 0.5], northCW: 45.1,
+    credit: 'NASA, ESA, STScI' },
   { id: 'pillars-of-creation', name: 'Pillars of Creation', file: 'pillars.jpg', ra: 274.72992, dec: -13.85174, ly: 6500, widthDeg: 4.21 / 60, aspect: 8423 / 14589, ref: [0.5, 0.5], northCW: 2.6,
     credit: 'NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI)' },
   { id: 'crab-nebula', name: 'Crab Nebula', file: 'crab.jpg', ra: 83.63554, dec: 22.01524, ly: 6500, widthDeg: 6.41 / 60, aspect: 1, ref: [0.5, 0.5], northCW: 0,
     credit: 'NASA, ESA, J. Hester and A. Loll (Arizona State University)' },
   { id: 'carina-nebula', name: 'Carina Nebula', file: 'carina.jpg', ra: 159.24583, dec: -58.61667, ly: 7600, widthDeg: 1.4, aspect: 6000 / 3731, ref: [0.491, 0.693], northCW: 80,
     credit: 'NASA, STScI, Caltech/IPAC' },
+  { id: 'bubble-nebula', name: 'Bubble Nebula', file: 'bubble.jpg', ra: 350.17538, dec: 61.19122, ly: 8000, widthDeg: 5.19 / 60, aspect: 7857 / 7462, ref: [0.5, 0.5], northCW: -33.6,
+    credit: 'NASA, ESA, Hubble Heritage Team' },
   { id: 'milky-way-core', name: 'Milky Way core', file: 'core.jpg', ra: 266.41683, dec: -29.00781, ly: 26000, widthDeg: 2.98, aspect: 3617 / 4000, ref: [0.395, 0.623], northCW: 120.8,
     credit: 'NASA, STScI, Caltech/IPAC' },
 ];

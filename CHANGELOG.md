@@ -10,6 +10,17 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.14 — 10 December 2026
+
+- **Six more places to fly to.** The star view adds the Rho Ophiuchi cloud and
+  the Ring Nebula from the Webb telescope, and the Cat's Eye, the Butterfly,
+  the Lagoon and the Bubble nebulae from Hubble. That makes 13 telescope
+  pictures.
+- **Rho Ophiuchi is now the nearest picture**, 390 light-years away. It's the
+  closest place to us where stars are being born.
+- **The Fly-to list is in two groups**, stars first and telescope pictures
+  below, nearest first. It scrolls if your window is short.
+
 ## 0.6.13 — 10 December 2026
 
 - **Four more places to fly to.** The star view now has the Pillars of Creation

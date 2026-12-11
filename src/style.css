@@ -1259,10 +1259,14 @@ body.galaxy-mode .body-card { display: none; }
 #galaxy-intro h2 { margin: 4px 0 6px; font-size: 16px; line-height: 1.25; color: #E8EFF8; }
 #galaxy-intro p { margin: 0; font-size: 12px; line-height: 1.5; color: #9FAEC2; }
 
-#galaxy-stops { top: calc(12px + env(safe-area-inset-top, 0px)); right: 16px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
-.galaxy-label { color: #8595A8; padding: 0 2px 2px; }
+/* The list is long (stars, then telescope pictures): it scrolls inside itself on a short window. */
+#galaxy-stops { top: calc(12px + env(safe-area-inset-top, 0px)); right: 16px; padding: 10px; display: flex; flex-direction: column; gap: 5px;
+  max-height: calc(100% - 28px - env(safe-area-inset-top, 0px)); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #2A3A50 transparent; }
+.galaxy-label { color: #8595A8; padding: 0 2px 2px; flex: 0 0 auto; }
+.galaxy-label-pictures { padding-top: 7px; }
 .galaxy-stop {
-  padding: 7px 12px; text-align: left; white-space: nowrap;
+  flex: 0 0 auto;
+  padding: 5px 12px; text-align: left; white-space: nowrap;
   background: #0A1019; color: #E8EFF8;
   border: 1px solid #1E2A3A; border-radius: 16px;
   font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -1318,9 +1322,10 @@ body.galaxy-mode .body-card { display: none; }
   #galaxy-intro { display: none; }                      /* the caption at the foot says what you are looking at */
   #galaxy-stops {
     top: calc(48px + env(safe-area-inset-top, 0px)); left: 0; right: 0; padding: 0 12px 4px;
-    flex-direction: row; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    flex-direction: row; gap: 6px; overflow-x: auto; overflow-y: hidden; max-height: none; scrollbar-width: none;
     background: none; border: 0; border-radius: 0;
   }
+  .galaxy-stop { padding: 7px 12px; }
   #galaxy-stops::-webkit-scrollbar { display: none; }
   #galaxy-stops .galaxy-label { display: none; }
   .galaxy-stop { flex: 0 0 auto; background: rgba(13,19,29,0.9); }

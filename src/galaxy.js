@@ -101,6 +101,8 @@ export function initGalaxyView({ pause, onHide }) {
   // ---- the stops ----
   const stopsEl = $('galaxy-stops');
   for (const s of STOPS) {
+    // the telescope pictures are a second group, under their own heading
+    if (s.at.picture && !stopsEl.querySelector('.galaxy-label-pictures')) { const h = document.createElement('div'); h.className = 'galaxy-label galaxy-label-pictures'; h.textContent = 'Telescope pictures'; stopsEl.appendChild(h); }
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'galaxy-stop'; b.dataset.stop = s.id; b.textContent = s.label; b.setAttribute('aria-pressed', String(s.id === 'sun'));
     b.addEventListener('click', () => flyToStop(s.id));
