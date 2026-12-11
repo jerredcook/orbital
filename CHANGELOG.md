@@ -10,6 +10,21 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.15 — 11 December 2026
+
+- **Fly out past the galaxy.** Press **Fly out** a second time in the star view
+  and you leave the Milky Way behind. Every star in the map shrinks into one
+  dot, and more than 17,000 other galaxies come into view, out to 300 million
+  light-years.
+- **Each galaxy is where astronomers measured it.** You can see how they bunch
+  into clusters and string out in long walls, with empty space between.
+- **Four new places to fly to:** the Andromeda Galaxy, and the Virgo, Fornax and
+  Perseus clusters. They're in a new Galaxies group in the Fly-to list.
+- **The blank wedge is real.** The Milky Way's own dust hides whatever is behind
+  it, so no survey has galaxies there.
+- The guide says how each distance was worked out, and the one thing that's
+  filled in: how deep a galaxy sits inside its own group.
+
 ## 0.6.14 — 10 December 2026
 
 - **Six more places to fly to.** The star view adds the Rho Ophiuchi cloud and

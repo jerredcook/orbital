@@ -692,6 +692,27 @@ await scenario('hostileLinks', {}, async ({ p, errs }) => {
 
 // ======================================================== the Galaxy view ====
 
+// The galaxies beyond the star map are a nicety too.  If their file does not come, the star view
+// still opens, Fly out still goes out (into a darker sky), and a link to a galaxy stop does no harm.
+await scenario('galaxiesDoNotLoad', {}, async ({ ctx, p, errs }) => {
+  let refused = 0;
+  await ctx.route('**/galaxy/galaxies.*', (route) => { refused++; return route.abort('failed'); });
+  await p.goto(`${SITE}#galaxy=andromeda`, { waitUntil: 'load', timeout: 30000 });
+  await booted(p);
+  await poll(() => O(p, () => window.__orbital.galaxyView.ready), (v) => v, 40000);
+  await sleep(2500);
+  const g0 = await O(p, () => ({ ready: window.__orbital.galaxyView.ready, galaxies: window.__orbital.galaxyView.galaxies, focus: window.__orbital.galaxyView.focus, status: document.getElementById('galaxy-status').hidden,
+    cap: document.getElementById('galaxy-caption').textContent, stars: window.__orbital.galaxyView.count }));
+  check('galaxiesDoNotLoad:scenarioIsReal', refused > 0 && g0.galaxies === 0);
+  check('galaxiesDoNotLoad:starsStillThere', g0.ready && g0.stars > 400000 && g0.focus === 'sun' && g0.status && g0.cap.length > 20);
+  await p.locator('#galaxy-out').click();
+  await poll(() => O(p, () => !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.cam.range * 3.26156 > 11000), (v) => v, 60000);
+  await p.locator('#galaxy-home').click();
+  await poll(() => O(p, () => !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.cam.range < 1), (v) => v, 60000);
+  check('galaxiesDoNotLoad:outAndHomeStillWork', await O(p, () => window.__orbital.galaxyView.cam.range < 1 && window.__orbital.galaxyView.focus === 'sun'));
+  check('galaxiesDoNotLoad:noComplaint', errs.length === 0 && !(await state(p)).card);
+});
+
 // The telescope pictures are a nicety.  If they do not arrive, a link to one still opens the
 // view and flies to where the nebula is, with its caption, and nothing complains.
 await scenario('picturesDoNotLoad', {}, async ({ ctx, p, errs }) => {

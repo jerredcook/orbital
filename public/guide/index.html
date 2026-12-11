@@ -280,6 +280,18 @@
     <img src="img/galaxy-far.jpg" alt="Hundreds of thousands of stars forming a flat glowing band, seen from far outside, with rings marking black holes" loading="lazy" />
     <figcaption>12,000 light-years out. The violet rings are black holes Gaia found by the wobble of the stars that circle them.</figcaption>
   </figure>
+
+  <h3 id="galaxies">And on, out past the galaxy</h3>
+  <p>Press <b>Fly out</b> a second time and you leave the Milky Way behind. Every star in the map shrinks into one dot, and more than 17,000 other galaxies come into view, each one where astronomers measured it, out to 300 million light-years.</p>
+  <figure>
+    <img src="img/galaxies.jpg" alt="Thousands of white dots, each a galaxy, bunched into knots and strings with dark gaps between, and the Milky Way marked in the middle" loading="lazy" />
+    <figcaption>560 million light-years out. Every dot is a galaxy, and the Milky Way is the one marked in the middle.</figcaption>
+  </figure>
+  <ul>
+    <li><b>Galaxies aren't spread evenly.</b> They bunch into clusters and string out in long walls, with empty space between. You see it best from all the way out.</li>
+    <li><b>The blank wedge is real.</b> The Milky Way's own dust hides whatever is behind it, so no survey has galaxies there.</li>
+    <li><b>Fly to</b> has a Galaxies group: Andromeda, and the Virgo, Fornax and Perseus clusters.</li>
+  </ul>
 </section>
 
 <section id="worlds">
@@ -335,7 +347,7 @@
     <tr><td><code>#body=Saturn</code></td><td>flying over a planet, dwarf planet or comet</td></tr>
     <tr><td><code>#moon=Europa</code> · <code>#probe=Juno</code></td><td>a natural moon, or a spacecraft at its planet</td></tr>
     <tr><td><code>#luna</code></td><td>the Moon globe</td></tr>
-    <tr><td><code>#galaxy</code> · <code>#galaxy=pleiades</code></td><td>the stars beyond the solar system, or one of the stops there</td></tr>
+    <tr><td><code>#galaxy</code> · <code>#galaxy=pleiades</code> · <code>#galaxy=andromeda</code></td><td>the stars beyond the solar system, or one of the stops there</td></tr>
     <tr><td><code>#jwst</code>, <code>#voyager1</code>, …</td><td>a showpiece, up close</td></tr>
   </table>
 </section>
@@ -358,10 +370,11 @@
     <li><b>Satellites</b> fly their current public element sets (CelesTrak), propagated with the standard SGP4 model — the same math ground stations use. Fresh data is fetched every couple of hours.</li>
     <li><b>Planets</b> ride JPL's Keplerian elements; <b>moons, dwarf planets, comets, interstellar visitors and probes</b> carry real osculating elements from JPL Horizons, validated against JPL's own positions by an automated test suite. The major moons land within about a degree of the truth.</li>
     <li><b>The stars</b> beyond the solar system are where ESA's Gaia telescope measured them (Data Release 4, December 2026). The map holds the ones brighter than magnitude 9.5 from Earth, plus the most luminous out to 13,000 light-years, so far from home you're seeing giants only. About 400 of the very brightest, Sirius and Betelgeuse among them, are too bright for Gaia and come from the older Hipparcos measurements.</li>
+    <li><b>The galaxies</b> come from the 2MASS Redshift Survey, which caught every galaxy brighter than a set limit, so far from home you're seeing the big ones only. About 3,200 have distances that were measured directly (the Cosmicflows-3 catalog). The rest get theirs from how fast they're moving away from us, which is good to about 13 million light-years either way. One thing is filled in: a galaxy's place in the sky is real, but how deep it sits inside its own group isn't measured, so group members are spread in depth as widely as they're spread across the sky.</li>
     <li><b>The cheats:</b> planet sizes and moon spacings are exaggerated by default so things are visible (flip <b>True scale</b> for reality); probe orbits keep their real tilt and shape-character but are gently eased to stay in frame; the system view is lit for viewing, so day/night lines out there aren't physical; and which side of a planet faces you at a given hour is illustrative (the spin <em>rate</em> and axis are real).</li>
   </ul>
   <div class="foot">
-    <p>Live orbital data: <a href="https://celestrak.org/">CelesTrak</a> (Dr. T.S. Kelso) · planet &amp; moon ephemerides: NASA/JPL Horizons · Earth imagery © Esri · planet &amp; Moon maps © Solar System Scope (CC BY 4.0) · other moon, Pluto &amp; Ceres maps S. Albers / B. Jónsson (NASA/JPL/USGS data) · surface pictures on the globes you descend to: NASA Solar System Treks and USGS Astrogeology, from NASA mission data (Magellan, Viking, MESSENGER, Dawn, Galileo, Voyager, Cassini, New Horizons); Mars close-ups: Caltech Murray Lab CTX mosaic · the star sky and the stars beyond the solar system: ESA/Gaia/DPAC, Gaia Data Release 4 (sky picture CC BY-SA 3.0 IGO), with star names from the HYG catalog (CC BY-SA 4.0) · telescope pictures in the star view: NASA, STScI, Caltech/IPAC (Roman); NASA, ESA, CSA, STScI and ESA/Webb (Webb); NASA, ESA, STScI, the Hubble Heritage Team and others (Hubble), with each picture's full credit shown at its stop · spacecraft models: NASA 3D Resources.</p>
+    <p>Live orbital data: <a href="https://celestrak.org/">CelesTrak</a> (Dr. T.S. Kelso) · planet &amp; moon ephemerides: NASA/JPL Horizons · Earth imagery © Esri · planet &amp; Moon maps © Solar System Scope (CC BY 4.0) · other moon, Pluto &amp; Ceres maps S. Albers / B. Jónsson (NASA/JPL/USGS data) · surface pictures on the globes you descend to: NASA Solar System Treks and USGS Astrogeology, from NASA mission data (Magellan, Viking, MESSENGER, Dawn, Galileo, Voyager, Cassini, New Horizons); Mars close-ups: Caltech Murray Lab CTX mosaic · the star sky and the stars beyond the solar system: ESA/Gaia/DPAC, Gaia Data Release 4 (sky picture CC BY-SA 3.0 IGO), with star names from the HYG catalog (CC BY-SA 4.0) · the galaxies beyond the Milky Way: the 2MASS Redshift Survey (Huchra et al. 2012), its groups (Tully 2015) and Cosmicflows-3 distances (Tully, Courtois &amp; Sorce 2016), by way of VizieR · telescope pictures in the star view: NASA, STScI, Caltech/IPAC (Roman); NASA, ESA, CSA, STScI and ESA/Webb (Webb); NASA, ESA, STScI, the Hubble Heritage Team and others (Hubble), with each picture's full credit shown at its stop · spacecraft models: NASA 3D Resources.</p>
     <p style="margin-top:10px">Orbital is a non-commercial labour of love — a free page for family and friends. Clear skies! 🌌 &nbsp; <a href="../">← Back to Orbital</a></p>
   </div>
 </section>

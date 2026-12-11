@@ -100,6 +100,7 @@ describe('the star file the app ships (public/galaxy/)', () => {
 
   it('can reach every stop', () => {
     for (const stop of STOPS) {
+      if (stop.at.galaxy) continue;                                    // the galaxies are in their own file: tests/cosmos-data.test.js
       const p = stop.at.picture ? placePicture(pictureById(stop.at.picture)).center : stop.at.place ? info.places[stop.at.place] : stop.at.hole != null ? info.holes[stop.at.hole]?.p : at(stop.at.star);
       expect(p, stop.id).toBeTruthy();
       expect(p.every(Number.isFinite), stop.id).toBe(true);

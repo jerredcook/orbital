@@ -57,7 +57,7 @@ connection (from the cached shell and the cached element sets).
 | See the spacecraft | select → Follow → scroll in; inside 150 km the dot becomes a 3D model |
 | Visit the Moon | `◐ Moon` in the top bar — a separate lunar globe you can rotate and zoom down to the surface; `← Back to Earth` or `Esc` returns |
 | Fly the solar system | `☉ System` in the top bar — a heliocentric view of the Sun, all eight planets on their real orbits, the five dwarf planets (Ceres, Pluto, Haumea, Makemake, Eris) on their real tilted/eccentric paths (dashed orbits), famous comets (Halley, Encke, Hale-Bopp, NEOWISE) on their real plunges (glowing orbits — select one to frame its whole sweep), the three known interstellar visitors (ʻOumuamua, Borisov, 3I/ATLAS) on their unbound hyperbolic paths (open violet arcs), the asteroid belt, the two Jupiter Trojan clouds (~60° ahead of and behind Jupiter), the Hilda group's 3:2-resonance triangle, the major asteroid families as coloured rings (toggle + legend, top-right), major moons, Saturn's rings, and an accurate NASA star sky; click anything — planet, dwarf planet, moon, or robotic spacecraft — to fly to it and orbit/zoom around it (like the tracker does Earth), down to just above its surface; a moon opens a panel with its size, orbit, discovery and a fact, and a spacecraft opens one with its operator, arrival, status and mission; a planet's panel has a **Show moon orbits** button to ring it with its natural satellites' paths; toggle **True scale**; from Earth drop into the satellite tracker or the Moon; `Esc` / exit returns |
-| Fly out to the stars | In the system view, **✦ Fly out to the stars** — 415,000 real stars from ESA's Gaia DR4 at their measured distances. Drag to turn, scroll or pinch to move; **Fly out** goes 12,000 light-years, and there are stops at Alpha Centauri, Sirius, Vega, the Pleiades, Betelgeuse, the nearest known black hole, and 13 telescope pictures hung where the things in them are: Roman's Orion Nebula, Carina Nebula and Milky Way core; Webb's Pillars of Creation, Rho Ophiuchi and Ring Nebula; and Hubble's Helix, Horsehead, Crab, Cat's Eye, Butterfly, Lagoon and Bubble nebulae. `#galaxy` links straight in |
+| Fly out to the stars | In the system view, **✦ Fly out to the stars** — 415,000 real stars from ESA's Gaia DR4 at their measured distances. Drag to turn, scroll or pinch to move; **Fly out** goes 12,000 light-years, and pressed again goes on out to 17,000 galaxies across 300 million light-years; and there are stops at Alpha Centauri, Sirius, Vega, the Pleiades, Betelgeuse, the nearest known black hole, and 13 telescope pictures hung where the things in them are: Roman's Orion Nebula, Carina Nebula and Milky Way core; Webb's Pillars of Creation, Rho Ophiuchi and Ring Nebula; and Hubble's Helix, Horsehead, Crab, Cat's Eye, Butterfly, Lagoon and Bubble nebulae. `#galaxy` links straight in |
 | See moons & rings | In the system view, click a planet — the camera frames its moons (Galilean, Titan, Luna, Triton…) and, for Saturn, its rings |
 | Descend to a planet or a moon | Select a planet, or one of 14 moons (Jupiter's four big ones, eight of Saturn's, Triton, Charon) → **Descend to the surface**.  The globe wears the mission mosaics, sharper as you zoom: NASA Treks tiles on Mars, Mercury, Ceres, Titan and Saturn's icy moons; USGS Astrogeology's mosaics streamed over the shipped map on Venus, Pluto, Charon, Triton, Io, Europa, Ganymede and Callisto; the gas giants as their one map.  Famous places are labeled (Olympus Mons, Pluto's heart, Pele, where Huygens landed).  On Mars, keep zooming and the colour Viking overview gives way to the ~5 m/px CTX mosaic — ~46× sharper, real craters and channels under every landing site; landing sites are pinned at their real coordinates — gold = crewed, orange = rover, cyan = lander; `← Back` / `Esc` returns |
 | Landing sites | Mars rovers & landers (Viking → Perseverance, Zhurong), the Moon's Apollo + Luna/Lunokhod/Surveyor/Chang'e/Chandrayaan sites, and Venus's Venera landers — visible on the surface globes, near-side only as you rotate |
@@ -74,6 +74,7 @@ src/moon.js                 standalone lunar globe (Moon ellipsoid + LRO imagery
 src/solarsystem.js          heliocentric view: Sun, planets, rings, moons, sky
 src/galaxy.js               the stars beyond the solar system: its own small WebGL view over the system view
 src/galaxy-data.js          the star file's format, the stops, the telescope pictures and the captions (pure)
+src/cosmos-data.js          the galaxy file's format and the captions for the view from outside the Milky Way (pure)
 src/sky-frame.js            galactic ⟷ ecliptic: places the Gaia sky and stars behind the planets (pure)
 src/bodyglobe.js            descend to a planet's or a moon's surface globe
 src/surface-maps.js         which worlds have a globe, and the pictures draped on each (pure)
@@ -527,6 +528,26 @@ Design notes for the 3D close-up view:
   renders the right sphere but fences the camera off 6,378 km out and
   you can never reach the surface.  Earth's WGS84 math is untouched
   because the two scenes hold their own ellipsoids.
+- The galaxies beyond the Milky Way (`public/galaxy/galaxies.bin`, `galaxies.json`; the far end of
+  the star view, reached by flying out twice): 17,574 galaxies out to 300 million light-years,
+  built by `tools/galaxy/build-galaxies.mjs` from two catalogs that `tools/galaxy/fetch-galaxies.mjs`
+  downloads from the VizieR mirror at CfA Harvard (the home copy at CDS was not answering in
+  December 2026).  **Which galaxies:** the 2MASS Redshift Survey (Huchra et al. 2012; every galaxy
+  brighter than K = 11.75, none within 5° of the Milky Way's plane) as grouped by Tully (2015), plus
+  the Cosmicflows-3 galaxies the survey lacks (the Magellanic Clouds, Andromeda, the nearby dwarfs).
+  **How far:** each group gets the better of two distances — its velocity over a Hubble constant of
+  75 km/s/Mpc (wrong by the group's own motion, about 4 Mpc anywhere), or the error-weighted average
+  of its members' measured Cosmicflows-3 distances (better when near, or when many were measured).
+  Cosmicflows-3's own group column is not used: its groups differ from the survey's (it puts the
+  Whirlpool's companion in a nearer cloud).  **The one thing filled in:** both ways give a whole
+  group one distance, which would draw each cluster as a flat plate facing us, so members are
+  spread in depth as widely as they are spread across the sky (a repeatable scatter seeded by
+  catalog number); the brightest member stays put, and a member whose own distance is finer than
+  the group is deep sits at its own.  `src/cosmos-data.js` has the file format (8 bytes a galaxy,
+  the star file's scheme in kiloparsecs) and the captions.  In the view the galaxies are drawn with
+  the stars' shader and their own exposure, which follows the camera out; the stars fade into one
+  dot between 1 and 5 million light-years, and the black holes, star names and picture labels are
+  left out past 33,000.
 - Telescope pictures in the star view (`public/galaxy/pictures/`): the Orion Nebula, part
   of the Carina Nebula and the Milky Way's core from the **Nancy Grace Roman Space Telescope**'s first images
   (released 7 December 2026; credit NASA, STScI, Caltech/IPAC), scaled down from NASA's

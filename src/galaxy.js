@@ -19,15 +19,19 @@
 // The star file and what is in it: src/galaxy-data.js, tools/galaxy/.
 
 import { decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, placePicture, LY_PER_PC as LY } from './galaxy-data.js';
+import { decodeGalaxies, galaxyTint, cosmosCaption, COSMOS_FROM_LY } from './cosmos-data.js';
 import { writeHash } from './deeplink.js';
 
 const $ = (id) => document.getElementById(id);
 const BASE = import.meta.env.BASE_URL;
-const MIN_R = 0.004, MAX_R = 16000 / LY;         // how close and how far the camera may go, parsecs
+const MIN_R = 0.004, MAX_R = 750e6 / LY;         // how close and how far the camera may go, parsecs
 const HOME_R = 14 / LY, START_R = 0.25 / LY, OUT_R = 12000 / LY;
+const FAR_R = 560e6 / LY;                            // "Fly out" a second time: far enough to take in every galaxy in the map
+const STARS_END = 10000;                             // parsecs: past this range the black holes and star names are one dot, and are left out
+const GALAXIES_FROM = 20000;                         // parsecs: the range at which the galaxies begin to show
 // How fast the exposure rises with distance; the largest and smallest star in pixels; how much the widest views are dimmed.
 const TUNE = { k: 2.2, big: 7, small: 1.1, fade: 0.65 };
-const RINGS = [1, 10, 100, 1000, 10000];         // light-years, drawn in the galactic plane round the Sun
+const RINGS = [1, 10, 100, 1000, 10000, 1e5, 1e6, 1e7, 1e8];   // light-years, drawn in the galactic plane round the Sun
 const VIOLET = '#C39BFF';
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -91,6 +95,8 @@ export function initGalaxyView({ pause, onHide }) {
 
   let visible = false, resume = null, raf = 0;
   let data = null, loading = null;                 // { count, pos, mag, col, names, byName, holes, places }
+  let cosmosAsked = false;
+  let cosmos = null;                               // the galaxies, once they have come: { count, pos, mag, col, names, byName }
   let gl = null, G = null, skyImg = null;           // G: the programs, buffers and uniform slots of the live context
   const cam = { focus: [0, 0, 0], range: HOME_R, yaw: 2.2, pitch: 0.32 };
   let W = 0, H = 0, dpr = 1, eye = [0, 0, 0], basis = null;
@@ -102,7 +108,8 @@ export function initGalaxyView({ pause, onHide }) {
   const stopsEl = $('galaxy-stops');
   for (const s of STOPS) {
     // the telescope pictures are a second group, under their own heading
-    if (s.at.picture && !stopsEl.querySelector('.galaxy-label-pictures')) { const h = document.createElement('div'); h.className = 'galaxy-label galaxy-label-pictures'; h.textContent = 'Telescope pictures'; stopsEl.appendChild(h); }
+    const group = s.at.galaxy ? ['galaxies', 'Galaxies'] : s.at.picture ? ['pictures', 'Telescope pictures'] : null;
+    if (group && !stopsEl.querySelector(`.galaxy-label-${group[0]}`)) { const h = document.createElement('div'); h.className = `galaxy-label galaxy-label-group galaxy-label-${group[0]}`; h.textContent = group[1]; stopsEl.appendChild(h); }
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'galaxy-stop'; b.dataset.stop = s.id; b.textContent = s.label; b.setAttribute('aria-pressed', String(s.id === 'sun'));
     b.addEventListener('click', () => flyToStop(s.id));
@@ -113,7 +120,8 @@ export function initGalaxyView({ pause, onHide }) {
   // The telescope pictures: where each hangs, its image once it has arrived, and its texture.
   const pics = PICTURES.map((p) => ({ ...p, ...placePicture(p), img: null, tex: null }));
   const picOf = (stop) => pics.find((p) => p.id === stop.at.picture) || null;
-  const placeOf = (stop) => (stop.at.picture ? picOf(stop)?.center : stop.at.place ? data.places[stop.at.place] : stop.at.hole != null ? data.holes[stop.at.hole]?.p : data.byName[stop.at.star] != null ? P(data.byName[stop.at.star]) : null);
+  const GP = (i) => [cosmos.pos[3 * i], cosmos.pos[3 * i + 1], cosmos.pos[3 * i + 2]];
+  const placeOf = (stop) => (stop.at.galaxy ? (cosmos && cosmos.byName[stop.at.galaxy] != null ? GP(cosmos.byName[stop.at.galaxy]) : null) : stop.at.picture ? picOf(stop)?.center : stop.at.place ? data.places[stop.at.place] : stop.at.hole != null ? data.holes[stop.at.hole]?.p : data.byName[stop.at.star] != null ? P(data.byName[stop.at.star]) : null);
 
   // ---- loading ----
   function status(text, retry) {
@@ -147,6 +155,17 @@ export function initGalaxyView({ pause, onHide }) {
     });
     // The sky is a nicety: the view works without it.
     if (!skyImg) { const img = new Image(); img.onload = () => { skyImg = img; if (G) uploadSky(); }; img.src = `${BASE}galaxy/sky.jpg`; }
+    // The galaxies beyond are a nicety too: without them the far view is only darker.
+    if (!cosmos && !cosmosAsked) {
+      cosmosAsked = true;
+      Promise.all([get('galaxies.bin', 'arrayBuffer'), get('galaxies.json', 'json')]).then(([buf, info]) => {
+        const g = decodeGalaxies(buf), col = new Uint8Array(g.count * 3);
+        for (let i = 0; i < g.count; i++) { const c = galaxyTint(g.type[i]); col[3 * i] = Math.round(c[0] * 255); col[3 * i + 1] = Math.round(c[1] * 255); col[3 * i + 2] = Math.round(c[2] * 255); }
+        cosmos = { count: g.count, pos: g.pos, mag: g.mag, col, names: info.names, byName: Object.fromEntries(info.names.map(([i, n]) => [n, i])) };
+        if (G) uploadCosmos();
+        if (pendingStop && visible && data && G && stopById(pendingStop)?.at.galaxy) { const id = pendingStop; pendingStop = null; flyToStop(id); }
+      }).catch(() => { cosmosAsked = false; });
+    }
     return loading;
   }
   $('galaxy-retry').addEventListener('click', () => { load().then(begin).catch(() => {}); });
@@ -168,6 +187,14 @@ export function initGalaxyView({ pause, onHide }) {
     img.onload = () => { p.img = img; if (G) uploadPic(p); };
     img.onerror = () => { p.asked = false; p.failed = performance.now(); };
     img.src = `${BASE}galaxy/pictures/${p.file}`;
+  }
+  function uploadCosmos() {
+    const buffer = (arr) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b; };
+    G.cosmos = [
+      { b: buffer(cosmos.pos), l: G.attrs[0].l, size: 3, type: gl.FLOAT, norm: false },
+      { b: buffer(cosmos.mag), l: G.attrs[1].l, size: 1, type: gl.FLOAT, norm: false },
+      { b: buffer(cosmos.col), l: G.attrs[2].l, size: 3, type: gl.UNSIGNED_BYTE, norm: true },
+    ];
   }
   function uploadPic(p) {
     p.tex = gl.createTexture();
@@ -205,6 +232,7 @@ export function initGalaxyView({ pause, onHide }) {
       // "The brighter of the two" blending, for the pictures.  Nearly every WebGL has it; without it they are added, dimmer.
       max: gl.getExtension('EXT_blend_minmax'),
     };
+    if (cosmos) uploadCosmos();
     for (const p of pics) { p.tex = null; if (p.img) uploadPic(p); }      // a new context has none of the old one's textures
     gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(0.016, 0.024, 0.043, 1);
     if (skyImg) uploadSky();
@@ -235,7 +263,7 @@ export function initGalaxyView({ pause, onHide }) {
     const cp = Math.cos(cam.pitch);
     eye = [cam.focus[0] + cam.range * cp * Math.cos(cam.yaw), cam.focus[1] + cam.range * cp * Math.sin(cam.yaw), cam.focus[2] + cam.range * Math.sin(cam.pitch)];
     const f = norm(sub(cam.focus, eye)), s = norm(cross(f, [0, 0, 1])), u = cross(s, f);
-    const near = cam.range * 0.02, far = 1e7, t = 1 / Math.tan((H > W ? 62 : 50) * Math.PI / 360), a = W / H;
+    const near = cam.range * 0.02, far = Math.max(1e7, cam.range * 60), t = 1 / Math.tan((H > W ? 62 : 50) * Math.PI / 360), a = W / H;
     basis = { s, u, f, tan: [a / t, 1 / t] };
     const view = [s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, eye), -dot(u, eye), dot(f, eye), 1];
     const proj = [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
@@ -271,6 +299,7 @@ export function initGalaxyView({ pause, onHide }) {
     const stop = stopById(id);
     if (!stop) return false;
     if (!data) { pendingStop = stop.id; return true; }          // asked for before the stars arrived
+    if (stop.at.galaxy && !cosmos) { pendingStop = stop.id; return true; }   // asked for before the galaxies arrived: they fly there when they come
     const to = placeOf(stop);
     if (!to) return false;
     focusId = stop.id; markStop();
@@ -285,11 +314,13 @@ export function initGalaxyView({ pause, onHide }) {
     writeHash({ galaxy: stop.id === 'sun' ? true : stop.id });
     return true;
   }
-  const span = (a, b) => Math.max(0.25, Math.abs(Math.log(a / b)) / Math.log(OUT_R / 0.12));   // a share of the full trip's time
+  const span = (a, b) => Math.max(0.25, Math.min(1.25, Math.abs(Math.log(a / b)) / Math.log(OUT_R / 0.12)));   // a share of the full trip's time
   $('galaxy-out').addEventListener('click', () => {
     if (!data) return;
     if (focusId !== 'sun') { flyToStop('sun', 3); window.setTimeout(() => { if (visible && focusId === 'sun') zoomTo(OUT_R, 34); }, reduced() ? 50 : 3100); }
-    else zoomTo(OUT_R, 34 * span(OUT_R, cam.range));
+    // one press goes to the edge of the stars; from there, another goes out among the galaxies
+    else if (cam.range < OUT_R * 0.8) zoomTo(OUT_R, 34 * span(OUT_R, cam.range));
+    else zoomTo(FAR_R, 30 * span(FAR_R, cam.range));
   });
   $('galaxy-home').addEventListener('click', () => {
     if (!data) return;
@@ -335,9 +366,29 @@ export function initGalaxyView({ pause, onHide }) {
     const U = G.U;
     gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform3fv(U.uCam, eye); gl.uniform1f(U.uDpr, dpr);
     gl.uniform1f(U.uLim, 7.4 + boost); gl.uniform1f(U.uMax, Math.max(TUNE.big, 56 - far * 34)); gl.uniform1f(U.uMin, Math.max(TUNE.small, 1.6 - far * 0.4));
-    gl.uniform1f(U.uGain, Math.max(0.4, 1 - TUNE.fade * Math.max(0, far - 1.2)));   // the widest views pile every star into the middle: turn them all down a little
-    gl.drawArrays(gl.POINTS, 0, data.count);
+    // From far outside, every star is in one dot: they fade out, and the dot that stands for the Milky Way among the galaxies takes over.
+    const starFade = Math.max(0, Math.min(1, 1 - Math.log10(cam.range / 3e5) / 0.7));
+    gl.uniform1f(U.uGain, starFade * Math.max(0.4, 1 - TUNE.fade * Math.max(0, far - 1.2)));   // the widest views pile every star into the middle: turn them all down a little
+    if (starFade > 0) gl.drawArrays(gl.POINTS, 0, data.count);
+    drawGalaxies();
     drawPictures();
+  }
+
+  // The galaxies, with the stars' own shader: a point each, as bright as it would look from the camera.
+  // The exposure follows the camera out, so that a big galaxy as far away as the middle of the view is a
+  // clear dot whatever the scale: a galaxy like ours at that distance is drawn about four times as bright
+  // as the faintest point shown at full strength.
+  function drawGalaxies() {
+    const show = Math.max(0, Math.min(1, Math.log10(cam.range / GALAXIES_FROM) / 0.5));
+    if (!G.cosmos || show <= 0) return;
+    for (const a of G.cosmos) { gl.bindBuffer(gl.ARRAY_BUFFER, a.b); gl.enableVertexAttribArray(a.l); gl.vertexAttribPointer(a.l, a.size, a.type, a.norm, 0, 0); }
+    const U = G.U;
+    // …and more than that close to home, where there are few galaxies and most are small: within 10 million
+    // light-years the exposure is two magnitudes deeper, so the dwarfs show.
+    const deep = 2.2 * Math.max(0, Math.min(1, 1 - Math.log10(cam.range / 3e6) / 1.3));
+    gl.uniform1f(U.uLim, -23.5 + 5 * Math.log10(cam.range) - 5 + 1.4 + deep);
+    gl.uniform1f(U.uMax, 7); gl.uniform1f(U.uMin, 1.1 + 0.2 * deep / 2.2); gl.uniform1f(U.uGain, show);
+    gl.drawArrays(gl.POINTS, 0, cosmos.count);
   }
 
   // The telescope pictures, over the stars.  One fades out as the camera comes right up to it, where
@@ -377,7 +428,7 @@ export function initGalaxyView({ pause, onHide }) {
       let pen = false, tag = null;
       for (let j = 0; j <= 120; j++) { const a = j / 120 * 2 * Math.PI, q = project([ly / LY * Math.cos(a), ly / LY * Math.sin(a), 0]); if (!q) { pen = false; continue; } if (pen) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); pen = true; if (!tag || q[0] > tag[0]) tag = q; }
       ctx.stroke();
-      if (tag && tag[0] < W - 90) { ctx.fillStyle = 'rgba(94, 200, 229, 0.75)'; ctx.fillText(ly === 1 ? '1 light-year' : `${ly.toLocaleString('en-US')} light-years`, tag[0] + 6, tag[1]); }
+      if (tag && tag[0] < W - 90) { ctx.fillStyle = 'rgba(94, 200, 229, 0.75)'; ctx.fillText(ly === 1 ? '1 light-year' : ly >= 1e6 ? `${ly / 1e6} million light-years` : `${ly.toLocaleString('en-US')} light-years`, tag[0] + 6, tag[1]); }
     }
     const taken = [];
     const label = (p, text, colour) => {
@@ -387,12 +438,12 @@ export function initGalaxyView({ pause, onHide }) {
       taken.push(p); ctx.fillStyle = colour; ctx.fillText(text, p[0] + 9, p[1]); return true;
     };
     const sun = project([0, 0, 0]);
-    if (sun) { ctx.strokeStyle = '#FFB454'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sun[0], sun[1], 7, 0, 7); ctx.stroke(); label(sun, 'Sun', '#FFB454'); }
+    if (sun) { ctx.strokeStyle = '#FFB454'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sun[0], sun[1], 7, 0, 7); ctx.stroke(); label(sun, dSun > 40000 ? 'Milky Way' : 'Sun', '#FFB454'); }
 
     // Black holes.  From far off, a violet ring where each one is.  Up close, a picture of what is
     // there: a dark disc for the hole (which gives no light, and is far too small to see) and the
     // star that circles it.  The picture is not to scale, and says so.
-    const holes = data.holes.map((h) => ({ h, away: Math.hypot(h.p[0] - cam.focus[0], h.p[1] - cam.focus[1], h.p[2] - cam.focus[2]) })).sort((a, b) => a.away - b.away);
+    const holes = (cam.range > STARS_END ? [] : data.holes).map((h) => ({ h, away: Math.hypot(h.p[0] - cam.focus[0], h.p[1] - cam.focus[1], h.p[2] - cam.focus[2]) })).sort((a, b) => a.away - b.away);
     holes.forEach(({ h, away }, rank) => {
       const q = project(h.p); if (!q || q[0] < 8 || q[0] > W - 8 || q[1] < 8 || q[1] > H - 8) return;
       const a = Math.max(0, Math.min(1, cam.range * 5 / Math.max(away, 1e-6) - 1));
@@ -421,7 +472,7 @@ export function initGalaxyView({ pause, onHide }) {
     // the telescope pictures, by name, while they are small enough to miss
     for (const p of pics) {
       const q = project(p.center), away = Math.hypot(...sub(p.center, eye));
-      if (q && q[0] > 8 && q[0] < W - 40 && q[1] > 8 && q[1] < H - 8 && Math.max(p.halfW, p.halfH) / away < 0.09 && far < 2.2) {
+      if (q && q[0] > 8 && q[0] < W - 40 && q[1] > 8 && q[1] < H - 8 && Math.max(p.halfW, p.halfH) / away < 0.09 && far < 2.2 && cam.range < STARS_END) {
         ctx.strokeStyle = 'rgba(255, 180, 84, 0.8)'; ctx.lineWidth = 1; ctx.strokeRect(q[0] - 4, q[1] - 4, 8, 8);
         label([q[0] + 2, q[1]], p.name, 'rgba(255, 180, 84, 0.9)');
       }
@@ -429,7 +480,7 @@ export function initGalaxyView({ pause, onHide }) {
 
     // names: the stars nearest the focus first, then the brightest in view
     const inView = [];
-    for (const [i, n] of data.names) {
+    for (const [i, n] of (cam.range > STARS_END ? [] : data.names)) {
       if (i === 0) continue;
       const q = project(P(i));
       if (q && q[0] > 8 && q[0] < W - 40 && q[1] > 8 && q[1] < H - 8) inView.push({ n, q, m: seenMag(i) - boost, d: Math.hypot(data.pos[3 * i] - cam.focus[0], data.pos[3 * i + 1] - cam.focus[1], data.pos[3 * i + 2] - cam.focus[2]) });
@@ -437,6 +488,19 @@ export function initGalaxyView({ pause, onHide }) {
     const near = inView.filter((s) => s.d < cam.range * 1.2 && s.m < 9).sort((a, b) => a.d - b.d).slice(0, W < 700 ? 5 : 9);
     const bright = inView.filter((s) => s.m < 2.6).sort((a, b) => a.m - b.m).slice(0, W < 700 ? 5 : 10);
     for (const s of new Set([...near, ...bright])) label(s.q, /^(Rigil Kentaurus|Toliman)$/.test(s.n) ? 'Alpha Centauri' : s.n, 'rgba(232, 239, 248, 0.8)');
+
+    // out among the galaxies: the ones with names, nearest the middle of the view first
+    if (cosmos && cam.range > GALAXIES_FROM * 1.5) {
+      const seen = [], here = stopById(focusId)?.at.galaxy;        // the one flown to is always named
+      for (const [i, n] of cosmos.names) {
+        if (i === 0) continue;
+        const p = GP(i), q = project(p), away = Math.hypot(...sub(p, cam.focus));
+        // not the ones too far off to be a dot at this scale, nor the ones that have run together in the middle of the view
+        if (q && q[0] > 8 && q[0] < W - 40 && q[1] > 8 && q[1] < H - 8 && Math.hypot(...sub(p, eye)) < cam.range * 9 && Math.hypot(...p) > cam.range * 0.02 && (away > cam.range * 0.06 || n === here)) seen.push({ n, q, away });
+      }
+      seen.sort((a, b) => a.away - b.away);
+      for (const s of seen.slice(0, W < 700 ? 6 : 12)) label(s.q, s.n, 'rgba(232, 239, 248, 0.85)');
+    }
     return dSun;
   }
 
@@ -448,7 +512,7 @@ export function initGalaxyView({ pause, onHide }) {
     elDist.firstElementChild.textContent = fmtLy(dSun);
     elSpeed.textContent = flight ? fmtSpeed(speed * 31557600) : '';        // only on a flight: circling a stop is not travelling
     const stop = stopById(focusId), fd = Math.hypot(...cam.focus) * LY;
-    const text = focusId === 'sun' ? sunCaption(dSun) : `${stop.at.hole != null ? holeCaption(data.holes[stop.at.hole], stop.at.hole === 0) : stop.caption} That’s ${fmtLy(fd)} light-years from the Sun.`;
+    const text = focusId === 'sun' ? (cosmos && dSun >= COSMOS_FROM_LY ? cosmosCaption(dSun) : sunCaption(dSun)) : `${stop.at.hole != null ? holeCaption(data.holes[stop.at.hole], stop.at.hole === 0) : stop.caption} That’s ${fmtLy(fd)} light-years from the Sun.`;
     if (elCap.textContent !== text) elCap.textContent = text;
     // whose picture this is, while at one
     const pic = stop.at.picture ? picOf(stop) : null, credit = pic ? `${attrBase} · This picture: ${pic.credit}` : attrBase;
@@ -533,6 +597,8 @@ export function initGalaxyView({ pause, onHide }) {
     get focus() { return focusId; },
     get flying() { return !!flight; },
     get holes() { return data ? data.holes : []; },
+    get galaxies() { return cosmos ? cosmos.count : 0; },
+    galaxyAt: (name) => (cosmos && cosmos.byName[name] != null ? GP(cosmos.byName[name]) : null),
     get pictures() { return pics.map((p) => ({ id: p.id, center: p.center, right: p.right, up: p.up, halfW: p.halfW, halfH: p.halfH, drawn: !!p.tex })); },
     screenOf: (p) => project(p),
     litShare: () => new Promise((done) => { probe = done; }),

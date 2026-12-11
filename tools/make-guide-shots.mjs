@@ -200,6 +200,15 @@ const SHOTS = {
     await sleep(1500);
     await save(p, 'galaxy');
   },
+  // Out among the galaxies: Fly out, twice.
+  galaxies: async () => {
+    const p = await open('#galaxy');
+    await p.waitForFunction(() => window.__orbital.galaxyView.ready && !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.galaxies > 0, null, { timeout: 90000 });
+    // set by hand, so the picture is the same every time
+    await p.evaluate(() => { const c = window.__orbital.galaxyView.cam; c.range = 560e6 / 3.26156; c.yaw = 2.2; c.pitch = 0.3; });
+    await sleep(2500);
+    await save(p, 'galaxies');
+  },
   // A telescope picture, hung where the nebula is.
   'galaxy-orion': async () => {
     const p = await open('#galaxy=orion-nebula');

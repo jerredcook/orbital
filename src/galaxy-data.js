@@ -99,6 +99,15 @@ export const STOPS = [
   { id: 'betelgeuse', label: 'Betelgeuse', at: { star: 'Betelgeuse' }, range: 30,
     caption: 'Betelgeuse is a red supergiant in Orion’s shoulder. It’s near the end of its life and will go supernova.' },
   { id: 'black-hole', label: 'Nearest black hole', at: { hole: 0 }, range: 1.2 },
+  // Galaxies (src/cosmos-data.js; names as in galaxies.json).  Ranges in parsecs, like the rest.
+  { id: 'andromeda', label: 'Andromeda Galaxy', at: { galaxy: 'Andromeda Galaxy' }, range: 5.5e5,
+    caption: 'You’re at the Andromeda Galaxy, the nearest big galaxy to ours. On a dark night it’s the farthest thing you can see with your own eyes.' },
+  { id: 'virgo-cluster', label: 'Virgo Cluster', at: { galaxy: 'Virgo Cluster' }, range: 7e6,
+    caption: 'You’re at the Virgo Cluster, the nearest big cluster of galaxies. More than a thousand galaxies are packed in here, and their pull tugs on ours.' },
+  { id: 'fornax-cluster', label: 'Fornax Cluster', at: { galaxy: 'Fornax Cluster' }, range: 5e6,
+    caption: 'You’re at the Fornax Cluster, a smaller knot of galaxies. Its brightest member, Fornax A, is in one of the Roman telescope’s first pictures.' },
+  { id: 'perseus-cluster', label: 'Perseus Cluster', at: { galaxy: 'Perseus Cluster' }, range: 2.2e7,
+    caption: 'You’re at the Perseus Cluster, one of the heaviest things within 300 million light-years. It sits in a long wall of galaxies that runs across this side of the map.' },
   // Telescope pictures (PICTURES, below), nearest first.  The view works out the range that fits each on the screen.
   { id: 'rho-ophiuchi', label: 'Rho Ophiuchi', at: { picture: 'rho-ophiuchi' }, range: 1,
     caption: 'You’re looking at the Rho Ophiuchi cloud the way the Webb telescope saw it in 2023. It’s the closest place to us where stars are being born, and the red jets come from newborn stars. It’s a flat picture, set where the cloud is.' },
@@ -219,8 +228,10 @@ export function sunCaption(ly) {
     : 'This patch of mapped stars is about 25,000 light-years wide. The whole galaxy is four times that.';
 }
 
-/** A distance in light-years, for reading: 0.012 · 4.3 · 446 · 12,000 */
+/** A distance in light-years, for reading: 0.012 · 4.3 · 446 · 12,000 · 163,000 · 2.5 million · 214 million */
 export function fmtLy(ly) {
+  if (ly >= 999_500) { const m = ly / 1e6; return `${m < 9.95 ? m.toFixed(1) : Math.round(m).toLocaleString('en-US')} million`; }
+  if (ly >= 100_000) return (Math.round(ly / 1000) * 1000).toLocaleString('en-US');
   const v = ly < 0.1 ? ly.toFixed(3) : ly < 10 ? ly.toFixed(1) : ly < 1000 ? Math.round(ly) : Math.round(ly / 10) * 10;
   return Number(v).toLocaleString('en-US', { minimumFractionDigits: ly < 0.1 ? 3 : ly < 10 ? 1 : 0 });
 }
@@ -228,6 +239,6 @@ export function fmtLy(ly) {
 /** A speed in multiples of light speed, for reading; '' when too slow to be worth saying. */
 export function fmtSpeed(timesC) {
   if (!(timesC > 50)) return '';
-  const n = timesC >= 1e9 ? `${(timesC / 1e9).toFixed(1)} billion` : timesC >= 1e6 ? `${(timesC / 1e6).toFixed(1)} million` : Math.round(timesC).toLocaleString('en-US');
+  const n = timesC >= 1e15 ? `${(timesC / 1e15).toFixed(1)} quadrillion` : timesC >= 1e12 ? `${(timesC / 1e12).toFixed(1)} trillion` : timesC >= 1e9 ? `${(timesC / 1e9).toFixed(1)} billion` : timesC >= 1e6 ? `${(timesC / 1e6).toFixed(1)} million` : Math.round(timesC).toLocaleString('en-US');
   return `moving at ${n} times the speed of light`;
 }

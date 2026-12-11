@@ -1263,7 +1263,7 @@ body.galaxy-mode .body-card { display: none; }
 #galaxy-stops { top: calc(12px + env(safe-area-inset-top, 0px)); right: 16px; padding: 10px; display: flex; flex-direction: column; gap: 5px;
   max-height: calc(100% - 28px - env(safe-area-inset-top, 0px)); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #2A3A50 transparent; }
 .galaxy-label { color: #8595A8; padding: 0 2px 2px; flex: 0 0 auto; }
-.galaxy-label-pictures { padding-top: 7px; }
+.galaxy-label-group { padding-top: 7px; }
 .galaxy-stop {
   flex: 0 0 auto;
   padding: 5px 12px; text-align: left; white-space: nowrap;

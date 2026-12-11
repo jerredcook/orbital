@@ -281,6 +281,31 @@ try {
       return { onScreen: corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight), cap: document.getElementById('galaxy-caption').textContent, attr: document.getElementById('galaxy-attr').textContent, rangeLy: g.cam.range * 3.26156 }; });
     check('galaxySmallPictureFitsToo', crab.onScreen && crab.rangeLy > 10 && crab.rangeLy < 80 && /1054/.test(crab.cap) && crab.cap.includes('6,500 light-years from the Sun'));
     check('galaxyPictureCreditFollowsTheStop', /This picture: NASA, ESA, J\. Hester/.test(crab.attr) && !/Caltech/.test(crab.attr));
+    // out past the stars: Fly out once goes to the edge of the star map, and again goes out among the galaxies
+    await p.locator('.galaxy-stop[data-stop="sun"]').click();
+    await until(() => window.__orbital.galaxyView.focus === 'sun' && !window.__orbital.galaxyView.flying, 25000);
+    await until(() => window.__orbital.galaxyView.galaxies > 0, 20000);
+    check('galaxiesAreLoaded', await G(() => window.__orbital.galaxyView.galaxies > 12000));
+    await p.locator('#galaxy-out').click();
+    await until(() => !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.cam.range * 3.26156 > 11000, 60000);
+    const edge = await G(() => ({ ly: window.__orbital.galaxyView.cam.range * 3.26156, cap: document.getElementById('galaxy-caption').textContent }));
+    check('flyOutStopsFirstAtTheEdgeOfTheStars', Math.abs(edge.ly - 12000) < 200 && /mapped stars/.test(edge.cap));
+    await p.locator('#galaxy-out').click();
+    await until(() => !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.cam.range * 3.26156 > 500e6, 70000);
+    const far = await G(() => { const g = window.__orbital.galaxyView, v = g.galaxyAt('Virgo Cluster'), q = v && g.screenOf(v);
+      return { ly: g.cam.range * 3.26156, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent,
+        virgoLy: v ? Math.hypot(...v) * 3.26156 : 0, virgoOnScreen: !!q && q[0] > 0 && q[0] < innerWidth && q[1] > 0 && q[1] < innerHeight }; });
+    check('flyOutAgainReachesTheGalaxies', far.ly > 500e6 && far.ly < 600e6 && /300 million light-years of galaxies/.test(far.cap) && /^5\d\d million/.test(far.dist));
+    check('galaxiesAreWhereTheyShouldBe', far.virgoLy > 48e6 && far.virgoLy < 58e6 && far.virgoOnScreen);
+    const litFar = await G(() => window.__orbital.galaxyView.litShare());
+    check('galaxiesAreDrawn', litFar > 0.005 && litFar < 0.5);
+    // a galaxy stop: Andromeda, 2.5 million light-years away
+    await p.locator('.galaxy-stop[data-stop="andromeda"]').click();
+    await until(() => window.__orbital.galaxyView.focus === 'andromeda' && !window.__orbital.galaxyView.flying, 30000);
+    const m31 = await G(() => { const g = window.__orbital.galaxyView, q = g.screenOf(g.galaxyAt('Andromeda Galaxy'));
+      return { hash: location.hash, cap: document.getElementById('galaxy-caption').textContent, centred: !!q && Math.abs(q[0] - innerWidth / 2) < 4 && Math.abs(q[1] - innerHeight / 2) < 4 }; });
+    check('galaxyStopFliesToAndromeda', m31.centred && m31.hash === '#galaxy=andromeda' && /^You’re at the Andromeda Galaxy/.test(m31.cap) && m31.cap.includes('2.5 million light-years from the Sun'));
+    R._cosmos = { litFar: +litFar.toFixed(4), farLy: Math.round(far.ly / 1e6), virgoMly: +(far.virgoLy / 1e6).toFixed(1) };
     // …and Fly home finds the way back from out there
     await p.locator('#galaxy-home').click();
     await until(() => window.__orbital.galaxyView.focus === 'sun' && !window.__orbital.galaxyView.flying, 25000);
