@@ -265,7 +265,7 @@
   </figure>
   <ul>
     <li><b>Fly out</b> pulls you back 12,000 light-years, far enough to see the flat disc of our part of the galaxy. <b>Fly home</b> brings you back to the Sun.</li>
-    <li><b>Fly to</b> has stops worth the trip: Alpha Centauri, Sirius, Vega, the Pleiades, Betelgeuse and the nearest known black hole. Below them are 13 telescope pictures.</li>
+    <li><b>Fly to</b> has stops worth the trip: Alpha Centauri, Sirius, Vega, the Pleiades, Betelgeuse and the nearest known black hole. Below them are 13 telescope pictures, and below those, the galaxies.</li>
     <li><b>The nebulae are real photographs.</b> Fly to the Orion Nebula or the Carina Nebula and you'll see the picture NASA's new Roman telescope took of it in 2026, hanging where the nebula is and as big as the nebula is. Drag to swing around it and you'll see it's a flat picture.</li>
     <li><b>Hubble and Webb are here too.</b> You can fly to the Pillars of Creation, the Crab Nebula, the Horsehead, the Ring, the Butterfly and more. The nearest is the Rho Ophiuchi cloud, 390 light-years away. Each one is turned the way it lies in the real sky, so it may not be the way up you're used to.</li>
     <li><b>The Milky Way's core is the farthest stop.</b> It's 26,000 light-years out, twice as far as the last star in the map. Roman's picture of it holds 300 million stars. Swing around it and you'll see everything Orbital has mapped as one small cloud behind it.</li>
@@ -290,8 +290,13 @@
   <ul>
     <li><b>Galaxies aren't spread evenly.</b> They bunch into clusters and string out in long walls, with empty space between. You see it best from all the way out.</li>
     <li><b>The blank wedge is real.</b> The Milky Way's own dust hides whatever is behind it, so no survey has galaxies there.</li>
-    <li><b>Fly to</b> has a Galaxies group: Andromeda, and the Virgo, Fornax and Perseus clusters.</li>
+    <li><b>Seven galaxies have their picture.</b> Fly to Andromeda, M81, the Whirlpool, the Sombrero or the Antennae and you'll see it the way the Hubble telescope did, hanging where the galaxy is. The Large Magellanic Cloud and Fornax A are in two of the Roman telescope's first pictures.</li>
+    <li><b>Fly to</b> lists them in a Galaxies group, nearest first, along with the Virgo, Fornax and Perseus clusters.</li>
   </ul>
+  <figure>
+    <img src="img/galaxy-whirlpool.jpg" alt="A spiral galaxy seen face-on, its arms dotted with pink clouds, with a smaller yellow galaxy at the end of one arm" loading="lazy" />
+    <figcaption>The Whirlpool Galaxy, 24 million light-years out, in the Hubble telescope's picture of it.</figcaption>
+  </figure>
 </section>
 
 <section id="worlds">
@@ -347,7 +352,7 @@
     <tr><td><code>#body=Saturn</code></td><td>flying over a planet, dwarf planet or comet</td></tr>
     <tr><td><code>#moon=Europa</code> · <code>#probe=Juno</code></td><td>a natural moon, or a spacecraft at its planet</td></tr>
     <tr><td><code>#luna</code></td><td>the Moon globe</td></tr>
-    <tr><td><code>#galaxy</code> · <code>#galaxy=pleiades</code> · <code>#galaxy=andromeda</code></td><td>the stars beyond the solar system, or one of the stops there</td></tr>
+    <tr><td><code>#galaxy</code> · <code>#galaxy=pleiades</code> · <code>#galaxy=whirlpool-galaxy</code></td><td>the stars beyond the solar system, or one of the stops there</td></tr>
     <tr><td><code>#jwst</code>, <code>#voyager1</code>, …</td><td>a showpiece, up close</td></tr>
   </table>
 </section>
@@ -370,7 +375,7 @@
     <li><b>Satellites</b> fly their current public element sets (CelesTrak), propagated with the standard SGP4 model — the same math ground stations use. Fresh data is fetched every couple of hours.</li>
     <li><b>Planets</b> ride JPL's Keplerian elements; <b>moons, dwarf planets, comets, interstellar visitors and probes</b> carry real osculating elements from JPL Horizons, validated against JPL's own positions by an automated test suite. The major moons land within about a degree of the truth.</li>
     <li><b>The stars</b> beyond the solar system are where ESA's Gaia telescope measured them (Data Release 4, December 2026). The map holds the ones brighter than magnitude 9.5 from Earth, plus the most luminous out to 13,000 light-years, so far from home you're seeing giants only. About 400 of the very brightest, Sirius and Betelgeuse among them, are too bright for Gaia and come from the older Hipparcos measurements.</li>
-    <li><b>The galaxies</b> come from the 2MASS Redshift Survey, which caught every galaxy brighter than a set limit, so far from home you're seeing the big ones only. About 3,200 have distances that were measured directly (the Cosmicflows-3 catalog). The rest get theirs from how fast they're moving away from us, which is good to about 13 million light-years either way. One thing is filled in: a galaxy's place in the sky is real, but how deep it sits inside its own group isn't measured, so group members are spread in depth as widely as they're spread across the sky.</li>
+    <li><b>The galaxies</b> come from the 2MASS Redshift Survey, which caught every galaxy brighter than a set limit, so far from home you're seeing the big ones only. About 3,200 have distances that were measured directly (the Cosmicflows-3 catalog). The rest get theirs from how fast they're moving away from us, which is good to about 13 million light-years either way. One thing is filled in: a galaxy's place in the sky is real, but how deep it sits inside its own group isn't measured, so group members are spread in depth as widely as they're spread across the sky. A galaxy's picture hangs on its dot, at the distance the map has for it. For the Sombrero that's 43 million light-years, its group's average, where most sources say about 30 million.</li>
     <li><b>The cheats:</b> planet sizes and moon spacings are exaggerated by default so things are visible (flip <b>True scale</b> for reality); probe orbits keep their real tilt and shape-character but are gently eased to stay in frame; the system view is lit for viewing, so day/night lines out there aren't physical; and which side of a planet faces you at a given hour is illustrative (the spin <em>rate</em> and axis are real).</li>
   </ul>
   <div class="foot">

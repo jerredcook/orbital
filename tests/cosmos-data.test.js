@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { encodeGalaxies, decodeGalaxies, galaxyTint, cosmosCaption, COSMOS_FROM_LY, H0, EDGE_LY, EDGE_MPC } from '../src/cosmos-data.js';
-import { STOPS, stopById, sunCaption, fmtLy, fmtSpeed, LY_PER_PC } from '../src/galaxy-data.js';
+import { STOPS, stopById, sunCaption, fmtLy, fmtSpeed, LY_PER_PC, PICTURES, pictureById, placePicture } from '../src/galaxy-data.js';
 
 const file = (name) => new URL(`../public/galaxy/${name}`, import.meta.url);
 const len = (p) => Math.hypot(p[0], p[1], p[2]);
@@ -115,7 +115,7 @@ describe('the galaxy file the app ships (public/galaxy/)', () => {
 
   it('can reach every galaxy stop', () => {
     const stops = STOPS.filter((s) => s.at.galaxy);
-    expect(stops.map((s) => s.id)).toEqual(['andromeda', 'virgo-cluster', 'fornax-cluster', 'perseus-cluster']);
+    expect(stops.map((s) => s.id)).toEqual(['virgo-cluster', 'fornax-cluster', 'perseus-cluster']);
     for (const s of stops) {
       const p = at(s.at.galaxy);
       expect(p, s.id).toBeTruthy();
@@ -123,6 +123,43 @@ describe('the galaxy file the app ships (public/galaxy/)', () => {
       expect(s.caption, s.id).toMatch(/^You’re at the /);
     }
     expect(stopById('andromeda').label).toBe('Andromeda Galaxy');
+  });
+
+  it('hangs each picture of a galaxy on that galaxy’s dot', () => {
+    const shown = PICTURES.filter((p) => p.galaxy);
+    expect(shown.map((p) => p.id)).toEqual(['large-magellanic-cloud', 'andromeda', 'm81', 'whirlpool-galaxy', 'sombrero-galaxy', 'fornax-a', 'antennae-galaxies']);
+    for (const p of shown) {
+      const dot = at(p.galaxy), d = len(dot) * LY_PER_PC;
+      expect(dot, p.id).toBeTruthy();
+      expect(Math.abs(p.ly - d) / d, p.id).toBeLessThan(0.01);                 // the number in the table is the map's own, rounded
+      // hung at the map's distance, as the view does it: the dot is inside the picture, or (the Magellanic
+      // Cloud, a strip of a galaxy ten times its size) within a picture-width of it
+      const q = placePicture({ ...p, ly: d }), off = [0, 1, 2].map((k) => dot[k] - q.center[k]);
+      const x = Math.abs(off[0] * q.right[0] + off[1] * q.right[1] + off[2] * q.right[2]) / q.halfW, y = Math.abs(off[0] * q.up[0] + off[1] * q.up[1] + off[2] * q.up[2]) / q.halfH;
+      if (p.id === 'large-magellanic-cloud') expect(Math.hypot(...off), p.id).toBeLessThan(2 * q.halfW);
+      else { expect(x, p.id).toBeLessThan(0.75); expect(y, p.id).toBeLessThan(0.75); }
+      expect(Math.abs(len(q.center) - len(dot)) / len(dot), p.id).toBeLessThan(1e-3);
+    }
+    // a galaxy's core in the middle of its picture, for the ones centred on it
+    for (const id of ['m81', 'whirlpool-galaxy', 'sombrero-galaxy', 'fornax-a']) {             // (the Antennae are two galaxies: the dot is one of them)
+      const p = PICTURES.find((v) => v.id === id), dot = at(p.galaxy), q = placePicture({ ...p, ly: len(dot) * LY_PER_PC }), off = [0, 1, 2].map((k) => dot[k] - q.center[k]);
+      expect(Math.hypot(...off) / q.halfW, id).toBeLessThan(0.3);
+    }
+  });
+
+  it('lists the galaxies nearest first, pictures and clusters together, after the pictures inside the Milky Way', () => {
+    const where = (s) => (s.at.galaxy ? len(at(s.at.galaxy)) : s.at.picture && pictureById(s.at.picture).galaxy ? len(at(pictureById(s.at.picture).galaxy)) : null);
+    const far = STOPS.map(where), first = far.findIndex((d) => d != null);
+    expect(far.slice(first).every((d) => d != null)).toBe(true);              // nothing but galaxies from the first one on
+    expect(far.slice(first).length).toBe(10);
+    expect([...far.slice(first)].sort((a, b) => a - b)).toEqual(far.slice(first));
+    expect(STOPS[first].id).toBe('large-magellanic-cloud');
+    expect(STOPS[first - 1].id).toBe('milky-way-core');
+    // sizes that make sense: Andromeda's strip about 100,000 light-years long, the Sombrero's picture a bit over 100,000 at the map's distance
+    const wide = (id) => { const p = PICTURES.find((v) => v.id === id); return 2 * placePicture({ ...p, ly: len(at(p.galaxy)) * LY_PER_PC }).halfW * LY_PER_PC; };
+    expect(wide('andromeda')).toBeGreaterThan(95e3); expect(wide('andromeda')).toBeLessThan(110e3);
+    expect(wide('large-magellanic-cloud')).toBeGreaterThan(4300); expect(wide('large-magellanic-cloud')).toBeLessThan(4800);   // the release's "4,600 light-years across"
+    expect(wide('fornax-a')).toBeGreaterThan(0.9e6); expect(wide('fornax-a')).toBeLessThan(1.05e6);                            // …and "960,000"
   });
 });
 

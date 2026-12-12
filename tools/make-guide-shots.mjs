@@ -209,6 +209,13 @@ const SHOTS = {
     await sleep(2500);
     await save(p, 'galaxies');
   },
+  // A galaxy in its picture: Hubble's Whirlpool, hung on its dot.
+  'galaxy-whirlpool': async () => {
+    const p = await open('#galaxy=whirlpool-galaxy');
+    await p.waitForFunction(() => window.__orbital.galaxyView.ready && window.__orbital.galaxyView.focus === 'whirlpool-galaxy' && !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.pictures.find((q) => q.id === 'whirlpool-galaxy').drawn, null, { timeout: 120000 });
+    await sleep(1500);
+    await save(p, 'galaxy-whirlpool');
+  },
   // A telescope picture, hung where the nebula is.
   'galaxy-orion': async () => {
     const p = await open('#galaxy=orion-nebula');

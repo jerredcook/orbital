@@ -10,6 +10,21 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.16 — 12 December 2026
+
+- **Seven galaxies, in their real pictures.** Fly to Andromeda, M81, the
+  Whirlpool, the Sombrero or the Antennae and you'll see the picture the Hubble
+  telescope took of it, hanging where the galaxy is.
+- **Two more of the Roman telescope's first pictures.** One is the middle of the
+  Large Magellanic Cloud, where nearly every dot is a star in another galaxy.
+  The other is the galaxy Fornax A, wrapped in faint shells of stars.
+- **You'll spot them on the way out.** Once you've left the Milky Way, the nearest
+  galaxies show up as small pictures where they really are.
+- **The Fly-to list now runs nearest first all the way down:** the stars, then
+  the telescope pictures inside the Milky Way, then the galaxies.
+- Fixed: on a phone, the credit line under a telescope picture no longer runs
+  over the bottom of the caption box.
+
 ## 0.6.15 — 11 December 2026
 
 - **Fly out past the galaxy.** Press **Fly out** a second time in the star view

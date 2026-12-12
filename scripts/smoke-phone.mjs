@@ -360,7 +360,7 @@ try {
     await poll(() => O(() => window.__orbital.galaxyView.focus === 'black-hole' && !window.__orbital.galaxyView.flying), (v) => v, 60);
     check('galaxyStopByTap', await O(() => window.__orbital.galaxyView.focus === 'black-hole' && /can’t see it/.test(document.getElementById('galaxy-caption').textContent)));
     check('galaxyCaptionFitsItsBox', await O(() => { const c = document.getElementById('galaxy-caption').getBoundingClientRect(), b = document.getElementById('galaxy-readout').getBoundingClientRect(); return c.bottom <= b.bottom && c.left >= b.left && c.right <= b.right; }));
-    // a telescope picture: the last stop in the row, and it fits a narrow screen whichever way it is turned
+    // a telescope picture, far along the row: it fits a narrow screen whichever way it is turned
     await p.locator('.galaxy-stop[data-stop="milky-way-core"]').scrollIntoViewIfNeeded();
     await p.locator('.galaxy-stop[data-stop="milky-way-core"]').tap();
     await poll(() => O(() => window.__orbital.galaxyView.focus === 'milky-way-core' && !window.__orbital.galaxyView.flying), (v) => v, 80);
@@ -370,6 +370,24 @@ try {
       return q.drawn && corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight) && /heart of the Milky Way/.test(document.getElementById('galaxy-caption').textContent); }));
     check('galaxyPictureCaptionFitsItsBox', await O(() => { const c = document.getElementById('galaxy-caption').getBoundingClientRect(), b = document.getElementById('galaxy-readout').getBoundingClientRect(); return c.bottom <= b.bottom + 1 && b.bottom <= innerHeight + 1; }));
     if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/phone-core.png` });
+    // a picture of another galaxy, near the end of the row: Andromeda, the longest and thinnest of them, with the longest caption
+    await p.locator('.galaxy-stop[data-stop="andromeda"]').scrollIntoViewIfNeeded();
+    await p.locator('.galaxy-stop[data-stop="andromeda"]').tap();
+    await poll(() => O(() => window.__orbital.galaxyView.focus === 'andromeda' && !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.pictures.find((q) => q.id === 'andromeda').drawn), (v) => v, 120);
+    check('galaxyPictureOfAGalaxyFitsThePhone', await O(() => { const g = window.__orbital.galaxyView, q = g.pictures.find((x) => x.id === 'andromeda');
+      const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => g.screenOf(q.center.map((v, k) => v + a * q.right[k] * q.halfW + b * q.up[k] * q.halfH)));
+      return q.drawn && corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight) && /^You’re looking at the Andromeda Galaxy/.test(document.getElementById('galaxy-caption').textContent); }));
+    check('galaxyPictureOfAGalaxyCaptionFitsItsBox', await O(() => { const c = document.getElementById('galaxy-caption').getBoundingClientRect(), b = document.getElementById('galaxy-readout').getBoundingClientRect(); return c.bottom <= b.bottom + 1 && b.bottom <= innerHeight + 1; }));
+    if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/phone-andromeda.png` });
+    // the credit line is under the readout on a phone, not on top of it: here, and at the stop with the longest credit
+    const clear = () => O(() => { const a = document.getElementById('galaxy-attr').getBoundingClientRect(), b = document.getElementById('galaxy-readout').getBoundingClientRect(); return a.top >= b.bottom - 1 && a.bottom <= innerHeight + 1 && /This picture: /.test(document.getElementById('galaxy-attr').textContent); });
+    const clearHere = await clear();
+    await p.locator('.galaxy-stop[data-stop="m81"]').scrollIntoViewIfNeeded();
+    await p.locator('.galaxy-stop[data-stop="m81"]').tap();
+    await poll(() => O(() => window.__orbital.galaxyView.focus === 'm81' && !window.__orbital.galaxyView.flying && /Zezas/.test(document.getElementById('galaxy-attr').textContent)), (v) => v, 120);
+    await sleep(300);
+    check('galaxyCreditStaysClearOfTheReadout', clearHere && await clear());
+    if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/phone-m81.png` });
     await p.locator('#galaxy-exit').tap();
     await sleep(500);
     check('galaxyExitsByTapToSystem', await O(() => !window.__orbital.galaxyView.visible && window.__orbital.systemView.visible && window.__orbital.systemView.viewer.useDefaultRenderLoop));

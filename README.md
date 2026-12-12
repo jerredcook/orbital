@@ -57,7 +57,7 @@ connection (from the cached shell and the cached element sets).
 | See the spacecraft | select → Follow → scroll in; inside 150 km the dot becomes a 3D model |
 | Visit the Moon | `◐ Moon` in the top bar — a separate lunar globe you can rotate and zoom down to the surface; `← Back to Earth` or `Esc` returns |
 | Fly the solar system | `☉ System` in the top bar — a heliocentric view of the Sun, all eight planets on their real orbits, the five dwarf planets (Ceres, Pluto, Haumea, Makemake, Eris) on their real tilted/eccentric paths (dashed orbits), famous comets (Halley, Encke, Hale-Bopp, NEOWISE) on their real plunges (glowing orbits — select one to frame its whole sweep), the three known interstellar visitors (ʻOumuamua, Borisov, 3I/ATLAS) on their unbound hyperbolic paths (open violet arcs), the asteroid belt, the two Jupiter Trojan clouds (~60° ahead of and behind Jupiter), the Hilda group's 3:2-resonance triangle, the major asteroid families as coloured rings (toggle + legend, top-right), major moons, Saturn's rings, and an accurate NASA star sky; click anything — planet, dwarf planet, moon, or robotic spacecraft — to fly to it and orbit/zoom around it (like the tracker does Earth), down to just above its surface; a moon opens a panel with its size, orbit, discovery and a fact, and a spacecraft opens one with its operator, arrival, status and mission; a planet's panel has a **Show moon orbits** button to ring it with its natural satellites' paths; toggle **True scale**; from Earth drop into the satellite tracker or the Moon; `Esc` / exit returns |
-| Fly out to the stars | In the system view, **✦ Fly out to the stars** — 415,000 real stars from ESA's Gaia DR4 at their measured distances. Drag to turn, scroll or pinch to move; **Fly out** goes 12,000 light-years, and pressed again goes on out to 17,000 galaxies across 300 million light-years; and there are stops at Alpha Centauri, Sirius, Vega, the Pleiades, Betelgeuse, the nearest known black hole, and 13 telescope pictures hung where the things in them are: Roman's Orion Nebula, Carina Nebula and Milky Way core; Webb's Pillars of Creation, Rho Ophiuchi and Ring Nebula; and Hubble's Helix, Horsehead, Crab, Cat's Eye, Butterfly, Lagoon and Bubble nebulae. `#galaxy` links straight in |
+| Fly out to the stars | In the system view, **✦ Fly out to the stars** — 415,000 real stars from ESA's Gaia DR4 at their measured distances. Drag to turn, scroll or pinch to move; **Fly out** goes 12,000 light-years, and pressed again goes on out to 17,000 galaxies across 300 million light-years; and there are stops at Alpha Centauri, Sirius, Vega, the Pleiades, Betelgeuse, the nearest known black hole, and 13 telescope pictures hung where the things in them are: Roman's Orion Nebula, Carina Nebula and Milky Way core; Webb's Pillars of Creation, Rho Ophiuchi and Ring Nebula; and Hubble's Helix, Horsehead, Crab, Cat's Eye, Butterfly, Lagoon and Bubble nebulae. Out among the galaxies there are stops at seven of them in their pictures (Hubble's Andromeda, M81, Whirlpool, Sombrero and Antennae; Roman's Large Magellanic Cloud and Fornax A) and at the Virgo, Fornax and Perseus clusters. `#galaxy` links straight in |
 | See moons & rings | In the system view, click a planet — the camera frames its moons (Galilean, Titan, Luna, Triton…) and, for Saturn, its rings |
 | Descend to a planet or a moon | Select a planet, or one of 14 moons (Jupiter's four big ones, eight of Saturn's, Triton, Charon) → **Descend to the surface**.  The globe wears the mission mosaics, sharper as you zoom: NASA Treks tiles on Mars, Mercury, Ceres, Titan and Saturn's icy moons; USGS Astrogeology's mosaics streamed over the shipped map on Venus, Pluto, Charon, Triton, Io, Europa, Ganymede and Callisto; the gas giants as their one map.  Famous places are labeled (Olympus Mons, Pluto's heart, Pele, where Huygens landed).  On Mars, keep zooming and the colour Viking overview gives way to the ~5 m/px CTX mosaic — ~46× sharper, real craters and channels under every landing site; landing sites are pinned at their real coordinates — gold = crewed, orange = rover, cyan = lander; `← Back` / `Esc` returns |
 | Landing sites | Mars rovers & landers (Viking → Perseverance, Zhurong), the Moon's Apollo + Luna/Lunokhod/Surveyor/Chang'e/Chandrayaan sites, and Venus's Venera landers — visible on the surface globes, near-side only as you rotate |
@@ -575,6 +575,24 @@ Design notes for the 3D close-up view:
   A picture is fetched only when it is first wanted (its stop is picked, or it is big enough
   on screen to draw), and each stop shows its own picture's credit.  At a picture stop the
   Gaia sky backdrop is turned down so the picture is not lost against the Milky Way.
+- Pictures of other galaxies (`public/galaxy/pictures/`; the entries of `PICTURES` with a
+  `galaxy`): Hubble's Andromeda mosaic, M81, Whirlpool, Sombrero and Antennae from ESA's
+  archive, and Roman's Large Magellanic Cloud bar and Fornax A.  Each hangs on its galaxy's
+  dot: in the direction the picture was taken, at the distance the galaxy file has for that
+  galaxy (the view re-places them when the galaxies load; `ly` in the table is the same
+  number, rounded, and a unit test holds the two together).  So the Sombrero's picture is at
+  43 million light-years, its group's distance, not the 30 million its release page quotes.
+  They are not drawn from in among the mapped stars (within about 30,000 light-years of the
+  Sun), where the Gaia backdrop already shows Andromeda and the Clouds, and are fetched only
+  once they are about 16 pixels across.  A stop at one waits for the galaxy file, like the
+  cluster stops.  The five ESA pictures use their pages' centre, field and turn, each checked
+  against DSS2 as above (within a degree).  The two Roman ones were fitted, because the
+  release position is not the picture's middle: Fornax A by matching 22 of its 80 brightest
+  2MASS stars (north is 57° anticlockwise of up, the field 0.92° wide, the core at 0.467,
+  0.457 of the picture); the Magellanic Cloud by laying it over DSS2 at every turn, scale and
+  offset (north 81° clockwise, 1.6° wide, its middle at RA 80.34° Dec −69.51°, half a degree
+  from the page's position), then confirmed by eye: its nebulae land on the survey's.
+  The Andromeda strip ships 4,096 pixels wide; a graphics card that takes less gets it halved.
 - The stars beyond the solar system (`public/galaxy/`): positions, brightness and colour from
   **ESA's Gaia Data Release 4** (ESA/Gaia/DPAC), fetched through the Gaia service at
   [ARI Heidelberg](https://gaia.ari.uni-heidelberg.de/) by `tools/galaxy/fetch-gaia.mjs` and

@@ -99,16 +99,8 @@ export const STOPS = [
   { id: 'betelgeuse', label: 'Betelgeuse', at: { star: 'Betelgeuse' }, range: 30,
     caption: 'Betelgeuse is a red supergiant in Orion’s shoulder. It’s near the end of its life and will go supernova.' },
   { id: 'black-hole', label: 'Nearest black hole', at: { hole: 0 }, range: 1.2 },
-  // Galaxies (src/cosmos-data.js; names as in galaxies.json).  Ranges in parsecs, like the rest.
-  { id: 'andromeda', label: 'Andromeda Galaxy', at: { galaxy: 'Andromeda Galaxy' }, range: 5.5e5,
-    caption: 'You’re at the Andromeda Galaxy, the nearest big galaxy to ours. On a dark night it’s the farthest thing you can see with your own eyes.' },
-  { id: 'virgo-cluster', label: 'Virgo Cluster', at: { galaxy: 'Virgo Cluster' }, range: 7e6,
-    caption: 'You’re at the Virgo Cluster, the nearest big cluster of galaxies. More than a thousand galaxies are packed in here, and their pull tugs on ours.' },
-  { id: 'fornax-cluster', label: 'Fornax Cluster', at: { galaxy: 'Fornax Cluster' }, range: 5e6,
-    caption: 'You’re at the Fornax Cluster, a smaller knot of galaxies. Its brightest member, Fornax A, is in one of the Roman telescope’s first pictures.' },
-  { id: 'perseus-cluster', label: 'Perseus Cluster', at: { galaxy: 'Perseus Cluster' }, range: 2.2e7,
-    caption: 'You’re at the Perseus Cluster, one of the heaviest things within 300 million light-years. It sits in a long wall of galaxies that runs across this side of the map.' },
   // Telescope pictures (PICTURES, below), nearest first.  The view works out the range that fits each on the screen.
+  // These are the ones inside the Milky Way; the pictures of other galaxies are in the group after.
   { id: 'rho-ophiuchi', label: 'Rho Ophiuchi', at: { picture: 'rho-ophiuchi' }, range: 1,
     caption: 'You’re looking at the Rho Ophiuchi cloud the way the Webb telescope saw it in 2023. It’s the closest place to us where stars are being born, and the red jets come from newborn stars. It’s a flat picture, set where the cloud is.' },
   { id: 'helix-nebula', label: 'Helix Nebula', at: { picture: 'helix-nebula' }, range: 3,
@@ -135,6 +127,28 @@ export const STOPS = [
     caption: 'You’re looking at the Bubble Nebula the way the Hubble telescope saw it in 2016. A massive star blew that bubble with its wind, and it’s 7 light-years across. It’s a flat picture, set where the nebula is.' },
   { id: 'milky-way-core', label: 'Milky Way core', at: { picture: 'milky-way-core' }, range: 1100,
     caption: 'You’re looking at the heart of the Milky Way the way NASA’s new Roman telescope saw it, with 300 million stars in one picture. Drag to swing around it and you’ll see every star in this map far behind it. It’s a flat picture, set where the core is.' },
+  // Galaxies (src/cosmos-data.js; names as in galaxies.json), nearest first.  Ranges in parsecs, like the rest.
+  // Some are a telescope picture hung on the galaxy's dot; the clusters are a place among the dots.
+  { id: 'large-magellanic-cloud', label: 'Large Magellanic Cloud', at: { picture: 'large-magellanic-cloud' }, range: 3000,
+    caption: 'You’re looking at the middle of the Large Magellanic Cloud the way NASA’s new Roman telescope saw it in November 2026. It’s a small galaxy next door to ours, and nearly every dot in the picture is one of its stars. It’s a flat picture, set where the galaxy is.' },
+  { id: 'andromeda', label: 'Andromeda Galaxy', at: { picture: 'andromeda' }, range: 6e4,
+    caption: 'You’re looking at the Andromeda Galaxy the way the Hubble telescope saw it, in a picture that took more than 10 years to make. It’s the nearest big galaxy to ours, and on a dark night it’s the farthest thing you can see with your own eyes. It’s a flat picture, set where the galaxy is.' },
+  { id: 'm81', label: 'M81', at: { picture: 'm81' }, range: 4e4,
+    caption: 'You’re looking at the galaxy M81 the way the Hubble telescope saw it. Its spiral arms wind all the way in to the middle, and Hubble’s view is sharp enough to pick out single stars. It’s a flat picture, set where the galaxy is.' },
+  { id: 'whirlpool-galaxy', label: 'Whirlpool Galaxy', at: { picture: 'whirlpool-galaxy' }, range: 4e4,
+    caption: 'You’re looking at the Whirlpool Galaxy the way the Hubble telescope saw it in 2005. The small galaxy at the tip of its arm has been drifting past it for hundreds of millions of years. It’s a flat picture, set where the galaxy is.' },
+  { id: 'sombrero-galaxy', label: 'Sombrero Galaxy', at: { picture: 'sombrero-galaxy' }, range: 7e4,
+    caption: 'You’re looking at the Sombrero Galaxy the way the Hubble telescope saw it. We see it almost edge-on, so the ring of dust around its rim shows as a dark band across the middle. It’s a flat picture, set where the galaxy is.' },
+  { id: 'virgo-cluster', label: 'Virgo Cluster', at: { galaxy: 'Virgo Cluster' }, range: 7e6,
+    caption: 'You’re at the Virgo Cluster, the nearest big cluster of galaxies. More than a thousand galaxies are packed in here, and their pull tugs on ours.' },
+  { id: 'fornax-cluster', label: 'Fornax Cluster', at: { galaxy: 'Fornax Cluster' }, range: 5e6,
+    caption: 'You’re at the Fornax Cluster, a smaller knot of galaxies. Its brightest member, Fornax A, is the next stop on the list, in one of the Roman telescope’s first pictures.' },
+  { id: 'fornax-a', label: 'Fornax A', at: { picture: 'fornax-a' }, range: 6e5,
+    caption: 'You’re looking at the galaxy Fornax A the way NASA’s new Roman telescope saw it in November 2026. Those faint shells of stars around it are left over from the smaller galaxies it has merged with. It’s a flat picture, set where the galaxy is.' },
+  { id: 'antennae-galaxies', label: 'Antennae Galaxies', at: { picture: 'antennae-galaxies' }, range: 5e4,
+    caption: 'You’re looking at the Antennae Galaxies the way the Hubble telescope saw them. They’re two spiral galaxies that have been colliding for a few hundred million years, and the crash is setting off bursts of new stars. It’s a flat picture, set where the galaxies are.' },
+  { id: 'perseus-cluster', label: 'Perseus Cluster', at: { galaxy: 'Perseus Cluster' }, range: 2.2e7,
+    caption: 'You’re at the Perseus Cluster, one of the heaviest things within 300 million light-years. It sits in a long wall of galaxies that runs across this side of the map.' },
 ];
 export const stopById = (id) => STOPS.find((s) => s.id === String(id).toLowerCase()) || null;
 
@@ -149,6 +163,9 @@ export const stopById = (id) => STOPS.find((s) => s.id === String(id).toLowerCas
 //              a quarter turn anticlockwise from north: the pictures are not mirrored)
 //   widthDeg   how much sky the picture's width covers;  aspect = width / height in pixels
 //   ly         distance, light-years
+//   galaxy     for a picture of another galaxy: its name in galaxies.json.  The view hangs the
+//              picture at that galaxy's own distance in the map, so that it sits on its dot
+//              (`ly` here is the same number, rounded, for before the galaxies have loaded)
 //
 // Where the numbers come from.  The three Roman pictures: the release gives a position but
 // not which way is north, so ref, northCW and the scale were measured by matching each
@@ -160,6 +177,11 @@ export const stopById = (id) => STOPS.find((s) => s.id === String(id).toLowerCas
 // taking the turn that fits best: each came out within a degree of the number here.  The
 // one exception is the Cat's Eye, a small round blob in every survey, which no turn fits
 // better than another; its number is ESA's alone.
+// The galaxies.  Five are from ESA's Hubble archive, with the page's numbers, checked the same
+// way (each within a degree).  The two Roman pictures were fitted: Fornax A by matching 22 of
+// its brightest stars to the 2MASS catalogue (its `ref` is where the galaxy's core falls), the
+// Large Magellanic Cloud by laying it over the DSS2 survey view, where its nebulae land on
+// theirs.  That one's middle is half a degree from the position on its release page.
 // The files are in public/galaxy/pictures/, squeezed to powers of two for the graphics card.
 export const PICTURES = [
   { id: 'rho-ophiuchi', name: 'Rho Ophiuchi', file: 'rho-ophiuchi.jpg', ra: 246.62733, dec: -24.38539, ly: 390, widthDeg: 6.65 / 60, aspect: 12778 / 11968, ref: [0.5, 0.5], northCW: -80.6,
@@ -188,6 +210,21 @@ export const PICTURES = [
     credit: 'NASA, ESA, Hubble Heritage Team' },
   { id: 'milky-way-core', name: 'Milky Way core', file: 'core.jpg', ra: 266.41683, dec: -29.00781, ly: 26000, widthDeg: 2.98, aspect: 3617 / 4000, ref: [0.395, 0.623], northCW: 120.8,
     credit: 'NASA, STScI, Caltech/IPAC' },
+  // other galaxies, nearest first
+  { id: 'large-magellanic-cloud', name: 'Large Magellanic Cloud', galaxy: 'Large Magellanic Cloud', file: 'magellanic-cloud.jpg', ra: 80.34355, dec: -69.50579, ly: 163000, widthDeg: 1.595, aspect: 52205 / 31171, ref: [0.5, 0.5], northCW: 80.75,
+    credit: 'NASA, STScI, Caltech/IPAC' },
+  { id: 'andromeda', name: 'Andromeda Galaxy', galaxy: 'Andromeda Galaxy', file: 'andromeda.jpg', ra: 10.93242, dec: 41.38581, ly: 2.51e6, widthDeg: 140.60 / 60, aspect: 42208 / 9870, ref: [0.5, 0.5], northCW: 125.0,
+    credit: 'NASA, ESA, B. Williams (University of Washington)' },
+  { id: 'm81', name: 'M81', galaxy: 'M81', file: 'm81.jpg', ra: 148.89108, dec: 69.07226, ly: 11.8e6, widthDeg: 18.85 / 60, aspect: 22620 / 15200, ref: [0.5, 0.5], northCW: -114.0,
+    credit: 'NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: A. Zezas and J. Huchra (Harvard-Smithsonian Center for Astrophysics)' },
+  { id: 'whirlpool-galaxy', name: 'Whirlpool Galaxy', galaxy: 'Whirlpool Galaxy', file: 'whirlpool.jpg', ra: 202.46808, dec: 47.21317, ly: 23.8e6, widthDeg: 9.56 / 60, aspect: 11477 / 7965, ref: [0.5, 0.5], northCW: 91.9,
+    credit: 'NASA, ESA, S. Beckwith (STScI) and the Hubble Heritage Team (STScI/AURA)' },
+  { id: 'sombrero-galaxy', name: 'Sombrero Galaxy', galaxy: 'Sombrero Galaxy', file: 'sombrero.jpg', ra: 189.99704, dec: -11.62275, ly: 42.6e6, widthDeg: 9.57 / 60, aspect: 11472 / 6429, ref: [0.5, 0.5], northCW: 5.0,
+    credit: 'NASA/ESA and the Hubble Heritage Team (STScI/AURA)' },
+  { id: 'fornax-a', name: 'Fornax A', galaxy: 'Fornax A', file: 'fornax-a.jpg', ra: 50.67375, dec: -37.20833, ly: 61.4e6, widthDeg: 0.9213, aspect: 30237 / 19976, ref: [0.4672, 0.4570], northCW: -57,
+    credit: 'NASA, STScI, Caltech/IPAC' },
+  { id: 'antennae-galaxies', name: 'Antennae Galaxies', galaxy: 'Antennae Galaxies', file: 'antennae.jpg', ra: 180.47425, dec: -18.87538, ly: 72.0e6, widthDeg: 2.80 / 60, aspect: 4240 / 4211, ref: [0.5, 0.5], northCW: 0,
+    credit: 'ESA/Hubble & NASA' },
 ];
 export const pictureById = (id) => PICTURES.find((p) => p.id === id) || null;
 

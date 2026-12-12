@@ -1329,7 +1329,8 @@ body.galaxy-mode .body-card { display: none; }
   #galaxy-stops::-webkit-scrollbar { display: none; }
   #galaxy-stops .galaxy-label { display: none; }
   .galaxy-stop { flex: 0 0 auto; background: rgba(13,19,29,0.9); }
-  #galaxy-readout { bottom: calc(40px + env(safe-area-inset-bottom, 0px)); padding: 10px 12px 8px; }
+  /* the credit line sits under the readout here, and is taller at a picture stop: the readout rides above it (galaxy.js measures it) */
+  #galaxy-readout { bottom: calc(max(40px, var(--galaxy-attr-h, 0px) + 9px) + env(safe-area-inset-bottom, 0px)); padding: 10px 12px 8px; }
   #galaxy-caption { font-size: 13px; min-height: 56px; }
   #galaxy-attr { left: 8px; right: 8px; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); max-width: none; font-size: 8px; line-height: 1.3; letter-spacing: 0; text-align: center; }
 }
