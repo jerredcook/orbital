@@ -135,6 +135,8 @@ export const STOPS = [
     caption: 'You’re looking at the Andromeda Galaxy the way the Hubble telescope saw it, in a picture that took more than 10 years to make. It’s the nearest big galaxy to ours, and on a dark night it’s the farthest thing you can see with your own eyes. It’s a flat picture, set where the galaxy is.' },
   { id: 'm81', label: 'M81', at: { picture: 'm81' }, range: 4e4,
     caption: 'You’re looking at the galaxy M81 the way the Hubble telescope saw it. Its spiral arms wind all the way in to the middle, and Hubble’s view is sharp enough to pick out single stars. It’s a flat picture, set where the galaxy is.' },
+  { id: 'pinwheel-galaxy', label: 'Pinwheel Galaxy', at: { picture: 'pinwheel-galaxy' }, range: 5e4,
+    caption: 'You’re looking at the Pinwheel Galaxy the way the Hubble telescope saw it in 2006, in the biggest picture of a spiral galaxy it had ever taken. We see it face-on, which is why its spiral arms look like a pinwheel. It’s a flat picture, set where the galaxy is.' },
   { id: 'whirlpool-galaxy', label: 'Whirlpool Galaxy', at: { picture: 'whirlpool-galaxy' }, range: 4e4,
     caption: 'You’re looking at the Whirlpool Galaxy the way the Hubble telescope saw it in 2005. The small galaxy at the tip of its arm has been drifting past it for hundreds of millions of years. It’s a flat picture, set where the galaxy is.' },
   { id: 'sombrero-galaxy', label: 'Sombrero Galaxy', at: { picture: 'sombrero-galaxy' }, range: 7e4,
@@ -177,8 +179,10 @@ export const stopById = (id) => STOPS.find((s) => s.id === String(id).toLowerCas
 // taking the turn that fits best: each came out within a degree of the number here.  The
 // one exception is the Cat's Eye, a small round blob in every survey, which no turn fits
 // better than another; its number is ESA's alone.
-// The galaxies.  Five are from ESA's Hubble archive, with the page's numbers, checked the same
-// way (each within a degree).  The two Roman pictures were fitted: Fornax A by matching 22 of
+// The galaxies.  Six are from ESA's Hubble archive, with the page's numbers, checked the same
+// way (each within a degree).  The Pinwheel's page position is 0.07° off its picture's middle,
+// so its centre here is the one that fit, which lands on the galaxy's core.  The two Roman
+// pictures were fitted: Fornax A by matching 22 of
 // its brightest stars to the 2MASS catalogue (its `ref` is where the galaxy's core falls), the
 // Large Magellanic Cloud by laying it over the DSS2 survey view, where its nebulae land on
 // theirs.  That one's middle is half a degree from the position on its release page.
@@ -217,6 +221,8 @@ export const PICTURES = [
     credit: 'NASA, ESA, B. Williams (University of Washington)' },
   { id: 'm81', name: 'M81', galaxy: 'M81', file: 'm81.jpg', ra: 148.89108, dec: 69.07226, ly: 11.8e6, widthDeg: 18.85 / 60, aspect: 22620 / 15200, ref: [0.5, 0.5], northCW: -114.0,
     credit: 'NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: A. Zezas and J. Huchra (Harvard-Smithsonian Center for Astrophysics)' },
+  { id: 'pinwheel-galaxy', name: 'Pinwheel Galaxy', galaxy: 'Pinwheel Galaxy', file: 'pinwheel.jpg', ra: 210.80059, dec: 54.35029, ly: 23.0e6, widthDeg: 0.2205, aspect: 15852 / 12392, ref: [0.5, 0.5], northCW: 3.5,
+    credit: 'European Space Agency & NASA. Acknowledgements: Project Investigators for the original Hubble data: K.D. Kuntz (GSFC), F. Bresolin (University of Hawaii), J. Trauger (JPL), J. Mould (NOAO), and Y.-H. Chu (University of Illinois, Urbana). Image processing: Davide De Martin (ESA/Hubble). CFHT image: Canada-France-Hawaii Telescope/J.-C. Cuillandre/Coelum. NOAO image: George Jacoby, Bruce Bohannan, Mark Hanna/NOAO/AURA/NSF' },
   { id: 'whirlpool-galaxy', name: 'Whirlpool Galaxy', galaxy: 'Whirlpool Galaxy', file: 'whirlpool.jpg', ra: 202.46808, dec: 47.21317, ly: 23.8e6, widthDeg: 9.56 / 60, aspect: 11477 / 7965, ref: [0.5, 0.5], northCW: 91.9,
     credit: 'NASA, ESA, S. Beckwith (STScI) and the Hubble Heritage Team (STScI/AURA)' },
   { id: 'sombrero-galaxy', name: 'Sombrero Galaxy', galaxy: 'Sombrero Galaxy', file: 'sombrero.jpg', ra: 189.99704, dec: -11.62275, ly: 42.6e6, widthDeg: 9.57 / 60, aspect: 11472 / 6429, ref: [0.5, 0.5], northCW: 5.0,

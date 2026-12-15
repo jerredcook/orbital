@@ -169,7 +169,7 @@ describe('the telescope pictures', () => {
   const lonLat = (p) => [((Math.atan2(p[1], p[0]) * 180 / Math.PI) + 360) % 360, Math.asin(p[2] / len(p)) * 180 / Math.PI];
 
   it('ships every picture it names, and has a stop for each', () => {
-    expect(PICTURES.length).toBe(20);
+    expect(PICTURES.length).toBe(21);
     for (const p of PICTURES) {
       expect(existsSync(file(`pictures/${p.file}`)), p.file).toBe(true);
       expect(STOPS.find((s) => s.at.picture === p.id), p.id).toBeTruthy();

@@ -382,12 +382,12 @@ try {
     // the credit line is under the readout on a phone, not on top of it: here, and at the stop with the longest credit
     const clear = () => O(() => { const a = document.getElementById('galaxy-attr').getBoundingClientRect(), b = document.getElementById('galaxy-readout').getBoundingClientRect(); return a.top >= b.bottom - 1 && a.bottom <= innerHeight + 1 && /This picture: /.test(document.getElementById('galaxy-attr').textContent); });
     const clearHere = await clear();
-    await p.locator('.galaxy-stop[data-stop="m81"]').scrollIntoViewIfNeeded();
-    await p.locator('.galaxy-stop[data-stop="m81"]').tap();
-    await poll(() => O(() => window.__orbital.galaxyView.focus === 'm81' && !window.__orbital.galaxyView.flying && /Zezas/.test(document.getElementById('galaxy-attr').textContent)), (v) => v, 120);
+    await p.locator('.galaxy-stop[data-stop="pinwheel-galaxy"]').scrollIntoViewIfNeeded();
+    await p.locator('.galaxy-stop[data-stop="pinwheel-galaxy"]').tap();
+    await poll(() => O(() => window.__orbital.galaxyView.focus === 'pinwheel-galaxy' && !window.__orbital.galaxyView.flying && /Cuillandre/.test(document.getElementById('galaxy-attr').textContent)), (v) => v, 120);
     await sleep(300);
     check('galaxyCreditStaysClearOfTheReadout', clearHere && await clear());
-    if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/phone-m81.png` });
+    if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/phone-pinwheel.png` });
     await p.locator('#galaxy-exit').tap();
     await sleep(500);
     check('galaxyExitsByTapToSystem', await O(() => !window.__orbital.galaxyView.visible && window.__orbital.systemView.visible && window.__orbital.systemView.viewer.useDefaultRenderLoop));

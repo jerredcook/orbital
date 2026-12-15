@@ -127,7 +127,7 @@ describe('the galaxy file the app ships (public/galaxy/)', () => {
 
   it('hangs each picture of a galaxy on that galaxy’s dot', () => {
     const shown = PICTURES.filter((p) => p.galaxy);
-    expect(shown.map((p) => p.id)).toEqual(['large-magellanic-cloud', 'andromeda', 'm81', 'whirlpool-galaxy', 'sombrero-galaxy', 'fornax-a', 'antennae-galaxies']);
+    expect(shown.map((p) => p.id)).toEqual(['large-magellanic-cloud', 'andromeda', 'm81', 'pinwheel-galaxy', 'whirlpool-galaxy', 'sombrero-galaxy', 'fornax-a', 'antennae-galaxies']);
     for (const p of shown) {
       const dot = at(p.galaxy), d = len(dot) * LY_PER_PC;
       expect(dot, p.id).toBeTruthy();
@@ -141,7 +141,7 @@ describe('the galaxy file the app ships (public/galaxy/)', () => {
       expect(Math.abs(len(q.center) - len(dot)) / len(dot), p.id).toBeLessThan(1e-3);
     }
     // a galaxy's core in the middle of its picture, for the ones centred on it
-    for (const id of ['m81', 'whirlpool-galaxy', 'sombrero-galaxy', 'fornax-a']) {             // (the Antennae are two galaxies: the dot is one of them)
+    for (const id of ['m81', 'pinwheel-galaxy', 'whirlpool-galaxy', 'sombrero-galaxy', 'fornax-a']) {             // (the Antennae are two galaxies: the dot is one of them)
       const p = PICTURES.find((v) => v.id === id), dot = at(p.galaxy), q = placePicture({ ...p, ly: len(dot) * LY_PER_PC }), off = [0, 1, 2].map((k) => dot[k] - q.center[k]);
       expect(Math.hypot(...off) / q.halfW, id).toBeLessThan(0.3);
     }
@@ -151,7 +151,7 @@ describe('the galaxy file the app ships (public/galaxy/)', () => {
     const where = (s) => (s.at.galaxy ? len(at(s.at.galaxy)) : s.at.picture && pictureById(s.at.picture).galaxy ? len(at(pictureById(s.at.picture).galaxy)) : null);
     const far = STOPS.map(where), first = far.findIndex((d) => d != null);
     expect(far.slice(first).every((d) => d != null)).toBe(true);              // nothing but galaxies from the first one on
-    expect(far.slice(first).length).toBe(10);
+    expect(far.slice(first).length).toBe(11);
     expect([...far.slice(first)].sort((a, b) => a - b)).toEqual(far.slice(first));
     expect(STOPS[first].id).toBe('large-magellanic-cloud');
     expect(STOPS[first - 1].id).toBe('milky-way-core');

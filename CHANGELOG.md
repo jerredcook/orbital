@@ -10,6 +10,13 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.17 — 15 December 2026
+
+- **The Pinwheel Galaxy, in its picture.** Fly to it and you'll see the biggest
+  picture of a spiral galaxy the Hubble telescope had taken, 23 million
+  light-years out, hanging where the galaxy is. That makes eight galaxies you
+  can visit in their real pictures.
+
 ## 0.6.16 — 12 December 2026
 
 - **Seven galaxies, in their real pictures.** Fly to Andromeda, M81, the
