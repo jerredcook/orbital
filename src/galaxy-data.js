@@ -133,8 +133,14 @@ export const STOPS = [
     caption: 'You’re looking at the middle of the Large Magellanic Cloud the way NASA’s new Roman telescope saw it in November 2026. It’s a small galaxy next door to ours, and nearly every dot in the picture is one of its stars. It’s a flat picture, set where the galaxy is.' },
   { id: 'andromeda', label: 'Andromeda Galaxy', at: { picture: 'andromeda' }, range: 6e4,
     caption: 'You’re looking at the Andromeda Galaxy the way the Hubble telescope saw it, in a picture that took more than 10 years to make. It’s the nearest big galaxy to ours, and on a dark night it’s the farthest thing you can see with your own eyes. It’s a flat picture, set where the galaxy is.' },
+  { id: 'triangulum-galaxy', label: 'Triangulum Galaxy', at: { picture: 'triangulum-galaxy' }, range: 2e4,
+    caption: 'You’re looking at the middle of the Triangulum Galaxy the way the Hubble telescope saw it, in about 54 pictures stitched into one. It’s the third big galaxy in our neighborhood, after Andromeda and the Milky Way. It’s a flat picture, set where the galaxy is.' },
   { id: 'm81', label: 'M81', at: { picture: 'm81' }, range: 4e4,
     caption: 'You’re looking at the galaxy M81 the way the Hubble telescope saw it. Its spiral arms wind all the way in to the middle, and Hubble’s view is sharp enough to pick out single stars. It’s a flat picture, set where the galaxy is.' },
+  { id: 'centaurus-a', label: 'Centaurus A', at: { picture: 'centaurus-a' }, range: 1e4,
+    caption: 'You’re looking at a close-up of the galaxy Centaurus A the way the Hubble telescope saw it in 2011. That dark band is a lane of dust across the galaxy’s middle, and new stars are forming inside it. It’s a flat picture, set where the galaxy is.' },
+  { id: 'm83', label: 'M83', at: { picture: 'm83' }, range: 3e4,
+    caption: 'You’re looking at the galaxy M83, also called the Southern Pinwheel, the way the Hubble telescope saw it. It’s one of the nearest spiral galaxies with a bar of stars across its middle, like the Milky Way has. It’s a flat picture, set where the galaxy is.' },
   { id: 'pinwheel-galaxy', label: 'Pinwheel Galaxy', at: { picture: 'pinwheel-galaxy' }, range: 5e4,
     caption: 'You’re looking at the Pinwheel Galaxy the way the Hubble telescope saw it in 2006, in the biggest picture of a spiral galaxy it had ever taken. We see it face-on, which is why its spiral arms look like a pinwheel. It’s a flat picture, set where the galaxy is.' },
   { id: 'whirlpool-galaxy', label: 'Whirlpool Galaxy', at: { picture: 'whirlpool-galaxy' }, range: 4e4,
@@ -179,8 +185,10 @@ export const stopById = (id) => STOPS.find((s) => s.id === String(id).toLowerCas
 // taking the turn that fits best: each came out within a degree of the number here.  The
 // one exception is the Cat's Eye, a small round blob in every survey, which no turn fits
 // better than another; its number is ESA's alone.
-// The galaxies.  Six are from ESA's Hubble archive, with the page's numbers, checked the same
-// way (each within a degree).  The Pinwheel's page position is 0.07° off its picture's middle,
+// The galaxies.  Nine are from ESA's Hubble archive, with the page's numbers, checked the same
+// way (each within a degree).  Centaurus A's picture is a close-up 2.7 arcminutes wide, too
+// small for a survey view to fit by itself: it was laid over DSS2 by eye, where its dust lane
+// runs the way the survey's does and the galaxy's core falls in the corner it should.  The Pinwheel's page position is 0.07° off its picture's middle,
 // so its centre here is the one that fit, which lands on the galaxy's core.  The two Roman
 // pictures were fitted: Fornax A by matching 22 of
 // its brightest stars to the 2MASS catalogue (its `ref` is where the galaxy's core falls), the
@@ -219,8 +227,14 @@ export const PICTURES = [
     credit: 'NASA, STScI, Caltech/IPAC' },
   { id: 'andromeda', name: 'Andromeda Galaxy', galaxy: 'Andromeda Galaxy', file: 'andromeda.jpg', ra: 10.93242, dec: 41.38581, ly: 2.51e6, widthDeg: 140.60 / 60, aspect: 42208 / 9870, ref: [0.5, 0.5], northCW: 125.0,
     credit: 'NASA, ESA, B. Williams (University of Washington)' },
+  { id: 'triangulum-galaxy', name: 'Triangulum Galaxy', galaxy: 'Triangulum Galaxy', file: 'triangulum.jpg', ra: 23.49192, dec: 30.67168, ly: 2.97e6, widthDeg: 20.18 / 60, aspect: 34372 / 19345, ref: [0.5, 0.5], northCW: 105.3,
+    credit: 'NASA, ESA, and M. Durbin, J. Dalcanton, and B. F. Williams (University of Washington)' },
   { id: 'm81', name: 'M81', galaxy: 'M81', file: 'm81.jpg', ra: 148.89108, dec: 69.07226, ly: 11.8e6, widthDeg: 18.85 / 60, aspect: 22620 / 15200, ref: [0.5, 0.5], northCW: -114.0,
     credit: 'NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: A. Zezas and J. Huchra (Harvard-Smithsonian Center for Astrophysics)' },
+  { id: 'centaurus-a', name: 'Centaurus A', galaxy: 'Centaurus A', file: 'centaurus-a.jpg', ra: 201.34396, dec: -43.00662, ly: 11.9e6, widthDeg: 2.66 / 60, aspect: 4027 / 4174, ref: [0.5, 0.5], northCW: 69.1,
+    credit: 'NASA, ESA, and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgment: R. O’Connell (University of Virginia) and the WFC3 Scientific Oversight Committee' },
+  { id: 'm83', name: 'M83', galaxy: 'M83', file: 'm83.jpg', ra: 204.25154, dec: -29.86319, ly: 13.4e6, widthDeg: 7.52 / 60, aspect: 11405 / 7419, ref: [0.5, 0.5], northCW: 84.7,
+    credit: 'NASA, ESA, and the Hubble Heritage Team (STScI/AURA). Acknowledgement: William Blair (Johns Hopkins University)' },
   { id: 'pinwheel-galaxy', name: 'Pinwheel Galaxy', galaxy: 'Pinwheel Galaxy', file: 'pinwheel.jpg', ra: 210.80059, dec: 54.35029, ly: 23.0e6, widthDeg: 0.2205, aspect: 15852 / 12392, ref: [0.5, 0.5], northCW: 3.5,
     credit: 'European Space Agency & NASA. Acknowledgements: Project Investigators for the original Hubble data: K.D. Kuntz (GSFC), F. Bresolin (University of Hawaii), J. Trauger (JPL), J. Mould (NOAO), and Y.-H. Chu (University of Illinois, Urbana). Image processing: Davide De Martin (ESA/Hubble). CFHT image: Canada-France-Hawaii Telescope/J.-C. Cuillandre/Coelum. NOAO image: George Jacoby, Bruce Bohannan, Mark Hanna/NOAO/AURA/NSF' },
   { id: 'whirlpool-galaxy', name: 'Whirlpool Galaxy', galaxy: 'Whirlpool Galaxy', file: 'whirlpool.jpg', ra: 202.46808, dec: 47.21317, ly: 23.8e6, widthDeg: 9.56 / 60, aspect: 11477 / 7965, ref: [0.5, 0.5], northCW: 91.9,

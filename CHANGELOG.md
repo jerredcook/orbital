@@ -10,6 +10,13 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.19 — 15 December 2026
+
+- **Three more galaxies in their real pictures,** all from the Hubble telescope:
+  the middle of the Triangulum Galaxy, the third big galaxy in our neighborhood;
+  a close-up of the dark band of dust across Centaurus A; and M83, the Southern
+  Pinwheel. That makes eleven.
+
 ## 0.6.18 — 15 December 2026
 
 - **The Fly-to list follows you.** Fly out past the Milky Way and it turns to
