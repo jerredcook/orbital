@@ -573,7 +573,12 @@ Design notes for the 3D close-up view:
   a second way: turned against a north-up DSS2 or 2MASS view of the same field from CDS's
   `hips2fits` service, the best-fitting turn came out within a degree of the number used.
   A picture is fetched only when it is first wanted (its stop is picked, or it is big enough
-  on screen to draw), and each stop shows its own picture's credit.  At a picture stop the
+  on screen to draw), and each stop shows its own picture's credit.  That credit line sits
+  beside the caption box in a wide window; under 1,280 pixels (and on a phone) it runs along
+  the foot, and the view measures its height so the caption box and the Fly-to list stop
+  above it.  The Fly-to list scrolls inside itself and follows the flight: past 60,000
+  light-years it turns to its Galaxies group, and back near the Sun to its top (only on a free
+  flight; a stop you picked is brought into view instead).  At a picture stop the
   Gaia sky backdrop is turned down so the picture is not lost against the Milky Way.
 - Pictures of other galaxies (`public/galaxy/pictures/`; the entries of `PICTURES` with a
   `galaxy`): Hubble's Andromeda mosaic, M81, Pinwheel, Whirlpool, Sombrero and Antennae from ESA's

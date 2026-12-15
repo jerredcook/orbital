@@ -1290,7 +1290,8 @@ body.galaxy-mode .body-card { display: none; }
   font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700;
   letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
 }
-#galaxy-controls button:hover { border-color: #FFB454; }
+#galaxy-controls button:hover:not(:disabled) { border-color: #FFB454; }
+#galaxy-controls button:disabled { opacity: 0.4; cursor: default; }   /* nowhere further to go that way */
 #galaxy-hint { margin-top: 8px; font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: 0.06em; color: #8595A8; }
 
 #galaxy-status {
@@ -1311,6 +1312,15 @@ body.galaxy-mode .body-card { display: none; }
   pointer-events: none;
 }
 
+/* A window too narrow for the credit line to sit beside the readout (a tablet, a half-width window): it
+   would wrap into a tall thin column there.  It runs along the foot instead, the readout rides above
+   it, and the list stops short of it (galaxy.js measures the line's height). */
+@media (max-width: 1279px) {
+  #galaxy-attr { right: 16px; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); max-width: none; text-align: center; }
+  #galaxy-readout { bottom: calc(max(18px, var(--galaxy-attr-h, 0px) + 14px) + env(safe-area-inset-bottom, 0px)); }
+  #galaxy-stops { max-height: calc(100% - 34px - var(--galaxy-attr-h, 0px) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+}
+
 @media (max-width: 760px) {
   /* The way out to the stars joins the right-hand column, under True scale and Legend: the left
      side belongs to the card of whichever planet is picked.  A shorter label, to fit. */
@@ -1328,6 +1338,8 @@ body.galaxy-mode .body-card { display: none; }
   .galaxy-stop { padding: 7px 12px; }
   #galaxy-stops::-webkit-scrollbar { display: none; }
   #galaxy-stops .galaxy-label { display: none; }
+  /* the two group headings ride in the row, between the chips, so you can tell where the pictures and the galaxies begin */
+  #galaxy-stops .galaxy-label-group { display: block; align-self: center; padding: 0 2px 0 10px; white-space: nowrap; font-size: 9px; letter-spacing: 0.16em; color: #9FAEC2; text-shadow: 0 1px 2px #02040A; }
   .galaxy-stop { flex: 0 0 auto; background: rgba(13,19,29,0.9); }
   /* the credit line sits under the readout here, and is taller at a picture stop: the readout rides above it (galaxy.js measures it) */
   #galaxy-readout { bottom: calc(max(40px, var(--galaxy-attr-h, 0px) + 9px) + env(safe-area-inset-bottom, 0px)); padding: 10px 12px 8px; }

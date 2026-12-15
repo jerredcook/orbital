@@ -10,6 +10,21 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.18 — 15 December 2026
+
+- **The Fly-to list follows you.** Fly out past the Milky Way and it turns to
+  the galaxies, so they're right there to pick. Fly home and it turns back to
+  the stars. On a phone, the row now shows where the telescope pictures and the
+  galaxies begin.
+- **The panel knows where you are.** Out among the galaxies it tells you how
+  many there are and how far the map reaches. It used to keep talking about
+  stars.
+- **Fly out and Fly home dim** when there's nowhere further to go.
+- Fixed: on a tablet or in a narrow window, the credit line squeezed into a tall
+  thin column beside the caption box. It runs along the bottom now.
+- Fixed: a link to a stop far down the Fly-to list now opens with that stop in
+  view.
+
 ## 0.6.17 — 15 December 2026
 
 - **The Pinwheel Galaxy, in its picture.** Fly to it and you'll see the biggest

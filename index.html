@@ -222,9 +222,16 @@
     <canvas id="galaxy-overlay" aria-hidden="true"></canvas>
     <button id="galaxy-exit" type="button">← Back to the solar system</button>
     <div id="galaxy-intro" class="galaxy-panel">
-      <div class="galaxy-eyebrow">Orbital · the stars</div>
-      <h2>Out of the solar system, into the stars</h2>
-      <p>Fly beyond the solar system through <span id="galaxy-count">416,000</span> real stars at their actual distances. Nearby stars shine at their true apparent brightness; past 80 light-years, they’re boosted so you don’t lose sight of the starfield.</p>
+      <div id="galaxy-intro-stars">
+        <div class="galaxy-eyebrow">Orbital · the stars</div>
+        <h2>Out of the solar system, into the stars</h2>
+        <p>Fly beyond the solar system through <span id="galaxy-count">416,000</span> real stars at their actual distances. Nearby stars shine at their true apparent brightness; past 80 light-years, they’re boosted so you don’t lose sight of the starfield.</p>
+      </div>
+      <div id="galaxy-intro-far" hidden>
+        <div class="galaxy-eyebrow">Orbital · the galaxies</div>
+        <h2>Out of the Milky Way, into the galaxies</h2>
+        <p>You’re flying through <span id="galaxy-far-count">17,000</span> real galaxies, each where astronomers measured it. Every dot is a whole galaxy, and the map reaches 300 million light-years from home. Some have their real picture: pick one under Galaxies.</p>
+      </div>
     </div>
     <div id="galaxy-stops" class="galaxy-panel" role="group" aria-label="Fly to"><div class="galaxy-label">Fly to a star</div></div>
     <div id="galaxy-readout" class="galaxy-panel">

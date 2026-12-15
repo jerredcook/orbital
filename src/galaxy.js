@@ -91,6 +91,8 @@ export function initGalaxyView({ pause, onHide }) {
   const box = $('galaxyContainer'), cvs = $('galaxy-stars'), ovl = $('galaxy-overlay'), ctx = ovl.getContext('2d');
   const elDist = $('galaxy-dist'), elSpeed = $('galaxy-speed'), elCap = $('galaxy-caption'), elStatus = $('galaxy-status');
   const elAttr = $('galaxy-attr'), attrBase = elAttr.textContent;
+  const elIntroStars = $('galaxy-intro-stars'), elIntroFar = $('galaxy-intro-far'), elOut = $('galaxy-out'), elHome = $('galaxy-home');
+  let wasFar = false;
   const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
   let visible = false, resume = null, raf = 0;
@@ -115,7 +117,20 @@ export function initGalaxyView({ pause, onHide }) {
     b.addEventListener('click', () => flyToStop(s.id));
     stopsEl.appendChild(b);
   }
-  const markStop = () => stopsEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.stop === focusId)));
+  // The list scrolls inside itself (a row across the top on a phone, a column otherwise).  `bring` puts
+  // one of its children at the start of what shows; `reveal` does that only when the child is out of sight.
+  const rowwise = () => getComputedStyle(stopsEl).flexDirection === 'row';
+  function bring(el) {
+    if (!el || !el.offsetWidth) return;
+    const first = el === stopsEl.firstElementChild || el === stopsEl.querySelector('button');
+    stopsEl.scrollTo({ [rowwise() ? 'left' : 'top']: first ? 0 : (rowwise() ? el.offsetLeft - stopsEl.offsetLeft - 12 : el.offsetTop - 10), behavior: reduced() ? 'auto' : 'smooth' });
+  }
+  function reveal(el) {
+    if (!el || !el.offsetWidth) return;
+    const a = el.getBoundingClientRect(), b = stopsEl.getBoundingClientRect();
+    if (a.left < b.left - 1 || a.right > b.right + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1) bring(el);
+  }
+  const markStop = () => { stopsEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.stop === focusId))); reveal(stopsEl.querySelector(`button[data-stop="${focusId}"]`)); };
   const P = (i) => [data.pos[3 * i], data.pos[3 * i + 1], data.pos[3 * i + 2]];
   // The telescope pictures: where each hangs, its image once it has arrived, and its texture.
   const pics = PICTURES.map((p) => ({ ...p, ...placePicture(p), img: null, tex: null }));
@@ -165,6 +180,7 @@ export function initGalaxyView({ pause, onHide }) {
         const g = decodeGalaxies(buf), col = new Uint8Array(g.count * 3);
         for (let i = 0; i < g.count; i++) { const c = galaxyTint(g.type[i]); col[3 * i] = Math.round(c[0] * 255); col[3 * i + 1] = Math.round(c[1] * 255); col[3 * i + 2] = Math.round(c[2] * 255); }
         cosmos = { count: g.count, pos: g.pos, mag: g.mag, col, names: info.names, byName: Object.fromEntries(info.names.map(([i, n]) => [n, i])) };
+        $('galaxy-far-count').textContent = g.count.toLocaleString('en-US');
         // a picture of a galaxy hangs on that galaxy's own dot: at the distance the map has for it
         for (const p of pics) { const i = p.galaxy ? cosmos.byName[p.galaxy] : null; if (i != null) Object.assign(p, placePicture({ ...p, ly: Math.hypot(...GP(i)) * LY })); }
         if (G) uploadCosmos();
@@ -259,18 +275,21 @@ export function initGalaxyView({ pause, onHide }) {
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2); W = box.clientWidth; H = box.clientHeight;
     if (!W || !H) return;
-    const o = box.getBoundingClientRect();
-    blocked = ['galaxy-exit', 'galaxy-intro', 'galaxy-stops', 'galaxy-readout'].map((id) => $(id).getBoundingClientRect()).filter((r) => r.width > 0)
-      .map((r) => [r.left - o.left - 6, r.top - o.top - 6, r.right - o.left + 6, r.bottom - o.top + 6]);
     for (const c of [cvs, ovl]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     if (gl) gl.viewport(0, 0, cvs.width, cvs.height);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     fitAttr();
   }
   window.addEventListener('resize', () => { if (visible) resize(); });
-  // On a phone the credit line runs under the readout, and a picture's own credit makes it a line or two
-  // taller: tell the stylesheet how tall, so the readout sits above it and not on it.
-  function fitAttr() { box.style.setProperty('--galaxy-attr-h', `${elAttr.offsetHeight}px`); }
+  // On a phone or a narrow window the credit line runs under the readout, and a picture's own credit makes
+  // it a line or more taller: tell the stylesheet how tall, so the readout sits above it and not on it.
+  // The panels move with it, so this is also where the fence for names is measured.
+  function fitAttr() {
+    box.style.setProperty('--galaxy-attr-h', `${elAttr.offsetHeight}px`);
+    const o = box.getBoundingClientRect();
+    blocked = ['galaxy-exit', 'galaxy-intro', 'galaxy-stops', 'galaxy-readout'].map((id) => $(id).getBoundingClientRect()).filter((r) => r.width > 0)
+      .map((r) => [r.left - o.left - 6, r.top - o.top - 6, r.right - o.left + 6, r.bottom - o.top + 6]);
+  }
 
   // ---- the camera circles a focus (the Sun to begin with) at a range, in parsecs ----
   // The tangents of half the view, across and up (the view is wider on a phone held upright).
@@ -534,6 +553,18 @@ export function initGalaxyView({ pause, onHide }) {
     const stop = stopById(focusId), fd = Math.hypot(...cam.focus) * LY;
     const text = focusId === 'sun' ? (cosmos && dSun >= COSMOS_FROM_LY ? cosmosCaption(dSun) : sunCaption(dSun)) : `${stop.at.hole != null ? holeCaption(data.holes[stop.at.hole], stop.at.hole === 0) : stop.caption} That’s ${fmtLy(fd)} light-years from the Sun.`;
     if (elCap.textContent !== text) elCap.textContent = text;
+    // Out among the galaxies the panel says so, and the list turns to its Galaxies group; back among the
+    // stars, both turn back.  (A stop that was picked is already in view: only a free flight moves the list.)
+    const far = !!cosmos && dSun >= COSMOS_FROM_LY;
+    if (far !== wasFar) {
+      wasFar = far;
+      elIntroStars.hidden = far; elIntroFar.hidden = !far;
+      if (focusId === 'sun') bring(far ? stopsEl.querySelector('.galaxy-label-galaxies') : stopsEl.firstElementChild);
+      fitAttr();
+    }
+    // Fly out has nowhere to go at the far edge, nor Fly home at home
+    const still = focusId === 'sun' && !flight;
+    elOut.disabled = still && cam.range >= FAR_R * 0.98; elHome.disabled = still && cam.range <= 0.12 * 1.05;
     // whose picture this is, while at one
     const pic = stop.at.picture ? picOf(stop) : null, credit = pic ? `${attrBase} · This picture: ${pic.credit}` : attrBase;
     if (elAttr.textContent !== credit) { elAttr.textContent = credit; fitAttr(); }

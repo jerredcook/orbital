@@ -388,6 +388,18 @@ try {
     await sleep(300);
     check('galaxyCreditStaysClearOfTheReadout', clearHere && await clear());
     if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/phone-pinwheel.png` });
+    // The row of stops follows you.  Fly out from here goes by way of the Sun: the row slides back to its start.
+    // Fly out again, out among the galaxies, and it slides to the Galaxies heading, where those stops are in reach.
+    const inRow = (sel) => p.evaluate((q) => { const e = document.querySelector(q).getBoundingClientRect(); return e.width > 0 && e.left >= 0 && e.right <= document.documentElement.clientWidth + 1; }, sel);
+    await p.locator('#galaxy-out').tap();
+    await poll(() => O(() => window.__orbital.galaxyView.focus === 'sun' && !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.cam.range * 3.26156 > 11000), (v) => v, 400);
+    await poll(() => inRow('.galaxy-stop[data-stop="sun"]'), (v) => v, 20);
+    check('galaxyRowComesBackToTheSun', await inRow('.galaxy-stop[data-stop="sun"]') && !(await inRow('#galaxy-stops .galaxy-label-galaxies')));
+    await p.locator('#galaxy-out').tap();
+    await poll(() => O(() => !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.cam.range * 3.26156 > 500e6), (v) => v, 400);
+    await poll(() => inRow('#galaxy-stops .galaxy-label-galaxies'), (v) => v, 20);
+    check('galaxyRowTurnsToTheGalaxies', await inRow('#galaxy-stops .galaxy-label-galaxies') && await inRow('.galaxy-stop[data-stop="large-magellanic-cloud"]') && await O(() => document.getElementById('galaxy-out').disabled));
+    if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/phone-far.png` });
     await p.locator('#galaxy-exit').tap();
     await sleep(500);
     check('galaxyExitsByTapToSystem', await O(() => !window.__orbital.galaxyView.visible && window.__orbital.systemView.visible && window.__orbital.systemView.viewer.useDefaultRenderLoop));

@@ -299,6 +299,14 @@ try {
         virgoLy: v ? Math.hypot(...v) * 3.26156 : 0, virgoOnScreen: !!q && q[0] > 0 && q[0] < innerWidth && q[1] > 0 && q[1] < innerHeight }; });
     check('flyOutAgainReachesTheGalaxies', far.ly > 500e6 && far.ly < 600e6 && /300 million light-years of galaxies/.test(far.cap) && /^5\d\d million/.test(far.dist));
     check('galaxiesAreWhereTheyShouldBe', far.virgoLy > 48e6 && far.virgoLy < 58e6 && far.virgoOnScreen);
+    // out here the panel talks about galaxies, the list has turned to its Galaxies group, and Fly out has nowhere left to go
+    await until(() => { const l = document.querySelector('#galaxy-stops .galaxy-label-galaxies').getBoundingClientRect(), b = document.getElementById('galaxy-stops').getBoundingClientRect(); return l.top >= b.top - 1 && l.bottom <= b.bottom + 1 && document.getElementById('galaxy-out').disabled; }, 8000).catch(() => {});
+    const out = await G(() => { const l = document.querySelector('#galaxy-stops .galaxy-label-galaxies').getBoundingClientRect(), b = document.getElementById('galaxy-stops').getBoundingClientRect(), far = document.getElementById('galaxy-intro-far');
+      return { stars: document.getElementById('galaxy-intro-stars').hidden, far: !far.hidden && far.getBoundingClientRect().height > 40, text: far.textContent, count: window.__orbital.galaxyView.galaxies.toLocaleString('en-US'),
+        group: l.top >= b.top - 1 && l.bottom <= b.bottom + 1, outOff: document.getElementById('galaxy-out').disabled, homeOff: document.getElementById('galaxy-home').disabled }; });
+    check('galaxyPanelFollowsYouOut', out.stars && out.far && out.text.includes(`${out.count} real galaxies`) && /Out of the Milky Way/.test(out.text));
+    check('galaxyListTurnsToTheGalaxies', out.group);
+    check('flyOutDimsAtTheFarEdge', out.outOff && !out.homeOff);
     const litFar = await G(() => window.__orbital.galaxyView.litShare());
     check('galaxiesAreDrawn', litFar > 0.005 && litFar < 0.5);
     // a cluster stop: Virgo, a place among the dots
@@ -323,12 +331,27 @@ try {
     check('galaxyPictureHangsOnItsGalaxy', m31.onItsDot && m31.wideLy > 95e3 && m31.wideLy < 110e3 && /This picture: NASA, ESA, B\. Williams/.test(m31.attr));
     check('galaxyPictureOfAGalaxyLightsTheView', await G(() => window.__orbital.galaxyView.litShare()) > 0.01);
     check('galaxiesHaveTheirOwnGroupInTheList', m31.group === 'Galaxies' && await G(() => [...document.querySelectorAll('#galaxy-stops .galaxy-label-group')].map((e) => e.textContent).join('|')) === 'Telescope pictures|Galaxies');
+    // a narrow window (a tablet, half a screen): the credit runs along the foot, under the readout and the list, not in a thin column beside them
+    {
+      const size = p.viewportSize();
+      await p.setViewportSize({ width: 1000, height: 700 });
+      await sleep(700);
+      const slim = await G(() => { const r = (id) => document.getElementById(id).getBoundingClientRect(), a = r('galaxy-attr'), b = r('galaxy-readout'), l = r('galaxy-stops'), i = r('galaxy-intro');
+        return { under: a.top >= b.bottom - 1 && a.top >= l.bottom - 1 && a.bottom <= innerHeight + 1, wide: a.width > innerWidth * 0.8, short: a.height < 90, clearOfPanel: a.top > i.bottom, credit: /This picture: /.test(document.getElementById('galaxy-attr').textContent) }; });
+      check('galaxyCreditRunsAlongTheFootOfANarrowWindow', slim.under && slim.wide && slim.short && slim.clearOfPanel && slim.credit);
+      await p.setViewportSize(size);
+      await sleep(700);
+    }
     R._cosmos = { litFar: +litFar.toFixed(4), farLy: Math.round(far.ly / 1e6), virgoMly: +(far.virgoLy / 1e6).toFixed(1) };
     // …and Fly home finds the way back from out there
     await p.locator('#galaxy-home').click();
     await until(() => window.__orbital.galaxyView.focus === 'sun' && !window.__orbital.galaxyView.flying, 25000);
     check('galaxyFliesHomeFromTheCore', await G(() => Math.hypot(...window.__orbital.galaxyView.cam.focus) < 1e-6 && window.__orbital.galaxyView.cam.range < 1));
     check('galaxyCreditLeavesWithTheStop', await G(() => !/This picture/.test(document.getElementById('galaxy-attr').textContent)));
+    // home again: the panel is back to the stars, the list back to its top, and now it is Fly home that has nowhere to go
+    await until(() => document.getElementById('galaxy-home').disabled && document.getElementById('galaxy-stops').scrollTop < 2, 8000).catch(() => {});
+    check('galaxyPanelAndListComeHomeWithYou', await G(() => !document.getElementById('galaxy-intro-stars').hidden && document.getElementById('galaxy-intro-far').hidden && document.getElementById('galaxy-stops').scrollTop < 2
+      && document.getElementById('galaxy-home').disabled && !document.getElementById('galaxy-out').disabled));
     R._galaxy = { count: opened.count, lit: +lit.toFixed(4), litPicture: +litPic.toFixed(4), litCore: +litCore.toFixed(4), hole: bh.name, holeLy: Math.round(bh.ly) };
     // Esc is one level back: to the System view, which picks up where it was
     await p.keyboard.press('Escape'); await sleep(600);
