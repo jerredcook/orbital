@@ -105,7 +105,7 @@ try {
   check('starterFitsScreen', fits(card));
   check('firstVisitShowsTheGlobe', await O(() => document.getElementById('welcome').hidden) && !!card && card.h <= H * 0.35
     && !overlap(card, await rect('#topbar')) && !overlap(card, await rect('#timebar')));
-  check('starterTouchTargets', (await Promise.all(['#starter-iss', '#starter-timeline', '#starter-tour', '#starter-close'].map(rect))).every((q) => fits(q) && Math.min(q.w, q.h) >= 34));
+  check('starterTouchTargets', (await Promise.all(['#starter-iss', '#starter-timeline', '#starter-tour', '#starter-stars', '#starter-close'].map(rect))).every((q) => fits(q) && Math.min(q.w, q.h) >= 34));
   // …and it says how many there are, from the catalog actually loaded.
   const head = await poll(() => O(() => document.getElementById('starter-head').textContent), (t) => /^\d/.test(t), 12);
   const sats = await O(() => window.__orbital.catalog.filter((s) => s.kind === 'SAT').length);
@@ -354,6 +354,17 @@ try {
     const y0 = await O(() => window.__orbital.galaxyView.cam.yaw);
     await drag([W * 0.3, H * 0.45], [W * 0.7, H * 0.45]);
     check('galaxyDragTurns', Math.abs(await O(() => window.__orbital.galaxyView.cam.yaw) - y0) > 0.3);
+    // a name takes a tap: a star with no stop of its own, by a real finger tap on its name
+    {
+      const pick = await poll(() => O(() => window.__orbital.galaxyView.names.find((n) => n.go !== 'sun' && !document.querySelector(`.galaxy-stop[data-stop="${n.go}"]`)) || null), (v) => v, 20);
+      if (pick) await p.touchscreen.tap(pick.x, pick.y);
+      await poll(() => O(() => window.__orbital.galaxyView.focus !== 'sun' && !window.__orbital.galaxyView.flying), (v) => v, 120);
+      await sleep(400);
+      const at = await O(() => { const g = window.__orbital.galaxyView; return { focus: g.focus, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent, ly: Math.hypot(...g.cam.focus) * 3.26156 }; });
+      R._nameTap = { name: pick && pick.text, dist: at.dist, ly: Math.round(at.ly * 10) / 10 };
+      check('galaxyNameTakesATap', !!pick && at.focus === pick.go && at.cap.startsWith(`You’re at ${pick.text}.`) && Math.abs(parseFloat(at.dist.replace(/,/g, '')) - at.ly) <= Math.max(0.51, at.ly * 0.02));
+      check('galaxyHintSaysNamesTakeATap', await O(() => { const h = document.querySelector('.galaxy-hint-more').getBoundingClientRect(), b = document.getElementById('galaxy-readout').getBoundingClientRect(); return /^tap a name/.test(document.querySelector('.galaxy-hint-more').textContent) && h.width > 0 && h.left >= b.left && h.right <= b.right && h.bottom <= b.bottom; }));
+    }
     // the last stop is off the right edge of the row: it scrolls into reach and takes a tap
     await p.locator('.galaxy-stop[data-stop="black-hole"]').scrollIntoViewIfNeeded();
     await p.locator('.galaxy-stop[data-stop="black-hole"]').tap();
@@ -398,6 +409,7 @@ try {
     await p.locator('#galaxy-out').tap();
     await poll(() => O(() => !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.cam.range * 3.26156 > 500e6), (v) => v, 400);
     await poll(() => inRow('#galaxy-stops .galaxy-label-galaxies'), (v) => v, 20);
+    await poll(() => O(() => document.getElementById('galaxy-out').disabled), (v) => v, 20);   // the readout catches up a few times a second
     check('galaxyRowTurnsToTheGalaxies', await inRow('#galaxy-stops .galaxy-label-galaxies') && await inRow('.galaxy-stop[data-stop="large-magellanic-cloud"]') && await O(() => document.getElementById('galaxy-out').disabled));
     if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/phone-far.png` });
     await p.locator('#galaxy-exit').tap();

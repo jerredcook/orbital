@@ -10,6 +10,19 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.20 — 16 December 2026
+
+- **Tap a name to fly there.** Any star or galaxy with its name on the screen is
+  now a place you can go. Tap the name and you fly to it, and you can share the
+  link. That's nearly 800 stars and 18 galaxies and clusters, where before you
+  could only fly to the stops in the list.
+- **One distance at a stop.** The big number now tells you how far the thing
+  you flew to is from the Sun. It used to give the camera's distance, with a
+  slightly different number in the caption below.
+- **The stars are on the front door.** The first-visit card has a new button,
+  **Fly out to the stars and galaxies**, and the welcome card has two new
+  chips. Until now the only way in was through the solar system view.
+
 ## 0.6.19 — 15 December 2026
 
 - **Three more galaxies in their real pictures,** all from the Hubble telescope:

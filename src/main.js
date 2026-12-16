@@ -873,7 +873,11 @@ const focusablesIn = (el) => [...el.querySelectorAll('button, [href], input, sel
 function openModal(el, focusEl) {
   if (welcome.hidden && guide.hidden && missionsEl.hidden && catalogUI.hidden) modalReturn = document.activeElement;   // capture only when entering from the app
   el.hidden = false;
-  (focusEl || focusablesIn(el)[0])?.focus();
+  // Focus without the browser's own scroll (which centres the button, and so opens a tall card part-way
+  // down with its title cut off): scroll only as far as it takes to have the button on screen.
+  const first = focusEl || focusablesIn(el)[0];
+  first?.focus({ preventScroll: true });
+  first?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
 }
 function closeModal(el) {
   el.hidden = true;
@@ -930,6 +934,7 @@ const starter = initStarter({
     'starter-iss': () => inspectByNorad('25544'),
     'starter-timeline': () => startTimelineShow(),
     'starter-tour': () => tour.start(),
+    'starter-stars': () => navigateTo({ galaxy: true }),
   },
   onDismiss: markWelcomed,
 });
@@ -1017,8 +1022,9 @@ document.querySelectorAll('.copy-link').forEach((b) => b.addEventListener('click
 function destFromSpec(spec) {
   if (spec === 'luna') return { luna: true };
   if (spec === 'system') return { system: true };
+  if (spec === 'galaxy') return { galaxy: true };
   const [k, v] = spec.split(':');
-  if (k === 'sat' || k === 'body' || k === 'moon' || k === 'probe') return { [k]: v };
+  if (k === 'sat' || k === 'body' || k === 'moon' || k === 'probe' || k === 'galaxy') return { [k]: v };
   return null;
 }
 document.querySelectorAll('.welcome-chip').forEach((chip) => chip.addEventListener('click', () => {

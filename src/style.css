@@ -610,6 +610,9 @@ body:not(.system-mode) #system-legend { display: none; }
   border-radius: 7px; background: #FFB454; color: #0A0F18; font-weight: 600; font-size: 14px;
 }
 .welcome-go:hover { background: #FFC676; }
+/* On a short screen the welcome card scrolls inside itself.  Its way out stays in reach at the foot of
+   it, so the card can open at its top (the shadow hides what scrolls past underneath). */
+#welcome-go { position: sticky; bottom: 0; box-shadow: 0 -12px 14px 2px rgba(10,15,24,0.97), 0 16px 0 2px rgba(10,15,24,0.97); }
 .welcome-install {
   margin-top: 10px; width: 100%; padding: 10px; cursor: pointer;
   border: 1px solid #FFB454; border-radius: 7px; background: rgba(255,180,84,0.10);
@@ -1293,6 +1296,7 @@ body.galaxy-mode .body-card { display: none; }
 #galaxy-controls button:hover:not(:disabled) { border-color: #FFB454; }
 #galaxy-controls button:disabled { opacity: 0.4; cursor: default; }   /* nowhere further to go that way */
 #galaxy-hint { margin-top: 8px; font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: 0.06em; color: #8595A8; }
+.galaxy-hint-more::before { content: ' · '; white-space: pre; }
 
 #galaxy-status {
   position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 3;
@@ -1344,5 +1348,7 @@ body.galaxy-mode .body-card { display: none; }
   /* the credit line sits under the readout here, and is taller at a picture stop: the readout rides above it (galaxy.js measures it) */
   #galaxy-readout { bottom: calc(max(40px, var(--galaxy-attr-h, 0px) + 9px) + env(safe-area-inset-bottom, 0px)); padding: 10px 12px 8px; }
   #galaxy-caption { font-size: 13px; min-height: 56px; }
+  .galaxy-hint-more { display: block; margin-top: 2px; }   /* too long for one line here: the last part gets its own */
+  .galaxy-hint-more::before { content: none; }
   #galaxy-attr { left: 8px; right: 8px; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); max-width: none; font-size: 8px; line-height: 1.3; letter-spacing: 0; text-align: center; }
 }

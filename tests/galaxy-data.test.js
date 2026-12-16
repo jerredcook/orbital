@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
-import { encodeStars, decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, pictureById, placePicture, LY_PER_PC } from '../src/galaxy-data.js';
+import { encodeStars, decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, pictureById, placePicture, slug, starCaption, galaxyCaption, LY_PER_PC } from '../src/galaxy-data.js';
 import { readHash, writeHash } from '../src/deeplink.js';
 
 const file = (name) => new URL(`../public/galaxy/${name}`, import.meta.url);
@@ -265,5 +265,33 @@ describe('links to the Galaxy view', () => {
     page(''); writeHash({ galaxy: true }); expect(globalThis.location.hash).toBe('#galaxy');
     writeHash({ galaxy: 'black-hole' }); expect(globalThis.location.hash).toBe('#galaxy=black-hole');
     writeHash({ system: true }); expect(globalThis.location.hash).toBe('#system');
+  });
+});
+
+describe('anything with a name', () => {
+  it('turns a name into a link word, and never into one of the stops by accident', () => {
+    expect(slug('Rigil Kentaurus')).toBe('rigil-kentaurus');
+    expect(slug('Lusitânia')).toBe('lusitania');
+    expect(slug('Gaia-BH26')).toBe('gaia-bh26');
+    expect(slug('  61 Cyg B ')).toBe('61-cyg-b');
+    // the stars that are stops are reached by the same word: their stop's id is the name's link word
+    for (const s of STOPS) if (s.at.star && s.id !== 'sun' && s.id !== 'alpha-centauri') expect(slug(s.at.star)).toBe(s.id);
+  });
+
+  it('says how much light a star gives off, from its absolute magnitude', () => {
+    expect(starCaption('Sirius', 1.42)).toBe('You’re at Sirius. It gives off about 23 times as much light as the Sun.');
+    expect(starCaption('Deneb', -8.4)).toMatch(/about 200,000 times as much light as the Sun\.$/);
+    expect(starCaption('A twin', 4.83)).toMatch(/about as much light as the Sun\.$/);
+    expect(starCaption('A dwarf', 8)).toMatch(/about 5% of the light the Sun does\.$/);
+    expect(starCaption('A dim dwarf', 15)).toMatch(/less than 1% of the light the Sun does\.$/);
+    // brighter stars never read as dimmer ones
+    const times = (m) => Number((starCaption('x', m).match(/about ([\d,.]+) times/) || [0, '0'])[1].replace(/,/g, ''));
+    expect(times(-6)).toBeGreaterThan(times(-2)); expect(times(-2)).toBeGreaterThan(times(2));
+  });
+
+  it('says what a galaxy or a cluster is when it has no stop of its own', () => {
+    expect(galaxyCaption('Hydra Cluster', 17574)).toBe('You’re at the Hydra Cluster, one of the big clusters of galaxies in this map.');
+    expect(galaxyCaption('Sculptor Galaxy', 17574)).toBe('You’re at the Sculptor Galaxy, one of the 17,574 galaxies in this map.');
+    expect(galaxyCaption('M81', 17574)).toMatch(/^You’re at M81, /);
   });
 });

@@ -18,7 +18,7 @@
 //
 // The star file and what is in it: src/galaxy-data.js, tools/galaxy/.
 
-import { decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, pictureById, placePicture, LY_PER_PC as LY } from './galaxy-data.js';
+import { decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, pictureById, placePicture, slug, starCaption, galaxyCaption, LY_PER_PC as LY } from './galaxy-data.js';
 import { decodeGalaxies, galaxyTint, cosmosCaption, COSMOS_FROM_LY } from './cosmos-data.js';
 import { writeHash } from './deeplink.js';
 
@@ -93,6 +93,7 @@ export function initGalaxyView({ pause, onHide }) {
   const elAttr = $('galaxy-attr'), attrBase = elAttr.textContent;
   const elIntroStars = $('galaxy-intro-stars'), elIntroFar = $('galaxy-intro-far'), elOut = $('galaxy-out'), elHome = $('galaxy-home');
   let wasFar = false;
+  try { if (!window.matchMedia('(pointer: coarse)').matches) document.querySelector('.galaxy-hint-more').textContent = 'click a name to fly to it'; } catch { /* keep "tap" */ }
   const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
 
   let visible = false, resume = null, raf = 0;
@@ -139,6 +140,25 @@ export function initGalaxyView({ pause, onHide }) {
   // A stop out among the galaxies (a cluster, or a picture of a galaxy) has to wait for the galaxies to load.
   const needsGalaxies = (stop) => !!(stop && (stop.at.galaxy || picOf(stop)?.galaxy));
   const GP = (i) => [cosmos.pos[3 * i], cosmos.pos[3 * i + 1], cosmos.pos[3 * i + 2]];
+  // Anything the view puts a name on can be flown to: a tap on the name, or a link (#galaxy=deneb).  The
+  // ones in STOPS have their own captions; for the rest a stop is made on the spot, and `adhoc` is the
+  // one made last (the one the view is at, when it is at one).
+  let adhoc = null;
+  const stopOf = (id) => (adhoc && adhoc.id === id ? adhoc : stopById(id));
+  function resolve(id) {
+    const key = String(id).toLowerCase(), listed = stopById(key);
+    if (listed) return listed;
+    if (!data) return null;
+    const star = data.bySlug[key];
+    if (star) return { id: key, label: star, at: { star }, range: 2.5, caption: starCaption(star, data.mag[data.byName[star]]), adhoc: true };
+    const k = data.holes.findIndex((h) => slug(h.n) === key);
+    if (k === 0) return stopById('black-hole');
+    if (k > 0) return { id: key, label: data.holes[k].n, at: { hole: k }, range: 1.2, adhoc: true };
+    const galaxy = cosmos && cosmos.bySlug[key];
+    if (!galaxy) return null;
+    const own = STOPS.find((t) => t.at.galaxy === galaxy || pictureById(t.at.picture)?.galaxy === galaxy);
+    return own || { id: key, label: galaxy, at: { galaxy }, range: /Cluster$/.test(galaxy) ? 6e6 : 1.2e5, caption: galaxyCaption(galaxy, cosmos.count), adhoc: true };
+  }
   const placeOf = (stop) => (stop.at.galaxy ? (cosmos && cosmos.byName[stop.at.galaxy] != null ? GP(cosmos.byName[stop.at.galaxy]) : null) : stop.at.picture ? picOf(stop)?.center : stop.at.place ? data.places[stop.at.place] : stop.at.hole != null ? data.holes[stop.at.hole]?.p : data.byName[stop.at.star] != null ? P(data.byName[stop.at.star]) : null);
 
   // ---- loading ----
@@ -162,7 +182,7 @@ export function initGalaxyView({ pause, onHide }) {
         if (!c) { c = tint(key / 100).map((v) => Math.round(v * 255)); shades.set(key, c); }
         col[3 * i] = c[0]; col[3 * i + 1] = c[1]; col[3 * i + 2] = c[2];
       }
-      data = { count: s.count, pos: s.pos, mag: s.mag, col, names: info.names, byName: Object.fromEntries(info.names.map(([i, n]) => [n, i])), holes: info.holes || [], places: info.places || {} };
+      data = { count: s.count, pos: s.pos, mag: s.mag, col, names: info.names, byName: Object.fromEntries(info.names.map(([i, n]) => [n, i])), bySlug: Object.fromEntries(info.names.filter(([i]) => i !== 0).map(([, n]) => [slug(n), n])), holes: info.holes || [], places: info.places || {} };
       $('galaxy-count').textContent = s.count.toLocaleString('en-US');
       status('');
       return data;
@@ -179,12 +199,12 @@ export function initGalaxyView({ pause, onHide }) {
       Promise.all([get('galaxies.bin', 'arrayBuffer'), get('galaxies.json', 'json')]).then(([buf, info]) => {
         const g = decodeGalaxies(buf), col = new Uint8Array(g.count * 3);
         for (let i = 0; i < g.count; i++) { const c = galaxyTint(g.type[i]); col[3 * i] = Math.round(c[0] * 255); col[3 * i + 1] = Math.round(c[1] * 255); col[3 * i + 2] = Math.round(c[2] * 255); }
-        cosmos = { count: g.count, pos: g.pos, mag: g.mag, col, names: info.names, byName: Object.fromEntries(info.names.map(([i, n]) => [n, i])) };
+        cosmos = { count: g.count, pos: g.pos, mag: g.mag, col, names: info.names, byName: Object.fromEntries(info.names.map(([i, n]) => [n, i])), bySlug: Object.fromEntries(info.names.filter(([i]) => i !== 0).map(([, n]) => [slug(n), n])) };
         $('galaxy-far-count').textContent = g.count.toLocaleString('en-US');
         // a picture of a galaxy hangs on that galaxy's own dot: at the distance the map has for it
         for (const p of pics) { const i = p.galaxy ? cosmos.byName[p.galaxy] : null; if (i != null) Object.assign(p, placePicture({ ...p, ly: Math.hypot(...GP(i)) * LY })); }
         if (G) uploadCosmos();
-        if (pendingStop && visible && data && G && needsGalaxies(stopById(pendingStop))) { const id = pendingStop; pendingStop = null; flyToStop(id); }
+        if (pendingStop && visible && data && G) { const id = pendingStop; pendingStop = null; if (resolve(id)) flyToStop(id); else writeHash({ galaxy: true }); }   // a name nothing here has: the link forgets it
       }).catch(() => { cosmosAsked = false; });
     }
     return loading;
@@ -322,7 +342,7 @@ export function initGalaxyView({ pause, onHide }) {
     const there = gap < range * 0.02, turn = there ? 0 : 0.15 * seconds;
     idle = false;
     if (there && Math.abs(Math.log(r0 / range)) < 0.05) { flight = null; return; }
-    flight = { t: 0, dur: reduced() ? 0.01 : there ? 1.5 : seconds, step: (x) => { const s = ease(x); cam.focus = from.map((v, k) => v + (to[k] - v) * s); cam.range = Math.exp((1 - s) * (1 - s) * Math.log(r0) + 2 * s * (1 - s) * Math.log(peak) + s * s * Math.log(range));
+    flight = { t: 0, to, gap: there ? 0 : gap, dur: reduced() ? 0.01 : there ? 1.5 : seconds, step: (x) => { const s = ease(x); cam.focus = from.map((v, k) => v + (to[k] - v) * s); cam.range = Math.exp((1 - s) * (1 - s) * Math.log(r0) + 2 * s * (1 - s) * Math.log(peak) + s * s * Math.log(range));
       if (face) { cam.yaw = yaw0 + swing * s; cam.pitch = pitch0 + (face[1] - pitch0) * s; } else cam.yaw = yaw0 + turn * x; } };
   }
   function zoomTo(range, seconds) {
@@ -331,12 +351,13 @@ export function initGalaxyView({ pause, onHide }) {
     idle = false;
   }
   function flyToStop(id, seconds = 6) {
-    const stop = stopById(id);
-    if (!stop) return false;
-    if (!data) { pendingStop = stop.id; return true; }          // asked for before the stars arrived
+    const key = String(id).toLowerCase(), stop = resolve(key);
+    if (!data) { if (!/^[a-z0-9-]{1,60}$/.test(key)) return false; pendingStop = key; return true; }          // asked for before the stars arrived
+    if (!stop) { if (cosmos || !/^[a-z0-9-]{1,60}$/.test(key)) return false; pendingStop = key; return true; }   // not a star: it may be a galaxy, and they have not arrived
     if (needsGalaxies(stop) && !cosmos) { pendingStop = stop.id; return true; }   // asked for before the galaxies arrived: they fly there when they come
     const to = placeOf(stop);
     if (!to) return false;
+    pendingStop = null; adhoc = stop.adhoc ? stop : null;
     focusId = stop.id; markStop();
     const p = stop.at.picture ? picOf(stop) : null;
     if (p) {
@@ -367,14 +388,33 @@ export function initGalaxyView({ pause, onHide }) {
   const pts = new Map(); let pinch = 0;
   const hands = () => { flight = null; idle = false; };
   const setRange = (r) => { cam.range = Math.max(MIN_R, Math.min(MAX_R, r)); };
-  cvs.addEventListener('pointerdown', (e) => { cvs.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; hands(); });
+  // A tap on a name flies there.  A tap is one finger (or the mouse) down and up in the same place, soon;
+  // anything else is a drag or a pinch.  A finger gets a wider margin round the name than a mouse does.
+  let names = [], press = null;
+  const nameAt = (e) => {
+    const o = cvs.getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top, pad = e.pointerType === 'mouse' ? 0 : 9;
+    let best = null;
+    for (const n of names) {
+      if (x < n.x0 - pad || x > n.x1 + pad || y < n.y0 - pad || y > n.y1 + pad) continue;
+      const d = Math.abs(y - (n.y0 + n.y1) / 2);
+      if (!best || d < best.d) best = { n, d };
+    }
+    return best && best.n;
+  };
+  cvs.addEventListener('pointerdown', (e) => { cvs.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; press = pts.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), name: nameAt(e) } : null; hands(); });
   cvs.addEventListener('pointermove', (e) => {
+    if (!pts.size && e.pointerType === 'mouse') cvs.style.cursor = nameAt(e) ? 'pointer' : '';
+    if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) press = null;
     const was = pts.get(e.pointerId); if (!was) return;
     pts.set(e.pointerId, [e.clientX, e.clientY]);
     if (pts.size === 1) { cam.yaw -= (e.clientX - was[0]) * 0.006; cam.pitch = Math.max(-1.5, Math.min(1.5, cam.pitch + (e.clientY - was[1]) * 0.006)); }
     else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch && d > 0) setRange(cam.range * pinch / d); pinch = d; }
   });
-  for (const ev of ['pointerup', 'pointercancel']) cvs.addEventListener(ev, (e) => { pts.delete(e.pointerId); pinch = 0; });
+  for (const ev of ['pointerup', 'pointercancel']) cvs.addEventListener(ev, (e) => {
+    pts.delete(e.pointerId); pinch = 0;
+    const p = press; press = null;
+    if (ev === 'pointerup' && p && p.id === e.pointerId && p.name && data && performance.now() - p.t < 700) flyToStop(p.name.go);
+  });
   cvs.addEventListener('wheel', (e) => { e.preventDefault(); hands(); setRange(cam.range * Math.exp(e.deltaY * 0.0016)); }, { passive: false });
   cvs.addEventListener('keydown', (e) => {
     const turn = { ArrowLeft: [0.08, 0], ArrowRight: [-0.08, 0], ArrowUp: [0, 0.08], ArrowDown: [0, -0.08] }[e.key];
@@ -469,14 +509,18 @@ export function initGalaxyView({ pause, onHide }) {
       if (tag && tag[0] < W - 90) { ctx.fillStyle = 'rgba(94, 200, 229, 0.75)'; ctx.fillText(ly === 1 ? '1 light-year' : ly >= 1e6 ? `${ly / 1e6} million light-years` : `${ly.toLocaleString('en-US')} light-years`, tag[0] + 6, tag[1]); }
     }
     const taken = [];
-    const label = (p, text, colour) => {
+    names = [];
+    // `go`, when given, is where a tap on the name leads (an id for flyToStop)
+    const label = (p, text, colour, go) => {
       const x0 = p[0] - 5, x1 = p[0] + 13 + ctx.measureText(text).width, y0 = p[1] - 8, y1 = p[1] + 8;
       if (x1 > W || y0 < 0 || y1 > H || blocked.some((r) => x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1])) return false;
       if (taken.some((t) => Math.abs(t[0] - p[0]) < 84 && Math.abs(t[1] - p[1]) < 15)) return false;
-      taken.push(p); ctx.fillStyle = colour; ctx.fillText(text, p[0] + 9, p[1]); return true;
+      taken.push(p); ctx.fillStyle = colour; ctx.fillText(text, p[0] + 9, p[1]);
+      if (go) names.push({ text, go, x0: x0 - 4, y0: y0 - 3, x1, y1: y1 + 3 });
+      return true;
     };
     const sun = project([0, 0, 0]);
-    if (sun) { ctx.strokeStyle = '#FFB454'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sun[0], sun[1], 7, 0, 7); ctx.stroke(); label(sun, dSun > 40000 ? 'Milky Way' : 'Sun', '#FFB454'); }
+    if (sun) { ctx.strokeStyle = '#FFB454'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(sun[0], sun[1], 7, 0, 7); ctx.stroke(); label(sun, dSun > 40000 ? 'Milky Way' : 'Sun', '#FFB454', 'sun'); }
 
     // Black holes.  From far off, a violet ring where each one is.  Up close, a picture of what is
     // there: a dark disc for the hole (which gives no light, and is far too small to see) and the
@@ -502,7 +546,7 @@ export function initGalaxyView({ pause, onHide }) {
         ctx.fillStyle = 'rgba(195, 155, 255, 0.7)'; ctx.fillText(fits ? `Not to scale. The real thing is about ${Math.round(5.9 * h.m)} km wide.` : 'not to scale', x + 9, q[1] + 8);
       } else {
         ctx.strokeStyle = VIOLET; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, 7); ctx.stroke();
-        if (rank < 5 && far < 1.9) label([q[0] + 3, q[1]], h.n, 'rgba(195, 155, 255, 0.95)');
+        if (rank < 5 && far < 1.9) label([q[0] + 3, q[1]], h.n, 'rgba(195, 155, 255, 0.95)', slug(h.n));
       }
       ctx.globalAlpha = 1;
     });
@@ -512,7 +556,7 @@ export function initGalaxyView({ pause, onHide }) {
       const q = project(p.center), away = Math.hypot(...sub(p.center, eye));
       if (q && q[0] > 8 && q[0] < W - 40 && q[1] > 8 && q[1] < H - 8 && Math.max(p.halfW, p.halfH) / away < 0.09 && far < 2.2 && cam.range < STARS_END && !p.galaxy) {
         ctx.strokeStyle = 'rgba(255, 180, 84, 0.8)'; ctx.lineWidth = 1; ctx.strokeRect(q[0] - 4, q[1] - 4, 8, 8);
-        label([q[0] + 2, q[1]], p.name, 'rgba(255, 180, 84, 0.9)');
+        label([q[0] + 2, q[1]], p.name, 'rgba(255, 180, 84, 0.9)', STOPS.find((t) => t.at.picture === p.id)?.id);
       }
     }
 
@@ -525,11 +569,11 @@ export function initGalaxyView({ pause, onHide }) {
     }
     const near = inView.filter((s) => s.d < cam.range * 1.2 && s.m < 9).sort((a, b) => a.d - b.d).slice(0, W < 700 ? 5 : 9);
     const bright = inView.filter((s) => s.m < 2.6).sort((a, b) => a.m - b.m).slice(0, W < 700 ? 5 : 10);
-    for (const s of new Set([...near, ...bright])) label(s.q, /^(Rigil Kentaurus|Toliman)$/.test(s.n) ? 'Alpha Centauri' : s.n, 'rgba(232, 239, 248, 0.8)');
+    for (const s of new Set([...near, ...bright])) { const ac = /^(Rigil Kentaurus|Toliman)$/.test(s.n); label(s.q, ac ? 'Alpha Centauri' : s.n, 'rgba(232, 239, 248, 0.8)', ac ? 'alpha-centauri' : slug(s.n)); }
 
     // out among the galaxies: the ones with names, nearest the middle of the view first
     if (cosmos && cam.range > GALAXIES_FROM * 1.5) {
-      const seen = [], stop = stopById(focusId), here = stop?.at.galaxy || (stop?.at.picture ? picOf(stop)?.galaxy : null);        // the one flown to is always named…
+      const seen = [], stop = stopOf(focusId), here = stop?.at.galaxy || (stop?.at.picture ? picOf(stop)?.galaxy : null);        // the one flown to is always named…
       for (const [i, n] of cosmos.names) {
         if (i === 0) continue;
         const p = GP(i), q = project(p), away = Math.hypot(...sub(p, cam.focus)), pic = picOfGalaxy[n];
@@ -538,7 +582,7 @@ export function initGalaxyView({ pause, onHide }) {
         if (q && q[0] > 8 && q[0] < W - 40 && q[1] > 8 && q[1] < H - 8 && Math.hypot(...sub(p, eye)) < cam.range * 9 && Math.hypot(...p) > cam.range * 0.02 && (away > cam.range * 0.06 || n === here)) seen.push({ n, q, away });
       }
       seen.sort((a, b) => a.away - b.away);
-      for (const s of seen.slice(0, W < 700 ? 6 : 12)) label(s.q, s.n, 'rgba(232, 239, 248, 0.85)');
+      for (const s of seen.slice(0, W < 700 ? 6 : 12)) label(s.q, s.n, 'rgba(232, 239, 248, 0.85)', slug(s.n));
     }
     return dSun;
   }
@@ -548,10 +592,15 @@ export function initGalaxyView({ pause, onHide }) {
     lastD = dSun;
     if (now - lastWords < 120) return;                        // a few times a second is plenty
     lastWords = now;
-    elDist.firstElementChild.textContent = fmtLy(dSun);
     elSpeed.textContent = flight ? fmtSpeed(speed * 31557600) : '';        // only on a flight: circling a stop is not travelling
-    const stop = stopById(focusId), fd = Math.hypot(...cam.focus) * LY;
-    const text = focusId === 'sun' ? (cosmos && dSun >= COSMOS_FROM_LY ? cosmosCaption(dSun) : sunCaption(dSun)) : `${stop.at.hole != null ? holeCaption(data.holes[stop.at.hole], stop.at.hole === 0) : stop.caption} That’s ${fmtLy(fd)} light-years from the Sun.`;
+    const stop = stopOf(focusId), fd = Math.hypot(...cam.focus) * LY;
+    // The big number is how far from the Sun.  On the way it is the camera's distance, running; at a stop
+    // it is the distance of the thing itself (the camera circles it a little way off, and two numbers that
+    // nearly agree read as a mistake).  Over the last third of the way there the one eases into the other.
+    let shown = dSun;
+    if (focusId !== 'sun') { const left = flight && flight.gap > 0 ? Math.hypot(...sub(cam.focus, flight.to)) / flight.gap : 0, k = Math.max(0, 1 - left / 0.33); shown = dSun + (fd - dSun) * k * k * (3 - 2 * k); }
+    elDist.firstElementChild.textContent = fmtLy(shown);
+    const text = focusId === 'sun' ? (cosmos && dSun >= COSMOS_FROM_LY ? cosmosCaption(dSun) : sunCaption(dSun)) : stop.at.hole != null ? holeCaption(data.holes[stop.at.hole], stop.at.hole === 0) : stop.caption;
     if (elCap.textContent !== text) elCap.textContent = text;
     // Out among the galaxies the panel says so, and the list turns to its Galaxies group; back among the
     // stars, both turn back.  (A stop that was picked is already in view: only a free flight moves the list.)
@@ -580,7 +629,7 @@ export function initGalaxyView({ pause, onHide }) {
     else if (idle) cam.yaw += dt * 0.02;
     updateCamera();
     // At a telescope picture the sky backdrop is turned down, so the picture is not lost against the Milky Way.
-    skyDim += ((stopById(focusId)?.at.picture ? 0.4 : 1) - skyDim) * (1 - Math.exp(-dt / 0.9));
+    skyDim += ((stopOf(focusId)?.at.picture ? 0.4 : 1) - skyDim) * (1 - Math.exp(-dt / 0.9));
     // Out to about 80 light-years a star is as bright as it would really look.  Beyond that the
     // exposure rises with distance, so the mapped stars stay in view as a cloud round the Sun.
     const far = Math.log10(Math.max(1, cam.range / 25));      // 0 out to about 80 light-years, 1 at 800, 2 at 8,000
@@ -606,7 +655,11 @@ export function initGalaxyView({ pause, onHide }) {
     if (!visible || !data) return;
     if (!G && !setupGL()) return;
     resize();
-    if (pendingStop) { const id = pendingStop; pendingStop = null; cam.range = HOME_R; flyToStop(id); return; }
+    if (pendingStop) {
+      const id = pendingStop; pendingStop = null;
+      if (resolve(id)) { cam.range = HOME_R; flyToStop(id); return; }
+      if (!cosmos) pendingStop = id; else writeHash({ galaxy: true });   // not a stop or a star: a galaxy, perhaps, once they come.  Meanwhile, the usual opening.
+    }
     // Arriving from the solar system: start just outside it, with the Sun a single point, and pull back to its neighbours.
     cam.focus = [0, 0, 0]; cam.range = START_R; cam.yaw = 2.2; cam.pitch = 0.32; focusId = 'sun'; markStop();
     flight = null; zoomTo(HOME_R, 9);
@@ -619,7 +672,7 @@ export function initGalaxyView({ pause, onHide }) {
     resume = pause ? pause() : null;
     box.hidden = false;
     document.body.classList.add('galaxy-mode');
-    pendingStop = stopId && stopById(stopId) ? stopById(stopId).id : null;
+    pendingStop = stopId && /^[a-z0-9-]{1,60}$/.test(String(stopId).toLowerCase()) ? String(stopId).toLowerCase() : null;
     writeHash({ galaxy: pendingStop && pendingStop !== 'sun' ? pendingStop : true });
     lastD = null; speed = 0; prev = performance.now();
     resize();
@@ -652,6 +705,7 @@ export function initGalaxyView({ pause, onHide }) {
     galaxyAt: (name) => (cosmos && cosmos.byName[name] != null ? GP(cosmos.byName[name]) : null),
     get pictures() { return pics.map((p) => ({ id: p.id, galaxy: p.galaxy || null, center: p.center, right: p.right, up: p.up, halfW: p.halfW, halfH: p.halfH, drawn: !!p.tex })); },
     screenOf: (p) => project(p),
+    get names() { return names.map((n) => ({ text: n.text, go: n.go, x: (n.x0 + n.x1) / 2, y: (n.y0 + n.y1) / 2 })); },
     litShare: () => new Promise((done) => { probe = done; }),
   };
 }

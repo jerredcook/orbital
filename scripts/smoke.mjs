@@ -220,15 +220,15 @@ try {
     await until(() => !window.__orbital.galaxyView.flying, 15000);          // the opening pull-back
     const lit = await G(() => window.__orbital.galaxyView.litShare());
     check('galaxyDrawsStars', lit > 0.002 && lit < 0.9);
-    const home = await G(() => ({ ly: window.__orbital.galaxyView.cam.range * 3.26156, cap: document.getElementById('galaxy-caption').textContent }));
+    const home = await G(() => ({ ly: window.__orbital.galaxyView.cam.range * 3.26156, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent }));
     check('galaxyOpensOnTheNeighborhood', Math.abs(home.ly - 14) < 0.5 && /neighborhood/.test(home.cap));
     // a stop: the nearest black hole, 657 light-years out
     await p.locator('.galaxy-stop[data-stop="black-hole"]').click();
     await until(() => !window.__orbital.galaxyView.flying, 15000);
-    const bh = await G(() => { const g = window.__orbital.galaxyView, h = g.holes[0], q = g.screenOf(h.p); return { focus: g.focus, hash: location.hash, cap: document.getElementById('galaxy-caption').textContent,
+    const bh = await G(() => { const g = window.__orbital.galaxyView, h = g.holes[0], q = g.screenOf(h.p); return { focus: g.focus, hash: location.hash, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent,
       ly: Math.hypot(...h.p) * 3.26156, name: h.n, centred: !!q && Math.abs(q[0] - innerWidth / 2) < 4 && Math.abs(q[1] - innerHeight / 2) < 4, yaw: g.cam.yaw, pressed: document.querySelector('.galaxy-stop[aria-pressed="true"]')?.dataset.stop }; });
     check('galaxyFliesToAStop', bh.focus === 'black-hole' && bh.centred && bh.hash === '#galaxy=black-hole' && bh.pressed === 'black-hole');
-    check('galaxyBlackHoleSaysItCannotBeSeen', bh.cap.includes(bh.name) && /can’t see it/.test(bh.cap) && bh.cap.includes(`${Math.round(bh.ly)} light-years`) && bh.ly > 500 && bh.ly < 800);
+    check('galaxyBlackHoleSaysItCannotBeSeen', bh.cap.includes(bh.name) && /can’t see it/.test(bh.cap) && bh.dist.startsWith(`${Math.round(bh.ly)} light-years`) && !/That’s/.test(bh.cap) && bh.ly > 500 && bh.ly < 800);
     // the same stop again: nothing to fly, so the view must not swing round
     await p.locator('.galaxy-stop[data-stop="black-hole"]').click(); await sleep(1500);
     check('galaxySameStopTwiceStaysPut', Math.abs(await G(() => window.__orbital.galaxyView.cam.yaw) - bh.yaw) < 1e-6);
@@ -251,7 +251,7 @@ try {
       const eye = [c.focus[0] + c.range * cp * Math.cos(c.yaw), c.focus[1] + c.range * cp * Math.sin(c.yaw), c.focus[2] + c.range * Math.sin(c.pitch)];
       const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => g.screenOf(q.center.map((v, k) => v + a * q.right[k] * q.halfW + b * q.up[k] * q.halfH)));
       const mid = g.screenOf(q.center), toSun = q.center.map((v) => -v), fromPic = eye.map((v, k) => v - q.center[k]);
-      return { drawn: q.drawn, hash: location.hash, cap: document.getElementById('galaxy-caption').textContent, pressed: document.querySelector('.galaxy-stop[aria-pressed="true"]')?.dataset.stop,
+      return { drawn: q.drawn, hash: location.hash, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent, pressed: document.querySelector('.galaxy-stop[aria-pressed="true"]')?.dataset.stop,
         centred: !!mid && Math.abs(mid[0] - innerWidth / 2) < 4 && Math.abs(mid[1] - innerHeight / 2) < 4,
         onScreen: corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight),
         span: corners[0] && corners[3] ? Math.hypot(corners[0][0] - corners[3][0], corners[0][1] - corners[3][1]) / innerHeight : 0,
@@ -261,7 +261,7 @@ try {
     check('galaxyPictureIsDrawn', pic.drawn && pic.pressed === 'orion-nebula' && pic.hash === '#galaxy=orion-nebula');
     check('galaxyPictureFitsTheScreen', pic.centred && pic.onScreen && pic.span > 0.4 && pic.span < 0.8);
     check('galaxyPictureSeenFromTheSunsSide', pic.sunSide > 0.999);
-    check('galaxyPictureSaysWhatItIs', /Roman telescope/.test(pic.cap) && /flat picture/.test(pic.cap) && pic.cap.includes('1,400 light-years from the Sun') && /NASA, STScI/.test(pic.attr));
+    check('galaxyPictureSaysWhatItIs', /Roman telescope/.test(pic.cap) && /flat picture/.test(pic.cap) && /^1,400 light-years from the Sun/.test(pic.dist) && !/That’s/.test(pic.cap) && /NASA, STScI/.test(pic.attr));
     const litPic = await G(() => window.__orbital.galaxyView.litShare());
     check('galaxyPictureLightsTheView', litPic > 0.02);   // (the sky behind is turned down at a picture, so the picture is most of the light)
     // the farthest stop: the Milky Way's core, 26,000 light-years out, past every star in the map
@@ -272,7 +272,7 @@ try {
       const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => g.screenOf(q.center.map((v, k) => v + a * q.right[k] * q.halfW + b * q.up[k] * q.halfH)));
       return { drawn: q.drawn, ly: Math.hypot(...g.cam.focus) * 3.26156, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent,
         onScreen: corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight) }; });
-    check('galaxyFliesToTheCore', core.drawn && core.onScreen && Math.abs(core.ly - 26000) < 60 && core.cap.includes('26,000 light-years from the Sun') && /heart of the Milky Way/.test(core.cap));
+    check('galaxyFliesToTheCore', core.drawn && core.onScreen && Math.abs(core.ly - 26000) < 60 && /^26,000 light-years from the Sun/.test(core.dist) && !/That’s/.test(core.cap) && /heart of the Milky Way/.test(core.cap));
     const litCore = await G(() => window.__orbital.galaxyView.litShare());
     check('galaxyCoreLightsTheView', litCore > 0.02);
     // a small one, from ESA's Hubble archive: the Crab Nebula, with its own credit while you are there
@@ -280,17 +280,42 @@ try {
     await until(() => window.__orbital.galaxyView.focus === 'crab-nebula' && !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.pictures.find((q) => q.id === 'crab-nebula').drawn, 25000);
     const crab = await G(() => { const g = window.__orbital.galaxyView, q = g.pictures.find((x) => x.id === 'crab-nebula');
       const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => g.screenOf(q.center.map((v, k) => v + a * q.right[k] * q.halfW + b * q.up[k] * q.halfH)));
-      return { onScreen: corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight), cap: document.getElementById('galaxy-caption').textContent, attr: document.getElementById('galaxy-attr').textContent, rangeLy: g.cam.range * 3.26156 }; });
-    check('galaxySmallPictureFitsToo', crab.onScreen && crab.rangeLy > 10 && crab.rangeLy < 80 && /1054/.test(crab.cap) && crab.cap.includes('6,500 light-years from the Sun'));
+      return { onScreen: corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight), cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent, attr: document.getElementById('galaxy-attr').textContent, rangeLy: g.cam.range * 3.26156 }; });
+    check('galaxySmallPictureFitsToo', crab.onScreen && crab.rangeLy > 10 && crab.rangeLy < 80 && /1054/.test(crab.cap) && /^6,500 light-years from the Sun/.test(crab.dist) && !/That’s/.test(crab.cap));
     check('galaxyPictureCreditFollowsTheStop', /This picture: NASA, ESA, J\. Hester/.test(crab.attr) && !/Caltech/.test(crab.attr));
     // out past the stars: Fly out once goes to the edge of the star map, and again goes out among the galaxies
     await p.locator('.galaxy-stop[data-stop="sun"]').click();
     await until(() => window.__orbital.galaxyView.focus === 'sun' && !window.__orbital.galaxyView.flying, 25000);
     await until(() => window.__orbital.galaxyView.galaxies > 0, 20000);
     check('galaxiesAreLoaded', await G(() => window.__orbital.galaxyView.galaxies > 12000));
+    // Names take a click.  A star that has no stop of its own: the mouse turns to a hand over its name, a click
+    // flies there, the link says where, the caption is made for it, and the one big number is the star's own distance.
+    {
+      const pick = await G(() => window.__orbital.galaxyView.names.find((n) => n.go !== 'sun' && !document.querySelector(`.galaxy-stop[data-stop="${n.go}"]`)));
+      await p.mouse.move(pick.x, pick.y);
+      const hand = await G(() => getComputedStyle(document.getElementById('galaxy-stars')).cursor);
+      await p.mouse.click(pick.x, pick.y);
+      await until(() => window.__orbital.galaxyView.focus !== 'sun' && !window.__orbital.galaxyView.flying, 30000);
+      await sleep(400);
+      const at = await G(() => { const g = window.__orbital.galaxyView; return { focus: g.focus, hash: location.hash, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent,
+        ly: Math.hypot(...g.cam.focus) * 3.26156, pressed: document.querySelector('.galaxy-stop[aria-pressed="true"]')?.dataset.stop || null }; });
+      R._name = { pick: pick.text, dist: at.dist, cap: at.cap };
+      check('galaxyNameTakesAClick', hand === 'pointer' && at.focus === pick.go && at.hash === `#galaxy=${pick.go}` && at.pressed === null);
+      check('galaxyNamedStarGetsACaption', at.cap.startsWith(`You’re at ${pick.text}. It gives off `) && /the Sun/.test(at.cap));
+      check('galaxyStopShowsOneDistance', Math.abs(parseFloat(at.dist.replace(/,/g, '')) - at.ly) <= Math.max(0.51, at.ly * 0.02) && /light-years from the Sun$/.test(at.dist) && !/light-years/.test(at.cap));
+      // …and any name works in a link, a cluster with no stop of its own included
+      await G(() => { window.__orbital.galaxyView.show('hydra-cluster'); });
+      await until(() => window.__orbital.galaxyView.focus === 'hydra-cluster' && !window.__orbital.galaxyView.flying, 40000);
+      await sleep(400);
+      const hy = await G(() => ({ hash: location.hash, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent }));
+      check('galaxyLinkToAnyName', hy.hash === '#galaxy=hydra-cluster' && /^You’re at the Hydra Cluster/.test(hy.cap) && /^1\d\d million light-years from the Sun/.test(hy.dist));
+      check('galaxyUnknownNameIsRefused', await G(() => window.__orbital.galaxyView.flyToStop('no-such-place') === false && window.__orbital.galaxyView.focus === 'hydra-cluster'));
+      await p.locator('.galaxy-stop[data-stop="sun"]').click();
+      await until(() => window.__orbital.galaxyView.focus === 'sun' && !window.__orbital.galaxyView.flying, 25000);
+    }
     await p.locator('#galaxy-out').click();
     await until(() => !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.cam.range * 3.26156 > 11000, 60000);
-    const edge = await G(() => ({ ly: window.__orbital.galaxyView.cam.range * 3.26156, cap: document.getElementById('galaxy-caption').textContent }));
+    const edge = await G(() => ({ ly: window.__orbital.galaxyView.cam.range * 3.26156, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent }));
     check('flyOutStopsFirstAtTheEdgeOfTheStars', Math.abs(edge.ly - 12000) < 200 && /mapped stars/.test(edge.cap));
     await p.locator('#galaxy-out').click();
     await until(() => !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.cam.range * 3.26156 > 500e6, 70000);
@@ -313,21 +338,21 @@ try {
     await p.locator('.galaxy-stop[data-stop="virgo-cluster"]').click();
     await until(() => window.__orbital.galaxyView.focus === 'virgo-cluster' && !window.__orbital.galaxyView.flying, 30000);
     const virgo = await G(() => { const g = window.__orbital.galaxyView, q = g.screenOf(g.galaxyAt('Virgo Cluster'));
-      return { hash: location.hash, cap: document.getElementById('galaxy-caption').textContent, centred: !!q && Math.abs(q[0] - innerWidth / 2) < 4 && Math.abs(q[1] - innerHeight / 2) < 4 }; });
-    check('galaxyStopFliesToACluster', virgo.centred && virgo.hash === '#galaxy=virgo-cluster' && /^You’re at the Virgo Cluster/.test(virgo.cap) && virgo.cap.includes('51 million light-years from the Sun'));
+      return { hash: location.hash, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent, centred: !!q && Math.abs(q[0] - innerWidth / 2) < 4 && Math.abs(q[1] - innerHeight / 2) < 4 }; });
+    check('galaxyStopFliesToACluster', virgo.centred && virgo.hash === '#galaxy=virgo-cluster' && /^You’re at the Virgo Cluster/.test(virgo.cap) && /^51 million light-years from the Sun/.test(virgo.dist) && !/That’s/.test(virgo.cap));
     // a galaxy with a picture: Andromeda, 2.5 million light-years away, in Hubble's mosaic hung on its dot
     await p.locator('.galaxy-stop[data-stop="andromeda"]').click();
     await until(() => window.__orbital.galaxyView.focus === 'andromeda' && !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.pictures.find((q) => q.id === 'andromeda').drawn, 40000);
     const m31 = await G(() => { const g = window.__orbital.galaxyView, q = g.pictures.find((x) => x.id === 'andromeda'), dot = g.galaxyAt('Andromeda Galaxy'), mid = g.screenOf(q.center);
       const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => g.screenOf(q.center.map((v, k) => v + a * q.right[k] * q.halfW + b * q.up[k] * q.halfH)));
       const off = dot.map((v, k) => v - q.center[k]);
-      return { hash: location.hash, cap: document.getElementById('galaxy-caption').textContent, attr: document.getElementById('galaxy-attr').textContent, pressed: document.querySelector('.galaxy-stop[aria-pressed="true"]')?.dataset.stop,
+      return { hash: location.hash, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent, attr: document.getElementById('galaxy-attr').textContent, pressed: document.querySelector('.galaxy-stop[aria-pressed="true"]')?.dataset.stop,
         centred: !!mid && Math.abs(mid[0] - innerWidth / 2) < 4 && Math.abs(mid[1] - innerHeight / 2) < 4,
         onScreen: corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight),
         // the galaxy's dot is inside the picture, and the picture is as far away as the dot is
         onItsDot: Math.abs(off[0] * q.right[0] + off[1] * q.right[1] + off[2] * q.right[2]) < q.halfW && Math.abs(off[0] * q.up[0] + off[1] * q.up[1] + off[2] * q.up[2]) < q.halfH && Math.abs(Math.hypot(...q.center) / Math.hypot(...dot) - 1) < 1e-3,
         wideLy: 2 * q.halfW * 3.26156, group: document.querySelector('.galaxy-stop[data-stop="andromeda"]').previousElementSibling?.previousElementSibling?.textContent }; });
-    check('galaxyStopFliesToAndromeda', m31.centred && m31.onScreen && m31.pressed === 'andromeda' && m31.hash === '#galaxy=andromeda' && /^You’re looking at the Andromeda Galaxy/.test(m31.cap) && m31.cap.includes('2.5 million light-years from the Sun'));
+    check('galaxyStopFliesToAndromeda', m31.centred && m31.onScreen && m31.pressed === 'andromeda' && m31.hash === '#galaxy=andromeda' && /^You’re looking at the Andromeda Galaxy/.test(m31.cap) && /^2\.5 million light-years from the Sun/.test(m31.dist) && !/That’s/.test(m31.cap));
     check('galaxyPictureHangsOnItsGalaxy', m31.onItsDot && m31.wideLy > 95e3 && m31.wideLy < 110e3 && /This picture: NASA, ESA, B\. Williams/.test(m31.attr));
     check('galaxyPictureOfAGalaxyLightsTheView', await G(() => window.__orbital.galaxyView.litShare()) > 0.01);
     check('galaxiesHaveTheirOwnGroupInTheList', m31.group === 'Galaxies' && await G(() => [...document.querySelectorAll('#galaxy-stops .galaxy-label-group')].map((e) => e.textContent).join('|')) === 'Telescope pictures|Galaxies');
@@ -820,6 +845,29 @@ try {
     const both = await s.evaluate(() => ({ hud: document.getElementById('tl-hud-play').textContent, legend: document.getElementById('tl-play').textContent,
       label: document.getElementById('tl-label').textContent, year: document.getElementById('tl-hud-year').textContent }));
     check('timelineReadoutMirrorsLegend', yr >= 1975 && both.hud === '⏸' && both.legend === '⏸' && both.label.startsWith(both.year));
+    await cx.close();
+  }
+  // The stars and galaxies are on the front door: a button on the first-visit card, and two chips on the welcome card.
+  {
+    const cx = await b.newContext({ viewport: { width: 1280, height: 800 } });   // empty storage: a new visitor
+    await blockCelestrak(cx, celestrakHits);
+    const s = await cx.newPage();
+    await s.goto(URL, { waitUntil: 'load', timeout: 30000 });
+    await s.waitForFunction(() => window.__orbital?.feedSettled && window.__orbital.catalog.length > 500 && window.__orbital.lastBuf, null, { timeout: 60000 });
+    await sleep(1500);
+    const fits = await s.evaluate(() => { const b = document.getElementById('starter-stars').getBoundingClientRect(), c = document.getElementById('starter').getBoundingClientRect(); return b.width > 100 && b.left >= c.left && b.right <= c.right && b.bottom <= c.bottom && c.bottom <= innerHeight; });
+    await s.locator('#starter-stars').click();
+    await s.waitForFunction(() => window.__orbital.galaxyView.ready, null, { timeout: 60000 }).catch(() => {});
+    check('starterFliesOutToTheStars', fits && await s.evaluate(() => window.__orbital.galaxyView.ready && window.__orbital.galaxyView.focus === 'sun' && document.getElementById('starter').hidden && location.hash === '#galaxy'));
+    await s.locator('#galaxy-exit').click();
+    await sleep(600);
+    await s.locator('#system-exit').click();
+    await s.waitForFunction(() => !document.body.classList.contains('system-mode'), null, { timeout: 15000 }).catch(() => {});
+    await s.locator('#help-toggle').click();
+    await sleep(300);
+    await s.locator('.welcome-chip[data-go="galaxy:whirlpool-galaxy"]').click();
+    await s.waitForFunction(() => window.__orbital.galaxyView.focus === 'whirlpool-galaxy' && !window.__orbital.galaxyView.flying, null, { timeout: 90000 }).catch(() => {});
+    check('welcomeChipFliesToAGalaxy', await s.evaluate(() => window.__orbital.galaxyView.focus === 'whirlpool-galaxy' && document.getElementById('welcome').hidden && location.hash === '#galaxy=whirlpool-galaxy' && /Whirlpool/.test(document.getElementById('galaxy-caption').textContent)));
     await cx.close();
   }
   // Objects catalogued since July 2026 have six-digit numbers, which the

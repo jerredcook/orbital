@@ -47,7 +47,7 @@ connection (from the cached shell and the cached element sets).
 | What the dots are | blue / violet / yellow / orange: **active satellites** by orbit (LEO / MEO / GEO / HEO); pink: **inactive satellites**; green: **rocket bodies**; grey: **debris** and objects not yet identified. Each has a legend row with a live count and a switch. The globe opens with the active satellites only; the other three kinds start switched off, and a visitor's choice of them is kept on their device (`src/legend-prefs.js`). Headline counts (the first-visit card, the timeline, capture mode) count active satellites only |
 | Search | `/` or click the search box (name or NORAD ID) |
 | Deselect / close | `Esc` or click empty space |
-| First visit | a small starter card beside the globe (never over it): the live satellite count, and three ways in — **Find the Space Station**, **Watch 1957 → today**, **Take the tour**. It goes away for good once you pick a satellite, press one of its buttons or use the top bar (`src/starter.js`) |
+| First visit | a small starter card beside the globe (never over it): the live satellite count, and four ways in — **Find the Space Station**, **Watch 1957 → today**, **Take the tour**, **Fly out to the stars and galaxies**. It goes away for good once you pick a satellite, press one of its buttons or use the top bar (`src/starter.js`) |
 | Help | the `?` button opens the welcome card (a 3-tip intro + quick-jump chips). **"See everything it can do"** opens the full in-app guide — its own scrollable page documenting every feature, also reachable at `#guide` |
 | Time warp | − / + buttons, NOW to return to real time |
 | Launch timeline | legend toggle, or open the app at **`#timeline`** to land straight in it, playing — scrub or ▶-play from 1957 to today and watch the tracked population accumulate by launch year; era banners flash the milestones. A run takes about 40 s at normal speed and is paced, not linear: the sparse early decades go by quickly and the Starlink years get a third of the time (the same pacing as capture mode). While it is on, a readout on the globe shows the year, how many of today's active satellites had been launched by then, play/pause and ✕ — so it works on a phone without opening the drawer |
@@ -578,7 +578,13 @@ Design notes for the 3D close-up view:
   the foot, and the view measures its height so the caption box and the Fly-to list stop
   above it.  The Fly-to list scrolls inside itself and follows the flight: past 60,000
   light-years it turns to its Galaxies group, and back near the Sun to its top (only on a free
-  flight; a stop you picked is brought into view instead).  At a picture stop the
+  flight; a stop you picked is brought into view instead).  Every name the view draws takes a
+  tap: `resolve()` in `src/galaxy.js` turns a link word (`slug()` of the name, so
+  `#galaxy=deneb` or `#galaxy=hydra-cluster`) into one of the stops or, for the 782 named
+  stars, the other black holes and the named galaxies without one, a stop made on the spot
+  with a caption from `starCaption()` / `galaxyCaption()`.  At a stop the big number is the
+  distance of the thing itself (the camera circles it a little way off); on a flight it is
+  the camera's, easing into the other over the last third of the way.  At a picture stop the
   Gaia sky backdrop is turned down so the picture is not lost against the Milky Way.
 - Pictures of other galaxies (`public/galaxy/pictures/`; the entries of `PICTURES` with a
   `galaxy`): Hubble's Andromeda mosaic, Triangulum, M81, Centaurus A, M83, Pinwheel, Whirlpool, Sombrero and Antennae from ESA's

@@ -59,6 +59,7 @@
       <button id="starter-iss" class="starter-btn" type="button">🛰 Find the Space Station</button>
       <button id="starter-timeline" class="starter-btn" type="button">▶ Watch 1957 → today</button>
       <button id="starter-tour" class="starter-btn" type="button">🚀 Take the tour</button>
+      <button id="starter-stars" class="starter-btn" type="button">✦ Fly out to the stars and galaxies</button>
     </div>
   </div>
 
@@ -83,7 +84,7 @@
       <p class="welcome-lede">Thousands of satellites circling Earth live — and the whole solar system to fly through.</p>
       <ul class="welcome-tips">
         <li><span>🛰</span><div><b>Tap any dot</b> to track a satellite — blue, violet, yellow and orange are working satellites by how high they orbit. Tick <b>Inactive</b>, <b>Rocket bodies</b> or <b>Debris</b> in the side panel to add the dead satellites, spent rocket stages and debris. Search up top by name or number.</div></li>
-        <li><span>☉</span><div><b>System</b> flies you out to the Sun, the planets, their moons and the spacecraft visiting them — tap anything to fly to it.</div></li>
+        <li><span>☉</span><div><b>System</b> flies you out to the Sun, the planets, their moons and the spacecraft visiting them — tap anything to fly to it. From there, <b>Fly out to the stars</b> keeps going, through 415,000 real stars and out to 17,000 galaxies.</div></li>
         <li><span>☰</span><div>The <b>side panel</b> (tap <b>☰</b> on a phone) has orbit filters, close-approach alerts, and <b>ground-station passes</b>: drop a spot on Earth and see what flies over.</div></li>
       </ul>
       <div class="welcome-jump">
@@ -96,6 +97,8 @@
           <button class="welcome-chip" type="button" data-go="body:Saturn">🪐 Saturn</button>
           <button class="welcome-chip" type="button" data-go="body:Pluto">🫀 Pluto &amp; Charon</button>
           <button class="welcome-chip" type="button" data-go="luna">🌑 The Moon</button>
+          <button class="welcome-chip" type="button" data-go="galaxy">✦ The stars</button>
+          <button class="welcome-chip" type="button" data-go="galaxy:whirlpool-galaxy">🌀 Whirlpool Galaxy</button>
         </div>
       </div>
       <p class="welcome-hint">Drag to rotate · pinch or scroll to zoom · the ✕ (or Esc) steps back</p>
@@ -242,7 +245,7 @@
         <button id="galaxy-out" type="button">Fly out ▶</button>
         <button id="galaxy-home" type="button">◀ Fly home</button>
       </div>
-      <div id="galaxy-hint">drag to turn · scroll or pinch to move in and out</div>
+      <div id="galaxy-hint">drag to turn · scroll or pinch to move in and out<span class="galaxy-hint-more">tap a name to fly to it</span></div>
     </div>
     <div id="galaxy-status" hidden><span></span><button id="galaxy-retry" type="button" hidden>Try again</button></div>
     <div id="galaxy-attr">Sky: ESA/Gaia/DPAC, CC BY-SA 3.0 IGO · Stars &amp; black holes: ESA/Gaia/DPAC, Gaia Data Release 4, via ARI Heidelberg · Star names &amp; the brightest stars: HYG 4.1, astronexus.com, CC BY-SA 4.0 · Galaxies: 2MASS Redshift Survey, Tully 2015, Cosmicflows-3 · Telescope pictures: NASA, ESA, CSA, STScI</div>

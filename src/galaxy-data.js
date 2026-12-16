@@ -160,6 +160,31 @@ export const STOPS = [
 ];
 export const stopById = (id) => STOPS.find((s) => s.id === String(id).toLowerCase()) || null;
 
+// ---- anything with a name ----
+// Every star and galaxy the view puts a name on can be flown to by tapping the name, and linked to
+// (#galaxy=deneb).  The few in STOPS have a caption written for them; the rest get one made here.
+
+/** A name as it goes in a link: "Rigil Kentaurus" → "rigil-kentaurus", "Lusitânia" → "lusitania". */
+export const slug = (name) => String(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+/** What to say at a star that has no stop of its own, from its absolute magnitude: how much light it gives off beside the Sun's (4.83). */
+export function starCaption(name, absMag) {
+  const L = 10 ** (0.4 * (4.83 - absMag));
+  const two = (v) => { const k = 10 ** (Math.floor(Math.log10(v)) - 1); return (Math.round(v / k) * k).toLocaleString('en-US', { maximumFractionDigits: 1 }); };   // two figures: 54,000, 23, 1.7
+  const light = L >= 1.5 ? `about ${two(L)} times as much light as the Sun`
+    : L > 0.67 ? 'about as much light as the Sun'
+    : L >= 0.01 ? `about ${Math.max(1, Math.round(L * 100))}% of the light the Sun does`
+    : 'less than 1% of the light the Sun does';
+  return `You’re at ${name}. It gives off ${light}.`;
+}
+
+/** What to say at a galaxy or a cluster that has no stop of its own. */
+export function galaxyCaption(name, count) {
+  const the = /(Galaxy|Galaxies|Cloud|Cluster)$/.test(name) ? 'the ' : '';
+  return /Cluster$/.test(name) ? `You’re at ${the}${name}, one of the big clusters of galaxies in this map.`
+    : `You’re at ${the}${name}, one of the ${count.toLocaleString('en-US')} galaxies in this map.`;
+}
+
 // ---- telescope pictures ----
 // A picture a telescope took, hung in the map where the thing it shows is, as big as that
 // thing is, and turned the way it lies on the sky.  Seen from the Sun it covers the patch
