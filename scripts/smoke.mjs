@@ -857,17 +857,22 @@ try {
     await sleep(1500);
     const fits = await s.evaluate(() => { const b = document.getElementById('starter-stars').getBoundingClientRect(), c = document.getElementById('starter').getBoundingClientRect(); return b.width > 100 && b.left >= c.left && b.right <= c.right && b.bottom <= c.bottom && c.bottom <= innerHeight; });
     await s.locator('#starter-stars').click();
-    await s.waitForFunction(() => window.__orbital.galaxyView.ready, null, { timeout: 60000 }).catch(() => {});
+    await s.waitForFunction(() => window.__orbital.galaxyView.ready, null, { timeout: 120000 }).catch(() => {});
     check('starterFliesOutToTheStars', fits && await s.evaluate(() => window.__orbital.galaxyView.ready && window.__orbital.galaxyView.focus === 'sun' && document.getElementById('starter').hidden && location.hash === '#galaxy'));
-    await s.locator('#galaxy-exit').click();
-    await sleep(600);
-    await s.locator('#system-exit').click();
-    await s.waitForFunction(() => !document.body.classList.contains('system-mode'), null, { timeout: 15000 }).catch(() => {});
-    await s.locator('#help-toggle').click();
+    await s.close();
+    // The welcome card's chip, on a page of its own.  (This used to carry on in the page above, clicking its
+    // way back out of the stars and the solar system first: on the CI runners, with two 3D views just opened
+    // and nothing yet drawn in one of them, those two clicks could not get a turn inside 30 s, and the deploy
+    // of 0.6.20 stopped there twice.  Leaving a view is checked where the suite has always checked it, above.)
+    const w = await cx.newPage();
+    await w.goto(URL, { waitUntil: 'load', timeout: 30000 });
+    await w.waitForFunction(() => window.__orbital?.feedSettled && window.__orbital.catalog.length > 500 && window.__orbital.lastBuf, null, { timeout: 60000 });
+    await sleep(1000);
+    await w.locator('#help-toggle').click({ timeout: 60000 });
     await sleep(300);
-    await s.locator('.welcome-chip[data-go="galaxy:whirlpool-galaxy"]').click();
-    await s.waitForFunction(() => window.__orbital.galaxyView.focus === 'whirlpool-galaxy' && !window.__orbital.galaxyView.flying, null, { timeout: 90000 }).catch(() => {});
-    check('welcomeChipFliesToAGalaxy', await s.evaluate(() => window.__orbital.galaxyView.focus === 'whirlpool-galaxy' && document.getElementById('welcome').hidden && location.hash === '#galaxy=whirlpool-galaxy' && /Whirlpool/.test(document.getElementById('galaxy-caption').textContent)));
+    await w.locator('.welcome-chip[data-go="galaxy:whirlpool-galaxy"]').click({ timeout: 60000 });
+    await w.waitForFunction(() => window.__orbital.galaxyView.focus === 'whirlpool-galaxy' && !window.__orbital.galaxyView.flying, null, { timeout: 120000 }).catch(() => {});
+    check('welcomeChipFliesToAGalaxy', await w.evaluate(() => window.__orbital.galaxyView.focus === 'whirlpool-galaxy' && document.getElementById('welcome').hidden && location.hash === '#galaxy=whirlpool-galaxy' && /Whirlpool/.test(document.getElementById('galaxy-caption').textContent)));
     await cx.close();
   }
   // Objects catalogued since July 2026 have six-digit numbers, which the
@@ -993,7 +998,7 @@ try {
   check('neverContactsCelestrak', celestrakHits.length === 0);
   check('dataComesFromTheSite', dataRequests.some((u) => /\/data\/meta\.json/.test(u)) && dataRequests.some((u) => /\/data\/active\.tle\?v=[0-9a-f]+/.test(u)));
 } catch (e) {
-  R._fatal = String(e).slice(0, 240);
+  R._fatal = String(e).slice(0, 1600);   // the whole of a click's log: the reason is at the end of it
 } finally {
   await b.close();
 }
