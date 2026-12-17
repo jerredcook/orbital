@@ -122,6 +122,13 @@ try {
   // A finger needs room: the app's own floor is 34 px for touch controls.
   R._smallTargets = ids.filter((k) => bar[k] && Math.min(bar[k].w, bar[k].h) < 34);
   check('topbarTouchTargets', R._smallTargets.length === 0);
+  // Two rows on a phone: the search box across the first, and the five places to go in words on the second
+  // (they were bare glyphs once, and nobody could tell which was which).
+  const words = await O(() => ['system', 'moon', 'missions', 'catalog', 'help'].map((k) => { const b = document.getElementById(`${k}-toggle`), l = b.querySelector('.tb-label'), r = l.getBoundingClientRect(), o = b.getBoundingClientRect();
+    return { k, text: l.textContent, shown: r.width > 10 && r.left >= o.left && r.right <= o.right + 1, glyph: b.querySelector('.tb-icon').getBoundingClientRect().width }; }));
+  R._topbarWords = words.map((w) => w.text).join(' ');
+  check('topbarButtonsAreWords', words.every((w) => w.shown && w.glyph === 0) && R._topbarWords === 'System Moon Missions Catalog Help');
+  check('topbarSearchHasItsOwnRow', bar.search.w > W * 0.7 && ['system-toggle', 'moon-toggle', 'missions-toggle', 'catalog-toggle', 'help-toggle'].every((k) => bar[k].y >= bar.search.y + bar.search.h));
   const timebar = await rect('#timebar');
   check('timebarOnScreen', fits(timebar));
   check('noSideScroll', await noSideScroll());
@@ -446,6 +453,10 @@ try {
   await poll(() => O(() => window.__orbital.moonView.visible), (v) => v, 20);
   await sleep(1200);
   check('moonOpensByTap', await O(() => window.__orbital.moonView.visible) && fits(await rect('#moon-exit')));
+  {   // the way back is under the bar's buttons, not on top of them
+    const exit = await rect('#moon-exit'), btns = await Promise.all(['#system-toggle', '#moon-toggle', '#missions-toggle', '#catalog-toggle', '#help-toggle'].map(rect));
+    check('moonExitClearOfTheTopBar', btns.every((q) => fits(q) && !overlap(exit, q)));
+  }
   await p.locator('#moon-exit').tap();
   await poll(() => O(() => !window.__orbital.moonView.visible), (v) => v, 20);
   check('moonExitsByTap', await O(() => !window.__orbital.moonView.visible));

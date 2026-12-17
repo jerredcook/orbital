@@ -30,7 +30,7 @@
    panel (right / bottom) and the timebar — z above the phone drawer + scrim so
    the narration survives any state a stop sets up. */
 #tour-card {
-  position: absolute; top: calc(96px + env(safe-area-inset-top, 0px));
+  position: absolute; top: calc(96px + var(--tb-more, 0px) + env(safe-area-inset-top, 0px));
   left: 50%; transform: translateX(-50%);
   width: min(460px, calc(100vw - 24px));
   background: rgba(13, 19, 29, 0.94); border: 1px solid #2A3A50; border-radius: 12px;
@@ -800,7 +800,7 @@ body:not(.system-mode) #system-legend { display: none; }
    centre, under the top bar — the bottom belongs to the time bar, toasts and (on
    a phone) the satellite panel. */
 #tl-hud {
-  position: absolute; top: calc(58px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  position: absolute; top: calc(58px + var(--tb-more, 0px) + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
   z-index: 12; display: flex; align-items: center; gap: 12px;
   padding: 8px 10px; max-width: calc(100vw - 24px);
   background: rgba(13,19,29,0.9); border: 1px solid #1E2A3A; border-radius: 8px;
@@ -822,13 +822,13 @@ body.system-mode #tl-hud, body.moon-mode #tl-hud, body.clip-mode #tl-hud { displ
 }
 #tl-hud-count { font-size: 11.5px; color: #AEB9C8; white-space: nowrap; }
 /* the milestone flash drops below the readout while it is up */
-body.tl-on:not(.system-mode):not(.moon-mode):not(.clip-mode) #tl-era { top: calc(132px + env(safe-area-inset-top, 0px)); }
+body.tl-on:not(.system-mode):not(.moon-mode):not(.clip-mode) #tl-era { top: calc(132px + var(--tb-more, 0px) + env(safe-area-inset-top, 0px)); }
 
 /* era milestone flash — centered near the top, fades in and out */
 #tl-era {
   /* Above the phone drawer (z 30) + scrim (z 29): milestone flashes must stay
      visible while the timeline plays from inside the open drawer. */
-  position: absolute; top: 64px; left: 0; right: 0; z-index: 35;
+  position: absolute; top: calc(64px + var(--tb-more, 0px)); left: 0; right: 0; z-index: 35;
   text-align: center; pointer-events: none;
   font-family: ui-monospace, monospace; font-size: 18px; letter-spacing: 0.06em;
   color: #FFD166; text-shadow: 0 2px 8px #05070C, 0 0 18px rgba(255,209,102,0.4);
@@ -1030,7 +1030,7 @@ body.tl-on:not(.system-mode):not(.moon-mode):not(.clip-mode) #tl-era { top: calc
   /* the display-options legend becomes a slide-in drawer (top tracks the notch
      inset like the topbar does) */
   #legend {
-    top: calc(50px + env(safe-area-inset-top, 0px)); left: 0; bottom: 0; width: min(86vw, 280px);
+    top: calc(50px + var(--tb-more, 0px) + env(safe-area-inset-top, 0px)); left: 0; bottom: 0; width: min(86vw, 280px);
     max-height: calc(100dvh - 50px - env(safe-area-inset-top, 0px));
     border-radius: 0; border-left: none; border-top: none; overflow-y: auto;
     transform: translateX(-105%); transition: transform 0.22s ease; z-index: 30;
@@ -1082,14 +1082,30 @@ body.tl-on:not(.system-mode):not(.moon-mode):not(.clip-mode) #tl-era { top: calc
   .brand-sub { display: none; }
   .brand-mark { font-size: 13px; letter-spacing: 0.18em; }
   #topbar { padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px; gap: 6px; }   /* keep the notch inset the wide layout has */
-  /* Six icon buttons + search must fit a 360 px phone without spilling off the
-     right edge (they once did — the page became wider than the screen), and
-     each must be a real finger target: 36 px square. */
+  /* Two rows.  The bar used to be one row of six bare glyphs and a sliver of a search box, and a new
+     visitor could not tell ☉ from ◐ from ✦.  Now the first row is ☰ and the search box at full width,
+     and the second is the five places to go, in words.  Everything must fit a 320 px phone without
+     spilling off the right edge (the bar once did — the page became wider than the screen), and each
+     button must be a real finger target: 36 px tall.  --tb-more is the height the second row adds,
+     for the things that sit just under the bar. */
+  :root { --tb-more: 42px; }
+  #topbar { flex-wrap: wrap; row-gap: 6px; justify-content: flex-start; }
   #legend-toggle, #system-toggle, #moon-toggle, #missions-toggle, #catalog-toggle, #help-toggle {
     display: inline-flex; align-items: center; justify-content: center; flex: none;
     min-width: 36px; width: auto; height: 36px; padding: 0 8px; font-size: 13px;
   }
-  .topbar-right { flex: 1 1 0; min-width: 0; max-width: 220px; }
+  #legend-toggle { order: 0; }
+  .topbar-right { order: 1; flex: 1 1 calc(100% - 50px); min-width: 0; max-width: none; }   /* wide enough to push the five buttons to their own row */
+  #system-toggle, #moon-toggle, #missions-toggle, #catalog-toggle, #help-toggle {
+    order: 2; flex: 1 1 auto; padding: 0 4px;
+    font-family: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: 0;
+  }
+  #topbar .tb-icon { display: none; }
+  #topbar .tb-label { display: inline; }
+  .topbar-right { z-index: 12; }                /* the list of search results drops over the second row, not under it (those buttons are at 10) */
+  /* The Moon view has no ☰ and no search box, so its bar is the five buttons in one row: its way back
+     sits under them.  (It used to sit on top of the first two.) */
+  #moon-exit { top: calc(52px + env(safe-area-inset-top, 0px)); left: 10px; }
   #search { width: 100%; max-width: none; min-height: 36px; box-sizing: border-box; }
   #search-results { max-width: calc(100vw - 20px); }
 

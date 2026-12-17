@@ -10,6 +10,15 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.21 — 17 December 2026
+
+- **On a phone, the top bar now says where each button goes.** It used to be six
+  small symbols in a row. Now the search box runs across the top, and under it
+  are System, Moon, Missions, Catalog and Help in words.
+- **The search box on a phone is wide enough to read what you type.**
+- Fixed: in the Moon view on a phone, the Back to Earth button sat on top of two
+  of the top bar's buttons. It's under them now.
+
 ## 0.6.20 — 16 December 2026
 
 - **Tap a name to fly there.** Any star or galaxy with its name on the screen is
