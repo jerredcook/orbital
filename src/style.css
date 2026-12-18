@@ -526,6 +526,16 @@ body:not(.system-mode) #system-legend { display: none; }
   padding: 8px 12px; font-family: ui-monospace, monospace; font-size: 12px; color: #C9D4E3;
 }
 #probe-timeline[hidden] { display: none; }
+/* The foot of the system view, bottom up: the credit, then the time bar and this timeline.  The credit
+   is one line on a wide screen and six on a phone, so the others sit on its measured height
+   (--system-attr-h, kept by main.js; 0 while a body's globe has the screen and its own credit).
+   The gap used to be fixed, and the credit outgrew it: it ran through the time bar at every width. */
+body.system-mode #timebar { bottom: calc(max(16px, var(--system-attr-h, 0px) + 14px) + env(safe-area-inset-bottom)); }
+#probe-timeline { bottom: max(36px, calc(var(--system-attr-h, 0px) + 14px)); }
+/* Too narrow for the timeline and the time bar side by side: the timeline goes on top. */
+@media (max-width: 860px) {
+  #probe-timeline { bottom: calc(max(16px, var(--system-attr-h, 0px) + 14px) + 54px); }
+}
 .ptl-row { display: flex; align-items: center; gap: 6px; cursor: pointer; letter-spacing: 0.04em; }
 .ptl-row input { accent-color: #6FE0FF; cursor: pointer; }
 #ptl-controls { margin-top: 6px; display: flex; align-items: center; gap: 8px; }
@@ -1166,10 +1176,23 @@ body.tl-on:not(.system-mode):not(.moon-mode):not(.clip-mode) #tl-era { top: calc
      grow tall enough to collide). */
   #timebar { white-space: nowrap; padding: 6px 10px; gap: 7px; font-size: 11px; }
   #timebar #time-clock { white-space: nowrap; }
-  body.system-mode #timebar { bottom: 56px; }
-  #probe-timeline { left: 8px; right: 8px; bottom: 96px; }
+  body.system-mode #timebar { bottom: max(56px, calc(var(--system-attr-h, 0px) + 14px)); }
+  #probe-timeline { left: 8px; right: 8px; bottom: max(96px, calc(var(--system-attr-h, 0px) + 54px)); }
+  /* …and a body's card stops short of all three, and scrolls inside itself if it has to. */
+  body.system-mode:not(.body-mode) #system-panel, body.system-mode:not(.body-mode) #moon-panel, body.system-mode:not(.body-mode) #probe-panel {
+    max-height: calc(100dvh - 56px - max(142px, var(--system-attr-h, 0px) + 100px));
+  }
   #system-attr, #body-attr { left: 8px; right: 8px; bottom: 8px; font-size: 9px; line-height: 1.3; }
   #body-attr { max-width: none; }
+}
+
+/* The smallest phones (320 px across: the first iPhone SE, and the 5 before it).  The time bar is
+   352 px of fixed things in a row and ran 16 px off each side there.  Under 360 px it gives up the
+   year and a little air, and nothing else: the buttons keep their size. */
+@media (max-width: 359px) {
+  #timebar { padding: 6px 8px; gap: 6px; }
+  #time-rate { min-width: 42px; }
+  #time-year { display: none; }
 }
 
 /* ---------- capture mode (?clip): a clean stage for recording the timeline ---------- */

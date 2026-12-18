@@ -10,6 +10,18 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.22 — 18 December 2026
+
+- **Fixed: on the smallest phones, the time bar ran off both sides of the screen.**
+  On a phone 320 pixels across (the first iPhone SE) it's now all on screen. To
+  fit, it shows the date without the year there.
+- **Fixed: in the solar system view, the credits ran through the time bar.** That
+  was on every screen, and worst on a phone, where the small print sat right on
+  top of the buttons. The time bar and the Spacecraft timeline now sit above the
+  credits, however many lines they take.
+- Fixed: on a short phone, a planet's card could run down over the time bar. It
+  stops above it now, and scrolls if it needs to.
+
 ## 0.6.21 — 17 December 2026
 
 - **On a phone, the top bar now says where each button goes.** It used to be six

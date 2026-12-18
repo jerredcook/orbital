@@ -1266,9 +1266,23 @@ $('time-now').addEventListener('click', () => {
   setRate(0);
 });
 
+// The system view's credit is one line on a wide screen and six on a phone.  The time bar and the
+// spacecraft timeline sit on top of it, so style.css needs its height (--system-attr-h): 0 while it's hidden.
+{
+  const attr = $('system-attr');
+  const fit = () => document.documentElement.style.setProperty('--system-attr-h', `${attr.offsetHeight}px`);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(attr);
+  window.addEventListener('resize', fit);
+  fit();
+}
+
+// The year is in a span of its own so the smallest phones can leave it out (style.css, under 360 px):
+// the whole bar doesn't fit across them.
 setInterval(() => {
-  $('time-clock').textContent =
-    JulianDate.toDate(viewer.clock.currentTime).toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+  const t = JulianDate.toDate(viewer.clock.currentTime).toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+  const cut = t.indexOf('-', 1) + 1;
+  $('time-year').textContent = t.slice(0, cut);
+  $('time-rest').textContent = t.slice(cut);
 }, 250);
 
 // The sim clock only advances when something ticks it, and Cesium's tick runs

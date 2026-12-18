@@ -131,6 +131,8 @@ try {
   check('topbarSearchHasItsOwnRow', bar.search.w > W * 0.7 && ['system-toggle', 'moon-toggle', 'missions-toggle', 'catalog-toggle', 'help-toggle'].every((k) => bar[k].y >= bar.search.y + bar.search.h));
   const timebar = await rect('#timebar');
   check('timebarOnScreen', fits(timebar));
+  // A phone this size has room for the whole date; only the smallest ones leave the year out (see the end).
+  check('timebarShowsTheYear', /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC$/.test(await O(() => document.getElementById('time-clock').innerText.trim())));
   check('noSideScroll', await noSideScroll());
 
   // ---------------------------------------------------------------- touch on the globe
@@ -319,6 +321,13 @@ try {
   await poll(() => O(() => window.__orbital.systemView.visible), (v) => v, 20);
   await sleep(1500);
   check('systemOpensByTap', await O(() => window.__orbital.systemView.visible));
+  // The foot, bottom up: the credit (five or six lines on a phone), the time bar, the spacecraft timeline.
+  // The credit ran through the time bar until 0.6.22: the gap was fixed and the credit had outgrown it.
+  const footClear = async () => { const a = await rect('#system-attr'), t = await rect('#timebar'), l = await rect('#probe-timeline');
+    return { ok: fits(a) && fits(t) && fits(l) && !overlap(a, t) && !overlap(a, l) && !overlap(t, l), is: a && t && l && `credit ${Math.round(a.y)}..${Math.round(a.b)}, time bar ${Math.round(t.y)}..${Math.round(t.b)}, timeline ${Math.round(l.y)}..${Math.round(l.b)}` }; };
+  const foot = await footClear();
+  R._systemFoot = foot.is;
+  check('systemCreditClearOfTheTimeBar', foot.ok);
   const sysExit = await rect('#system-exit'); const sysScale = await rect('#system-scale'); const sysLegBtn = await rect('#system-legend-toggle');
   check('systemControlsOnScreen', fits(sysExit) && fits(sysScale) && fits(sysLegBtn));
   check('systemControlsNoOverlap', !overlap(sysExit, sysScale) && !overlap(sysExit, sysLegBtn) && !overlap(sysScale, sysLegBtn));
@@ -332,7 +341,7 @@ try {
   await sleep(1600);
   const sysPanel = await rect('#system-panel');
   check('bodyPanelOnScreen', fits(sysPanel) && sysPanel.w <= W * 0.7);
-  check('bodyPanelClearOfFoot', !overlap(sysPanel, await rect('#timebar')) && !overlap(sysPanel, await rect('#system-attr')));
+  check('bodyPanelClearOfFoot', !overlap(sysPanel, await rect('#timebar')) && !overlap(sysPanel, await rect('#system-attr')) && !overlap(sysPanel, await rect('#probe-timeline')));
   await p.locator('#system-panel .card-collapse').tap();
   await sleep(300);
   const collapsed = await rect('#system-panel');
@@ -480,6 +489,35 @@ try {
   await p.locator('#welcome-go').tap();            // must be reachable (scrolled to) on a short screen
   await sleep(300);
   check('landscapeWelcomeDismissable', await O(() => document.getElementById('welcome').hidden));
+
+  // ---- the smallest phones still about: 320 px across.  The time bar is a row of fixed things 352 px
+  // wide, and ran 16 px off each side there.  Under 360 px it leaves the year out, and fits.
+  await p.setViewportSize({ width: 320, height: 568 });
+  VW = 320; VH = 568;
+  await sleep(1200);
+  const sbar = await rect('#timebar');
+  R._smallTimebar = sbar ? `${Math.round(sbar.x)}..${Math.round(sbar.r)}` : 'missing';
+  check('smallPhoneTimebarOnScreen', fits(sbar) && sbar.x >= 4 && sbar.r <= 316);
+  const sclock = await O(() => { const c = document.getElementById('time-clock'); return { all: c.textContent, seen: c.innerText.trim(), year: document.getElementById('time-year').getBoundingClientRect().width }; });
+  R._smallClock = sclock.seen;
+  check('smallPhoneClockLeavesOutTheYear', sclock.year === 0 && /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC$/.test(sclock.all) && /^\d\d-\d\d \d\d:\d\d:\d\d UTC$/.test(sclock.seen));
+  const sids = {};
+  for (const id of ids) sids[id] = await rect(`#${id}`);
+  check('smallPhoneTopbarOnScreen', ids.every((k) => fits(sids[k])) && ids.every((a, i) => ids.slice(i + 1).every((c) => !overlap(sids[a], sids[c]))));
+  check('smallPhoneNoSideScroll', await noSideScroll());
+  // …and in the system view, where the foot is at its tallest and the screen at its shortest: the three
+  // still stack clear, and a body's card stops short of them.
+  await p.locator('#system-toggle').tap();
+  await poll(() => O(() => window.__orbital.systemView.visible), (v) => v, 20);
+  await sleep(1500);
+  const sfoot = await footClear();
+  R._smallSystemFoot = sfoot.is;
+  check('smallPhoneSystemFootStacksClear', sfoot.ok);
+  await O(() => window.__orbital.systemView.focus('Saturn'));
+  await sleep(1600);
+  const spanel = await rect('#system-panel');
+  check('smallPhoneBodyCardClearOfFoot', fits(spanel) && !overlap(spanel, await rect('#timebar')) && !overlap(spanel, await rect('#probe-timeline')) && !overlap(spanel, await rect('#system-attr')));
+  check('smallPhoneSystemNoSideScroll', await noSideScroll());
 
   // The recovery card (recover.js) is for real failures; a healthy run must never raise it.
   check('noRecoveryCard', await p.evaluate(() => !document.getElementById('recover-card') && !window.__orbital.events.some((e) => e.startsWith('error/'))));
