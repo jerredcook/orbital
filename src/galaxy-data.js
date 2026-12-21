@@ -109,6 +109,8 @@ export const STOPS = [
     caption: 'You’re looking at the Horsehead Nebula the way the Hubble telescope saw it in infrared light. It’s a dark cloud of dust in Orion, not far from the Orion Nebula. It’s a flat picture, set where the nebula is.' },
   { id: 'orion-nebula', label: 'Orion Nebula', at: { picture: 'orion-nebula' }, range: 22,
     caption: 'You’re looking at the Orion Nebula the way NASA’s new Roman telescope saw it in October 2026. New stars are forming in that cloud of gas, which is 42 light-years across. It’s a flat picture, set where the nebula is.' },
+  { id: 'veil-nebula', label: 'Veil Nebula', at: { picture: 'veil-nebula' }, range: 3,
+    caption: 'You’re looking at a small piece of the Veil Nebula the way the Hubble telescope saw it in 2015. It’s the wreck of a star that blew up more than 10,000 years ago, and it’s still spreading out. It’s a flat picture, set where the nebula is.' },
   { id: 'ring-nebula', label: 'Ring Nebula', at: { picture: 'ring-nebula' }, range: 1,
     caption: 'You’re looking at the Ring Nebula the way the Webb telescope saw it in 2023. It’s a shell of gas a dying star blew off, about a light-year across. It’s a flat picture, set where the nebula is.' },
   { id: 'cats-eye-nebula', label: 'Cat’s Eye Nebula', at: { picture: 'cats-eye-nebula' }, range: 1,
@@ -125,6 +127,12 @@ export const STOPS = [
     caption: 'You’re looking at part of the Carina Nebula the way NASA’s new Roman telescope saw it. This stretch of gas and dust is 180 light-years across and full of newborn stars. It’s a flat picture, set where the nebula is.' },
   { id: 'bubble-nebula', label: 'Bubble Nebula', at: { picture: 'bubble-nebula' }, range: 6,
     caption: 'You’re looking at the Bubble Nebula the way the Hubble telescope saw it in 2016. A massive star blew that bubble with its wind, and it’s 7 light-years across. It’s a flat picture, set where the nebula is.' },
+  { id: 'cassiopeia-a', label: 'Cassiopeia A', at: { picture: 'cassiopeia-a' }, range: 20,
+    caption: 'You’re looking at Cassiopeia A the way the Hubble telescope saw it. It’s the shell of a star that blew up about 350 years ago, as seen from Earth, and it’s still flying outward. It’s a flat picture, set where the shell is.' },
+  { id: 'omega-centauri', label: 'Omega Centauri', at: { picture: 'omega-centauri' }, range: 40,
+    caption: 'You’re looking at the middle of Omega Centauri the way the Hubble telescope saw it. It’s a ball of about 10 million stars, the biggest cluster of its kind in the Milky Way, and from the southern half of the world you can see it without a telescope. It’s a flat picture, set where the cluster is.' },
+  { id: 'westerlund-2', label: 'Westerlund 2', at: { picture: 'westerlund-2' }, range: 40,
+    caption: 'You’re looking at the star cluster Westerlund 2 the way the Hubble telescope saw it, in the picture chosen for Hubble’s 25th birthday in 2015. About 3,000 stars, only 2 million years old, are lighting up the cloud they were born in. It’s a flat picture, set where the cluster is.' },
   { id: 'milky-way-core', label: 'Milky Way core', at: { picture: 'milky-way-core' }, range: 1100,
     caption: 'You’re looking at the heart of the Milky Way the way NASA’s new Roman telescope saw it, with 300 million stars in one picture. Drag to swing around it and you’ll see every star in this map far behind it. It’s a flat picture, set where the core is.' },
   // Galaxies (src/cosmos-data.js; names as in galaxies.json), nearest first.  Ranges in parsecs, like the rest.
@@ -135,6 +143,8 @@ export const STOPS = [
     caption: 'You’re looking at the Andromeda Galaxy the way the Hubble telescope saw it, in a picture that took more than 10 years to make. It’s the nearest big galaxy to ours, and on a dark night it’s the farthest thing you can see with your own eyes. It’s a flat picture, set where the galaxy is.' },
   { id: 'triangulum-galaxy', label: 'Triangulum Galaxy', at: { picture: 'triangulum-galaxy' }, range: 2e4,
     caption: 'You’re looking at the middle of the Triangulum Galaxy the way the Hubble telescope saw it, in about 54 pictures stitched into one. It’s the third big galaxy in our neighborhood, after Andromeda and the Milky Way. It’s a flat picture, set where the galaxy is.' },
+  { id: 'cigar-galaxy', label: 'Cigar Galaxy', at: { picture: 'cigar-galaxy' }, range: 3e4,
+    caption: 'You’re looking at the Cigar Galaxy, M82, the way the Hubble telescope saw it. It’s making new stars ten times faster than the Milky Way does, and the red plumes are gas they’ve blown out of its middle. It’s a flat picture, set where the galaxy is.' },
   { id: 'm81', label: 'M81', at: { picture: 'm81' }, range: 4e4,
     caption: 'You’re looking at the galaxy M81 the way the Hubble telescope saw it. Its spiral arms wind all the way in to the middle, and Hubble’s view is sharp enough to pick out single stars. It’s a flat picture, set where the galaxy is.' },
   { id: 'centaurus-a', label: 'Centaurus A', at: { picture: 'centaurus-a' }, range: 1e4,
@@ -143,12 +153,16 @@ export const STOPS = [
     caption: 'You’re looking at the galaxy M83, also called the Southern Pinwheel, the way the Hubble telescope saw it. It’s one of the nearest spiral galaxies with a bar of stars across its middle, like the Milky Way has. It’s a flat picture, set where the galaxy is.' },
   { id: 'pinwheel-galaxy', label: 'Pinwheel Galaxy', at: { picture: 'pinwheel-galaxy' }, range: 5e4,
     caption: 'You’re looking at the Pinwheel Galaxy the way the Hubble telescope saw it in 2006, in the biggest picture of a spiral galaxy it had ever taken. We see it face-on, which is why its spiral arms look like a pinwheel. It’s a flat picture, set where the galaxy is.' },
+  { id: 'm106', label: 'M106', at: { picture: 'm106' }, range: 4e4,
+    caption: 'You’re looking at the galaxy M106 the way the Hubble telescope saw it. Those red streamers that don’t follow the spiral are glowing gas, stirred up by the giant black hole in the galaxy’s middle. It’s a flat picture, set where the galaxy is.' },
   { id: 'whirlpool-galaxy', label: 'Whirlpool Galaxy', at: { picture: 'whirlpool-galaxy' }, range: 4e4,
     caption: 'You’re looking at the Whirlpool Galaxy the way the Hubble telescope saw it in 2005. The small galaxy at the tip of its arm has been drifting past it for hundreds of millions of years. It’s a flat picture, set where the galaxy is.' },
   { id: 'sombrero-galaxy', label: 'Sombrero Galaxy', at: { picture: 'sombrero-galaxy' }, range: 7e4,
     caption: 'You’re looking at the Sombrero Galaxy the way the Hubble telescope saw it. We see it almost edge-on, so the ring of dust around its rim shows as a dark band across the middle. It’s a flat picture, set where the galaxy is.' },
   { id: 'virgo-cluster', label: 'Virgo Cluster', at: { galaxy: 'Virgo Cluster' }, range: 7e6,
     caption: 'You’re at the Virgo Cluster, the nearest big cluster of galaxies. More than a thousand galaxies are packed in here, and their pull tugs on ours.' },
+  { id: 'ngc-1672', label: 'NGC 1672', at: { picture: 'ngc-1672' }, range: 6e4,
+    caption: 'You’re looking at the galaxy NGC 1672 the way the Hubble telescope saw it. It has a bar of stars across its middle, and the pink clouds strung along its arms are where new stars are forming. It’s a flat picture, set where the galaxy is.' },
   { id: 'fornax-cluster', label: 'Fornax Cluster', at: { galaxy: 'Fornax Cluster' }, range: 5e6,
     caption: 'You’re at the Fornax Cluster, a smaller knot of galaxies. Its brightest member, Fornax A, is the next stop on the list, in one of the Roman telescope’s first pictures.' },
   { id: 'fornax-a', label: 'Fornax A', at: { picture: 'fornax-a' }, range: 6e5,
@@ -157,8 +171,18 @@ export const STOPS = [
     caption: 'You’re looking at the Antennae Galaxies the way the Hubble telescope saw them. They’re two spiral galaxies that have been colliding for a few hundred million years, and the crash is setting off bursts of new stars. It’s a flat picture, set where the galaxies are.' },
   { id: 'perseus-cluster', label: 'Perseus Cluster', at: { galaxy: 'Perseus Cluster' }, range: 2.2e7,
     caption: 'You’re at the Perseus Cluster, one of the heaviest things within 300 million light-years. It sits in a long wall of galaxies that runs across this side of the map.' },
+  { id: 'stephans-quintet', label: 'Stephan’s Quintet', at: { picture: 'stephans-quintet' }, range: 3e5,
+    caption: 'You’re looking at Stephan’s Quintet the way the Webb telescope saw it in 2022. Four of these galaxies are caught in a slow collision, and they’re the farthest picture in this map. The fifth, the bluish one, is much nearer to us and just happens to line up. It’s a flat picture, set where the four are.' },
 ];
 export const stopById = (id) => STOPS.find((s) => s.id === String(id).toLowerCase()) || null;
+
+// ---- the tour ----
+// The sights, nearest first, flown hands-free: a few stars, then pictures inside the Milky Way, then
+// out through the galaxies to the farthest picture in the map.  It ends by flying home.
+export const TOUR = ['alpha-centauri', 'sirius', 'pleiades', 'orion-nebula', 'pillars-of-creation', 'omega-centauri', 'milky-way-core',
+  'large-magellanic-cloud', 'andromeda', 'whirlpool-galaxy', 'virgo-cluster', 'stephans-quintet'];
+/** How long the tour stays at a stop: time to read its caption (about 200 words a minute) and look, in seconds. */
+export const stayFor = (caption) => Math.max(8, Math.min(16, 5 + String(caption || '').trim().split(/\s+/).length * 0.3));
 
 // ---- anything with a name ----
 // Every star and galaxy the view puts a name on can be flown to by tapping the name, and linked to
@@ -196,6 +220,8 @@ export function galaxyCaption(name, count) {
 //              a quarter turn anticlockwise from north: the pictures are not mirrored)
 //   widthDeg   how much sky the picture's width covers;  aspect = width / height in pixels
 //   ly         distance, light-years
+//   round      the picture fades out in a circle, not along its four sides (a round cluster of stars
+//              that fills the frame)
 //   galaxy     for a picture of another galaxy: its name in galaxies.json.  The view hangs the
 //              picture at that galaxy's own distance in the map, so that it sits on its dot
 //              (`ly` here is the same number, rounded, for before the galaxies have loaded)
@@ -210,8 +236,11 @@ export function galaxyCaption(name, count) {
 // taking the turn that fits best: each came out within a degree of the number here.  The
 // one exception is the Cat's Eye, a small round blob in every survey, which no turn fits
 // better than another; its number is ESA's alone.
-// The galaxies.  Nine are from ESA's Hubble archive, with the page's numbers, checked the same
-// way (each within a degree).  Centaurus A's picture is a close-up 2.7 arcminutes wide, too
+// Omega Centauri, a field of nothing but stars, was checked against 2MASS, where it fits best.
+// The galaxies.  Thirteen are from ESA's Hubble and Webb archives, with the page's numbers, checked the
+// same way (each within a degree).  M106 is the exception: its page gives a field a fifth too small and
+// a turn 2° off.  Its numbers here are the fit's, which DSS2 and Pan-STARRS agree on, and which put the
+// galaxy's core on the survey's.  Centaurus A's picture is a close-up 2.7 arcminutes wide, too
 // small for a survey view to fit by itself: it was laid over DSS2 by eye, where its dust lane
 // runs the way the survey's does and the galaxy's core falls in the corner it should.  The Pinwheel's page position is 0.07° off its picture's middle,
 // so its centre here is the one that fit, which lands on the galaxy's core.  The two Roman
@@ -229,6 +258,8 @@ export const PICTURES = [
     credit: 'NASA, ESA and the Hubble Heritage Team (AURA/STScI)' },
   { id: 'orion-nebula', name: 'Orion Nebula', file: 'orion.jpg', ra: 83.84279, dec: -5.40823, ly: 1400, widthDeg: 1.7, aspect: 6695 / 7000, ref: [0.508, 0.496], northCW: 30,
     credit: 'NASA, STScI, Caltech/IPAC' },
+  { id: 'veil-nebula', name: 'Veil Nebula', file: 'veil.jpg', ra: 311.42758, dec: 30.96498, ly: 2400, widthDeg: 7.11 / 60, aspect: 10681 / 7121, ref: [0.5, 0.5], northCW: -137.7,
+    credit: 'NASA, ESA, Hubble Heritage Team' },
   { id: 'ring-nebula', name: 'Ring Nebula', file: 'ring.jpg', ra: 283.39504, dec: 33.02928, ly: 2500, widthDeg: 2.14 / 60, aspect: 4097 / 4156, ref: [0.5, 0.5], northCW: 140.2,
     credit: 'ESA/Webb, NASA, CSA, M. Barlow, N. Cox, R. Wesson' },
   { id: 'cats-eye-nebula', name: 'Cat’s Eye Nebula', file: 'cats-eye.jpg', ra: 269.63858, dec: 66.63282, ly: 3000, widthDeg: 1.17 / 60, aspect: 1, ref: [0.5, 0.5], northCW: -144.6,
@@ -245,6 +276,12 @@ export const PICTURES = [
     credit: 'NASA, STScI, Caltech/IPAC' },
   { id: 'bubble-nebula', name: 'Bubble Nebula', file: 'bubble.jpg', ra: 350.17538, dec: 61.19122, ly: 8000, widthDeg: 5.19 / 60, aspect: 7857 / 7462, ref: [0.5, 0.5], northCW: -33.6,
     credit: 'NASA, ESA, Hubble Heritage Team' },
+  { id: 'cassiopeia-a', name: 'Cassiopeia A', file: 'cassiopeia-a.jpg', ra: 350.85875, dec: 58.81487, ly: 11000, widthDeg: 8.55 / 60, aspect: 10252 / 7379, ref: [0.5, 0.5], northCW: -0.4,
+    credit: 'NASA, ESA, and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgement: Robert A. Fesen (Dartmouth College, USA) and James Long (ESA/Hubble)' },
+  { id: 'omega-centauri', name: 'Omega Centauri', file: 'omega-centauri.jpg', ra: 201.69279, dec: -47.47375, ly: 17000, widthDeg: 9.16 / 60, aspect: 1, ref: [0.5, 0.5], northCW: -6.1, round: true,
+    credit: 'ESA/Hubble & NASA, M. Häberle (MPIA)' },
+  { id: 'westerlund-2', name: 'Westerlund 2', file: 'westerlund-2.jpg', ra: 156.02708, dec: -57.76345, ly: 20000, widthDeg: 7.44 / 60, aspect: 8919 / 6683, ref: [0.5, 0.5], northCW: -8.8,
+    credit: 'NASA, ESA, the Hubble Heritage Team (STScI/AURA), A. Nota (ESA/STScI), and the Westerlund 2 Science Team' },
   { id: 'milky-way-core', name: 'Milky Way core', file: 'core.jpg', ra: 266.41683, dec: -29.00781, ly: 26000, widthDeg: 2.98, aspect: 3617 / 4000, ref: [0.395, 0.623], northCW: 120.8,
     credit: 'NASA, STScI, Caltech/IPAC' },
   // other galaxies, nearest first
@@ -254,6 +291,8 @@ export const PICTURES = [
     credit: 'NASA, ESA, B. Williams (University of Washington)' },
   { id: 'triangulum-galaxy', name: 'Triangulum Galaxy', galaxy: 'Triangulum Galaxy', file: 'triangulum.jpg', ra: 23.49192, dec: 30.67168, ly: 2.97e6, widthDeg: 20.18 / 60, aspect: 34372 / 19345, ref: [0.5, 0.5], northCW: 105.3,
     credit: 'NASA, ESA, and M. Durbin, J. Dalcanton, and B. F. Williams (University of Washington)' },
+  { id: 'cigar-galaxy', name: 'Cigar Galaxy', galaxy: 'Cigar Galaxy', file: 'm82.jpg', ra: 148.97917, dec: 69.68171, ly: 11.5e6, widthDeg: 7.91 / 60, aspect: 9500 / 7400, ref: [0.5, 0.5], northCW: -50.1,
+    credit: 'NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: J. Gallagher (University of Wisconsin), M. Mountain (STScI) and P. Puxley (NSF)' },
   { id: 'm81', name: 'M81', galaxy: 'M81', file: 'm81.jpg', ra: 148.89108, dec: 69.07226, ly: 11.8e6, widthDeg: 18.85 / 60, aspect: 22620 / 15200, ref: [0.5, 0.5], northCW: -114.0,
     credit: 'NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: A. Zezas and J. Huchra (Harvard-Smithsonian Center for Astrophysics)' },
   { id: 'centaurus-a', name: 'Centaurus A', galaxy: 'Centaurus A', file: 'centaurus-a.jpg', ra: 201.34396, dec: -43.00662, ly: 11.9e6, widthDeg: 2.66 / 60, aspect: 4027 / 4174, ref: [0.5, 0.5], northCW: 69.1,
@@ -262,14 +301,20 @@ export const PICTURES = [
     credit: 'NASA, ESA, and the Hubble Heritage Team (STScI/AURA). Acknowledgement: William Blair (Johns Hopkins University)' },
   { id: 'pinwheel-galaxy', name: 'Pinwheel Galaxy', galaxy: 'Pinwheel Galaxy', file: 'pinwheel.jpg', ra: 210.80059, dec: 54.35029, ly: 23.0e6, widthDeg: 0.2205, aspect: 15852 / 12392, ref: [0.5, 0.5], northCW: 3.5,
     credit: 'European Space Agency & NASA. Acknowledgements: Project Investigators for the original Hubble data: K.D. Kuntz (GSFC), F. Bresolin (University of Hawaii), J. Trauger (JPL), J. Mould (NOAO), and Y.-H. Chu (University of Illinois, Urbana). Image processing: Davide De Martin (ESA/Hubble). CFHT image: Canada-France-Hawaii Telescope/J.-C. Cuillandre/Coelum. NOAO image: George Jacoby, Bruce Bohannan, Mark Hanna/NOAO/AURA/NSF' },
+  { id: 'm106', name: 'M106', galaxy: 'M106', file: 'm106.jpg', ra: 184.73688, dec: 47.29912, ly: 23.8e6, widthDeg: 0.135, aspect: 7910 / 6178, ref: [0.5, 0.5], northCW: 32.25,
+    credit: 'NASA, ESA, the Hubble Heritage Team (STScI/AURA), and R. Gendler (for the Hubble Heritage Team). Acknowledgment: J. GaBany' },
   { id: 'whirlpool-galaxy', name: 'Whirlpool Galaxy', galaxy: 'Whirlpool Galaxy', file: 'whirlpool.jpg', ra: 202.46808, dec: 47.21317, ly: 23.8e6, widthDeg: 9.56 / 60, aspect: 11477 / 7965, ref: [0.5, 0.5], northCW: 91.9,
     credit: 'NASA, ESA, S. Beckwith (STScI) and the Hubble Heritage Team (STScI/AURA)' },
   { id: 'sombrero-galaxy', name: 'Sombrero Galaxy', galaxy: 'Sombrero Galaxy', file: 'sombrero.jpg', ra: 189.99704, dec: -11.62275, ly: 42.6e6, widthDeg: 9.57 / 60, aspect: 11472 / 6429, ref: [0.5, 0.5], northCW: 5.0,
     credit: 'NASA/ESA and the Hubble Heritage Team (STScI/AURA)' },
+  { id: 'ngc-1672', name: 'NGC 1672', galaxy: 'NGC 1672', file: 'ngc-1672.jpg', ra: 71.4325, dec: -59.24595, ly: 57.9e6, widthDeg: 4.42 / 60, aspect: 5302 / 3805, ref: [0.5, 0.5], northCW: -34.0,
+    credit: 'NASA, ESA' },
   { id: 'fornax-a', name: 'Fornax A', galaxy: 'Fornax A', file: 'fornax-a.jpg', ra: 50.67375, dec: -37.20833, ly: 61.4e6, widthDeg: 0.9213, aspect: 30237 / 19976, ref: [0.4672, 0.4570], northCW: -57,
     credit: 'NASA, STScI, Caltech/IPAC' },
   { id: 'antennae-galaxies', name: 'Antennae Galaxies', galaxy: 'Antennae Galaxies', file: 'antennae.jpg', ra: 180.47425, dec: -18.87538, ly: 72.0e6, widthDeg: 2.80 / 60, aspect: 4240 / 4211, ref: [0.5, 0.5], northCW: 0,
     credit: 'ESA/Hubble & NASA' },
+  { id: 'stephans-quintet', name: 'Stephan’s Quintet', galaxy: 'Stephan’s Quintet', file: 'stephans-quintet.jpg', ra: 338.99821, dec: 33.95840, ly: 277e6, widthDeg: 6.34 / 60, aspect: 12654 / 12132, ref: [0.5, 0.5], northCW: 62.0,
+    credit: 'NASA, ESA, CSA, and STScI' },
 ];
 export const pictureById = (id) => PICTURES.find((p) => p.id === id) || null;
 

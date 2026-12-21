@@ -10,6 +10,28 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.23 — 21 December 2026
+
+- **Take the tour.** In the star view, one button now flies you to twelve of the
+  sights, nearest first: Alpha Centauri, Sirius, the Pleiades, the Orion Nebula,
+  the Pillars of Creation, Omega Centauri, the middle of the Milky Way, then out
+  to the Large Magellanic Cloud, Andromeda, the Whirlpool, the Virgo Cluster and
+  Stephan's Quintet. It stays at each long enough to read about it, and it flies
+  you home at the end. It takes about four minutes. Touch the view and it stops
+  where you are; press the button again and it goes on from there. A link ending
+  in `#galaxy=tour` starts it, and there's a chip for it on the Help card. On a
+  phone, the screen stays on while the tour runs.
+- **Eight more telescope pictures**, each hung where the thing in it is:
+  - the Veil Nebula, Cassiopeia A, Omega Centauri and Westerlund 2, inside the
+    Milky Way, all from Hubble;
+  - the Cigar Galaxy (M82), M106 and NGC 1672, from Hubble;
+  - Stephan's Quintet, from Webb. At 277 million light-years it's the farthest
+    picture in the map.
+- Those four galaxies now have their names on the map, so you can tap them.
+- Fixed: in the star view, a notice such as "ISS visible pass in ~3 min" came up
+  on top of Fly out and Fly home and blocked them for as long as it showed, up to
+  45 seconds. Notices now come up above the panel.
+
 ## 0.6.22 — 18 December 2026
 
 - **Fixed: on the smallest phones, the time bar ran off both sides of the screen.**

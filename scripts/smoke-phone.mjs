@@ -381,6 +381,31 @@ try {
       check('galaxyNameTakesATap', !!pick && at.focus === pick.go && at.cap.startsWith(`You’re at ${pick.text}.`) && Math.abs(parseFloat(at.dist.replace(/,/g, '')) - at.ly) <= Math.max(0.51, at.ly * 0.02));
       check('galaxyHintSaysNamesTakeATap', await O(() => { const h = document.querySelector('.galaxy-hint-more').getBoundingClientRect(), b = document.getElementById('galaxy-readout').getBoundingClientRect(); return /^tap a name/.test(document.querySelector('.galaxy-hint-more').textContent) && h.width > 0 && h.left >= b.left && h.right <= b.right && h.bottom <= b.bottom; }));
     }
+    // The tour's button shares the row with Fly out and Fly home, by its short name; while the tour runs it
+    // is the only one there, and it stops it.  So does a finger on the view.
+    {
+      const row = () => O(() => { const c = document.getElementById('galaxy-readout').getBoundingClientRect();
+        return [...document.querySelectorAll('#galaxy-controls button')].map((b) => { const r = b.getBoundingClientRect(); return { id: b.id, w: r.width, h: r.height, inside: r.left >= c.left && r.right <= c.right, text: b.innerText.trim().toLowerCase() }; }).filter((b) => b.w > 0); });
+      // A notice comes up above the readout here, not over these buttons.  (A real one, "ISS visible pass in
+      // ~3 min", shows for 45 seconds: when one came up during this suite, the tap below could not land.)
+      await O(() => window.__orbital.toast('🛰 <b>ISS</b> visible pass in ~3 min · rises in the NW, peaks ~54° · go look up!', 4000));
+      await sleep(400);
+      check('galaxyNoticeClearOfTheButtons', await O(() => { const t = document.querySelector('#toasts .toast:last-child').getBoundingClientRect(), r = document.getElementById('galaxy-readout').getBoundingClientRect();
+        return t.bottom <= r.top && t.top >= 0 && t.left >= 0 && t.right <= innerWidth && ['galaxy-tour', 'galaxy-out', 'galaxy-home'].every((id) => { const b = document.getElementById(id).getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('button')?.id === id; }); }));
+      const r0 = await row();
+      R._tourRow = r0.map((b) => `${b.text} ${Math.round(b.w)}x${Math.round(b.h)}`).join(' | ');
+      check('galaxyTourButtonSharesTheRow', r0.length === 3 && r0.every((b) => b.inside && b.h >= 28 && b.h < 40) && r0[0].id === 'galaxy-tour' && r0[0].text === '▶ tour');
+      await O(() => { window.__orbital.galaxyView.tourPace = 14; });
+      await p.locator('#galaxy-tour').tap();
+      await poll(() => O(() => window.__orbital.galaxyView.tour?.phase === 'stay'), (v) => v, 160);
+      const r1 = await row();
+      check('galaxyTourStartsByTap', r1.length === 1 && r1[0].inside && /^■ stop the tour · \d+ of 12$/.test(r1[0].text));
+      await drag([W / 2 - 40, Math.round(H * 0.32)], [W / 2 + 40, Math.round(H * 0.32)]);
+      await sleep(400);
+      const r2 = await row();
+      check('galaxyTourStopsAtATouch', await O(() => window.__orbital.galaxyView.tour === null) && r2.length === 3 && r2[0].text === '▶ go on');   // …and offers to go on from there
+      await O(() => { window.__orbital.galaxyView.tourPace = 1; });
+    }
     // the last stop is off the right edge of the row: it scrolls into reach and takes a tap
     await p.locator('.galaxy-stop[data-stop="black-hole"]').scrollIntoViewIfNeeded();
     await p.locator('.galaxy-stop[data-stop="black-hole"]').tap();
@@ -621,7 +646,7 @@ try {
   check('neverContactsCelestrak', celestrakHits.length === 0);
   check('dataComesFromTheSite', dataRequests.some((u) => /\/data\/meta\.json/.test(u)) && dataRequests.some((u) => /\/data\/active\.tle\?v=[0-9a-f]+/.test(u)));
 } catch (e) {
-  R._fatal = String(e).slice(0, 400);
+  R._fatal = String(e).slice(0, 1600);
 } finally {
   await b.close();
 }

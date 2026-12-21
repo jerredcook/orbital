@@ -1450,6 +1450,7 @@ window.__orbital = {
   selectByIndex,
   refreshCatalog,
   applyCatalog,   // debug: force a full hot-swap (e.g. to check selection survival)
+  toast,          // for the test suites: raise a notice, to see where it lands
   get catalog() { return catalog; },
   get swarm() { return swarm; },
   get selected() { return selected; },

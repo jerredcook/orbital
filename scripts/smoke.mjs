@@ -322,6 +322,56 @@ try {
       await p.locator('.galaxy-stop[data-stop="sun"]').click();
       await until(() => window.__orbital.galaxyView.focus === 'sun' && !window.__orbital.galaxyView.flying, 25000);
     }
+    // The tour: the sights one after another, hands-free, from the nearest star to the farthest picture and
+    // home again.  (Hurried along here: at its own pace it takes about four minutes.)
+    {
+      // A notice (a pass coming up, the catalog updated) comes up above the readout here, not over its buttons:
+      // one used to sit on Fly out and Fly home for as long as it showed.
+      await G(() => window.__orbital.toast('🛰 <b>ISS</b> visible pass in ~3 min · rises in the NW, peaks ~54° · go look up!', 4000));
+      await sleep(400);
+      const note = await G(() => { const t = document.querySelector('#toasts .toast').getBoundingClientRect(), r = document.getElementById('galaxy-readout').getBoundingClientRect();
+        const hit = ['galaxy-tour', 'galaxy-out', 'galaxy-home'].map((id) => { const b = document.getElementById(id).getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('button')?.id === id; });
+        return { above: t.bottom <= r.top, onScreen: t.top >= 0 && t.left >= 0 && t.right <= innerWidth, hit }; });
+      check('galaxyNoticeClearOfTheButtons', note.above && note.onScreen && note.hit.every(Boolean));
+      await G(() => document.querySelectorAll('#toasts .toast').forEach((t) => t.remove()));
+      const T = () => G(() => { const g = window.__orbital.galaxyView, b = document.getElementById('galaxy-tour');
+        return { tour: g.tour, focus: g.focus, words: b.innerText.trim().toLowerCase(), pressed: b.getAttribute('aria-pressed'), hash: location.hash,
+          others: ['galaxy-out', 'galaxy-home'].filter((k) => document.getElementById(k).getBoundingClientRect().width > 0).length }; });
+      await G(() => { window.__orbital.galaxyView.tourPace = 14; });
+      const t0 = await T();
+      await p.locator('#galaxy-tour').click();
+      await until(() => { const t = window.__orbital.galaxyView.tour; return !!t && t.at >= 2 && t.phase === 'stay'; }, 40000);
+      const t1 = await T();
+      R._tour = `${t0.words} → ${t1.words} at ${t1.focus}`;
+      check('galaxyTourFliesTheSights', t0.words === '▶ take the tour' && t0.pressed === 'false' && t0.others === 2
+        && t1.focus === 'pleiades' && t1.hash === '#galaxy=pleiades' && t1.words === '■ stop the tour · 3 of 12' && t1.pressed === 'true' && t1.others === 0);
+      // a hand on the view ends it where it is, and the button offers to go on from there
+      await p.mouse.move(640, 250); await p.mouse.down(); await p.mouse.move(700, 262, { steps: 5 }); await p.mouse.up();
+      await sleep(300);
+      const t2 = await T();
+      check('galaxyTourStopsAtATouch', t2.tour === null && t2.focus === 'pleiades' && t2.words === '▶ go on with the tour' && t2.others === 2);
+      await p.locator('#galaxy-tour').click();
+      await until(() => window.__orbital.galaxyView.tour?.phase === 'stay', 40000);
+      const t3 = await T();
+      check('galaxyTourGoesOnFromWhereItStopped', t3.focus === 'orion-nebula' && !!t3.tour && t3.tour.at === 3);
+      // …and left alone it runs out to the last stop, flies home and hands the view back
+      await G(() => { window.__orbital.galaxyView.tourPace = 40; });
+      const far = await until(() => window.__orbital.galaxyView.focus === 'stephans-quintet', 90000);
+      await until(() => !window.__orbital.galaxyView.tour && !window.__orbital.galaxyView.flying, 60000);
+      const t4 = await T();
+      check('galaxyTourEndsAtHome', far && t4.tour === null && t4.focus === 'sun' && t4.hash === '#galaxy' && t4.words === '▶ take the tour' && t4.others === 2);
+      await G(() => { window.__orbital.galaxyView.tourPace = 1; });
+      // The farthest picture in the map, and Webb's: Stephan's Quintet, hung on the dot of the pair at its middle.
+      await p.locator('.galaxy-stop[data-stop="stephans-quintet"]').click();
+      await until(() => window.__orbital.galaxyView.focus === 'stephans-quintet' && !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.pictures.find((q) => q.id === 'stephans-quintet').drawn, 40000);
+      await sleep(400);
+      const sq = await G(() => { const g = window.__orbital.galaxyView, q = g.pictures.find((x) => x.id === 'stephans-quintet'), dot = g.galaxyAt('Stephan’s Quintet');
+        const off = dot ? [0, 1, 2].map((k) => dot[k] - q.center[k]) : null;
+        return { drawn: q.drawn, off: off ? Math.hypot(...off) / q.halfW : 9, dist: document.getElementById('galaxy-dist').textContent, cap: document.getElementById('galaxy-caption').textContent, attr: document.getElementById('galaxy-attr').textContent }; });
+      check('galaxyFarthestPictureIsStephansQuintet', sq.drawn && sq.off < 0.3 && /^277 million light-years from the Sun/.test(sq.dist) && /Webb telescope/.test(sq.cap) && /This picture: NASA, ESA, CSA/.test(sq.attr));
+      await p.locator('.galaxy-stop[data-stop="sun"]').click();
+      await until(() => window.__orbital.galaxyView.focus === 'sun' && !window.__orbital.galaxyView.flying, 25000);
+    }
     await p.locator('#galaxy-out').click();
     await until(() => !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.cam.range * 3.26156 > 11000, 60000);
     const edge = await G(() => ({ ly: window.__orbital.galaxyView.cam.range * 3.26156, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent }));
@@ -882,6 +932,11 @@ try {
     await w.locator('.welcome-chip[data-go="galaxy:whirlpool-galaxy"]').click({ timeout: 60000 });
     await w.waitForFunction(() => window.__orbital.galaxyView.focus === 'whirlpool-galaxy' && !window.__orbital.galaxyView.flying, null, { timeout: 120000 }).catch(() => {});
     check('welcomeChipFliesToAGalaxy', await w.evaluate(() => window.__orbital.galaxyView.focus === 'whirlpool-galaxy' && document.getElementById('welcome').hidden && location.hash === '#galaxy=whirlpool-galaxy' && /Whirlpool/.test(document.getElementById('galaxy-caption').textContent)));
+    // …and a link that ends in #galaxy=tour opens the stars and starts the tour by itself
+    await w.goto('about:blank');
+    await w.goto(`${URL}#galaxy=tour`, { waitUntil: 'load', timeout: 30000 });
+    await w.waitForFunction(() => !!window.__orbital?.galaxyView?.tour && window.__orbital.galaxyView.focus === 'alpha-centauri', null, { timeout: 120000 }).catch(() => {});
+    check('galaxyTourLinkStartsIt', await w.evaluate(() => { const g = window.__orbital.galaxyView; return g.visible && !!g.tour && g.tour.at === 0 && g.focus === 'alpha-centauri' && /stop the tour · 1 of 12/i.test(document.getElementById('galaxy-tour').innerText); }));
     await cx.close();
   }
   // Objects catalogued since July 2026 have six-digit numbers, which the

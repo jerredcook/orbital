@@ -216,6 +216,13 @@ const SHOTS = {
     await sleep(1500);
     await save(p, 'galaxy-whirlpool');
   },
+  // The farthest picture in the map: Webb's Stephan's Quintet.
+  'galaxy-quintet': async () => {
+    const p = await open('#galaxy=stephans-quintet');
+    await p.waitForFunction(() => window.__orbital.galaxyView.ready && window.__orbital.galaxyView.focus === 'stephans-quintet' && !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.pictures.find((q) => q.id === 'stephans-quintet').drawn, null, { timeout: 120000 });
+    await sleep(1500);
+    await save(p, 'galaxy-quintet');
+  },
   // A telescope picture, hung where the nebula is.
   'galaxy-orion': async () => {
     const p = await open('#galaxy=orion-nebula');

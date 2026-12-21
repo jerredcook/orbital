@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
-import { encodeStars, decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, pictureById, placePicture, slug, starCaption, galaxyCaption, LY_PER_PC } from '../src/galaxy-data.js';
+import { encodeStars, decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, pictureById, placePicture, slug, starCaption, galaxyCaption, TOUR, stayFor, LY_PER_PC } from '../src/galaxy-data.js';
 import { readHash, writeHash } from '../src/deeplink.js';
 
 const file = (name) => new URL(`../public/galaxy/${name}`, import.meta.url);
@@ -169,7 +169,7 @@ describe('the telescope pictures', () => {
   const lonLat = (p) => [((Math.atan2(p[1], p[0]) * 180 / Math.PI) + 360) % 360, Math.asin(p[2] / len(p)) * 180 / Math.PI];
 
   it('ships every picture it names, and has a stop for each', () => {
-    expect(PICTURES.length).toBe(24);
+    expect(PICTURES.length).toBe(32);
     for (const p of PICTURES) {
       expect(existsSync(file(`pictures/${p.file}`)), p.file).toBe(true);
       expect(STOPS.find((s) => s.at.picture === p.id), p.id).toBeTruthy();
@@ -293,5 +293,34 @@ describe('anything with a name', () => {
     expect(galaxyCaption('Hydra Cluster', 17574)).toBe('You’re at the Hydra Cluster, one of the big clusters of galaxies in this map.');
     expect(galaxyCaption('Sculptor Galaxy', 17574)).toBe('You’re at the Sculptor Galaxy, one of the 17,574 galaxies in this map.');
     expect(galaxyCaption('M81', 17574)).toMatch(/^You’re at M81, /);
+  });
+});
+
+describe('the tour', () => {
+  it('is a list of stops, each one once, from the nearest star to the farthest picture', () => {
+    expect(TOUR.length).toBe(12);
+    expect(new Set(TOUR).size).toBe(TOUR.length);
+    for (const id of TOUR) { const s = stopById(id); expect(s, id).toBeTruthy(); expect(s.caption, id).toBeTruthy(); }
+    expect(TOUR[0]).toBe('alpha-centauri');
+    expect(TOUR[TOUR.length - 1]).toBe('stephans-quintet');
+    expect(TOUR).not.toContain('sun');                               // home is where it ends, not a stop on the way
+    // in the order of the Fly-to list, which is nearest first
+    const at = TOUR.map((id) => STOPS.findIndex((s) => s.id === id));
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    // the pictures on it get farther as it goes
+    const ly = TOUR.map((id) => pictureById(stopById(id).at.picture)?.ly).filter(Boolean);
+    expect(ly.length).toBeGreaterThan(6);
+    expect([...ly].sort((a, b) => a - b)).toEqual(ly);
+  });
+
+  it('stays long enough to read each caption, and never very long', () => {
+    expect(stayFor('')).toBe(8);
+    expect(stayFor('A short one.')).toBe(8);
+    expect(stayFor(Array(200).fill('word').join(' '))).toBe(16);
+    for (const id of TOUR) {
+      const words = stopById(id).caption.split(/\s+/).length, s = stayFor(stopById(id).caption);
+      expect(s, id).toBeGreaterThanOrEqual(8); expect(s, id).toBeLessThanOrEqual(16);
+      expect(s, id).toBeGreaterThanOrEqual(Math.min(16, words * 0.3));   // 200 words a minute, at the least
+    }
   });
 });

@@ -18,7 +18,7 @@
 //
 // The star file and what is in it: src/galaxy-data.js, tools/galaxy/.
 
-import { decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, pictureById, placePicture, slug, starCaption, galaxyCaption, LY_PER_PC as LY } from './galaxy-data.js';
+import { decodeStars, tint, STOPS, TOUR, stayFor, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, pictureById, placePicture, slug, starCaption, galaxyCaption, LY_PER_PC as LY } from './galaxy-data.js';
 import { decodeGalaxies, galaxyTint, cosmosCaption, COSMOS_FROM_LY } from './cosmos-data.js';
 import { writeHash } from './deeplink.js';
 
@@ -67,10 +67,12 @@ const STAR_FS = `
 const PIC_VS = 'attribute vec2 aXY; uniform mat4 uVP; uniform vec3 uC, uR, uT; varying vec2 vUV; void main() { vUV = aXY * 0.5 + 0.5; gl_Position = uVP * vec4(uC + aXY.x * uR + aXY.y * uT, 1.0); }';
 const PIC_FS = `
   precision mediump float;
-  uniform sampler2D uPic; uniform float uGain; varying vec2 vUV;
+  uniform sampler2D uPic; uniform float uGain, uRound; varying vec2 vUV;
   void main() {
     vec2 e = min(vUV, 1.0 - vUV);
     float a = smoothstep(0.0, 0.06, e.x) * smoothstep(0.0, 0.06, e.y);
+    // a picture that is all stars to its edges (the middle of a round cluster) fades out in a circle: a square of stars looks like a mistake
+    a = mix(a, 1.0 - smoothstep(0.5, 1.0, length(vUV * 2.0 - 1.0)), uRound);
     gl_FragColor = vec4(texture2D(uPic, vec2(vUV.x, 1.0 - vUV.y)).rgb * a * uGain, 1.0);
   }`;
 const SKY_VS = 'attribute vec2 aXY; varying vec2 vXY; void main() { vXY = aXY; gl_Position = vec4(aXY, 0.0, 1.0); }';
@@ -98,7 +100,7 @@ export function initGalaxyView({ pause, onHide }) {
 
   let visible = false, resume = null, raf = 0;
   let data = null, loading = null;                 // { count, pos, mag, col, names, byName, holes, places }
-  let cosmosAsked = false;
+  let cosmosAsked = false, cosmosFailed = false;
   let cosmos = null;                               // the galaxies, once they have come: { count, pos, mag, col, names, byName }
   let gl = null, G = null, skyImg = null;           // G: the programs, buffers and uniform slots of the live context
   const cam = { focus: [0, 0, 0], range: HOME_R, yaw: 2.2, pitch: 0.32 };
@@ -131,7 +133,7 @@ export function initGalaxyView({ pause, onHide }) {
     const a = el.getBoundingClientRect(), b = stopsEl.getBoundingClientRect();
     if (a.left < b.left - 1 || a.right > b.right + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1) bring(el);
   }
-  const markStop = () => { stopsEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.stop === focusId))); reveal(stopsEl.querySelector(`button[data-stop="${focusId}"]`)); };
+  const markStop = () => { stopsEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.stop === focusId))); reveal(stopsEl.querySelector(`button[data-stop="${focusId}"]`)); tripWords(); };
   const P = (i) => [data.pos[3 * i], data.pos[3 * i + 1], data.pos[3 * i + 2]];
   // The telescope pictures: where each hangs, its image once it has arrived, and its texture.
   const pics = PICTURES.map((p) => ({ ...p, ...placePicture(p), img: null, tex: null }));
@@ -160,6 +162,63 @@ export function initGalaxyView({ pause, onHide }) {
     return own || { id: key, label: galaxy, at: { galaxy }, range: /Cluster$/.test(galaxy) ? 6e6 : 1.2e5, caption: galaxyCaption(galaxy, cosmos.count), adhoc: true };
   }
   const placeOf = (stop) => (stop.at.galaxy ? (cosmos && cosmos.byName[stop.at.galaxy] != null ? GP(cosmos.byName[stop.at.galaxy]) : null) : stop.at.picture ? picOf(stop)?.center : stop.at.place ? data.places[stop.at.place] : stop.at.hole != null ? data.holes[stop.at.hole]?.p : data.byName[stop.at.star] != null ? P(data.byName[stop.at.star]) : null);
+
+  // ---- the tour: the sights in TOUR, one after another, hands-free ----
+  // `trip` is where it has got to: which stop, and whether it is on the way there ('fly'), there ('stay',
+  // with `left` seconds to go) or held up until the galaxies have loaded ('wait').  After the last stop it
+  // flies home and ends.  Any hand on the view, or on another button, ends it where it is.
+  const elTour = $('galaxy-tour');
+  let trip = null, tripPace = 1, tripAsked = false, tripCut = false;   // tripCut: it was stopped part-way, so the button offers to go on
+  const tripAt = () => TOUR.indexOf(focusId);
+  const tripMore = () => tripCut && tripAt() >= 0 && tripAt() < TOUR.length - 1;
+  function tripWords() {
+    const on = !!trip, more = !on && tripMore();
+    const stop = on ? `■ Stop the tour · ${trip.i < TOUR.length ? `${trip.i + 1} of ${TOUR.length}` : 'heading home'}` : '';
+    elTour.querySelector('.gt-wide').textContent = on ? stop : more ? '▶ Go on with the tour' : '▶ Take the tour';
+    elTour.querySelector('.gt-narrow').textContent = on ? stop : more ? '▶ Go on' : '▶ Tour';
+    elTour.setAttribute('aria-pressed', String(on));
+    box.classList.toggle('galaxy-on-tour', on);
+  }
+  // Hands-free means nobody is touching the screen, and a phone left alone goes dark in a minute or two:
+  // the tour asks the screen to stay on while it runs (where the browser has a way to ask), and lets go after.
+  let awake = null;
+  function stayAwake(on) {
+    try {
+      if (on && !awake && navigator.wakeLock) navigator.wakeLock.request('screen').then((lock) => { if (trip && !awake) awake = lock; else lock.release().catch(() => {}); }).catch(() => {});
+      else if (!on && awake) { awake.release().catch(() => {}); awake = null; }
+    } catch { /* no way to ask here: the screen keeps its own time */ }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && trip) { awake = null; stayAwake(true); } });   // the browser drops the lock when the page is hidden
+  function endTrip(done = false) { if (!trip) return; trip = null; tripCut = !done; stayAwake(false); tripWords(); }
+  function tripGo() {
+    const home = trip.i >= TOUR.length, stop = stopById(home ? 'sun' : TOUR[trip.i]);
+    if (needsGalaxies(stop) && !cosmos) { trip.phase = 'wait'; return; }
+    trip.phase = 'fly'; trip.waited = 0;
+    flyToStop(stop.id, (home ? 10 : 7) / tripPace, true);
+    tripWords();
+  }
+  function startTrip() {
+    if (!data) { tripAsked = true; return; }
+    tripAsked = false;
+    trip = { i: tripMore() ? tripAt() + 1 : 0, phase: 'fly', left: 0, waited: 0 };
+    stayAwake(true);
+    tripGo();
+  }
+  function tripTick(dt) {
+    if (trip.phase === 'wait') { if (cosmos) tripGo(); else if (cosmosFailed) { trip.i = TOUR.length; tripGo(); } return; }   // no galaxies to be had: home
+    const stop = stopOf(focusId), pic = stop && stop.at.picture ? picOf(stop) : null;
+    if (trip.phase === 'fly') {
+      if (flight) return;
+      if (trip.i >= TOUR.length) { endTrip(true); return; }
+      trip.phase = 'stay'; trip.left = stayFor(stop.caption) / tripPace;
+      return;
+    }
+    // there.  A picture that is still on its way gets a few seconds' grace before the clock starts.
+    if (pic && !pic.tex && !pic.failed && (trip.waited += dt) < 8) return;
+    if (!reduced()) { if (pic) cam.range *= Math.exp(-dt * 0.011 * tripPace); else cam.yaw += dt * 0.03 * tripPace; }   // drift in on a picture, round a star
+    if ((trip.left -= dt) <= 0) { trip.i++; tripGo(); }
+  }
+  elTour.addEventListener('click', () => { if (trip) endTrip(); else startTrip(); });
 
   // ---- loading ----
   function status(text, retry) {
@@ -195,7 +254,7 @@ export function initGalaxyView({ pause, onHide }) {
     if (!skyImg) { const img = new Image(); img.onload = () => { skyImg = img; if (G) uploadSky(); }; img.src = `${BASE}galaxy/sky.jpg`; }
     // The galaxies beyond are a nicety too: without them the far view is only darker.
     if (!cosmos && !cosmosAsked) {
-      cosmosAsked = true;
+      cosmosAsked = true; cosmosFailed = false;
       Promise.all([get('galaxies.bin', 'arrayBuffer'), get('galaxies.json', 'json')]).then(([buf, info]) => {
         const g = decodeGalaxies(buf), col = new Uint8Array(g.count * 3);
         for (let i = 0; i < g.count; i++) { const c = galaxyTint(g.type[i]); col[3 * i] = Math.round(c[0] * 255); col[3 * i + 1] = Math.round(c[1] * 255); col[3 * i + 2] = Math.round(c[2] * 255); }
@@ -205,7 +264,7 @@ export function initGalaxyView({ pause, onHide }) {
         for (const p of pics) { const i = p.galaxy ? cosmos.byName[p.galaxy] : null; if (i != null) Object.assign(p, placePicture({ ...p, ly: Math.hypot(...GP(i)) * LY })); }
         if (G) uploadCosmos();
         if (pendingStop && visible && data && G) { const id = pendingStop; pendingStop = null; if (resolve(id)) flyToStop(id); else writeHash({ galaxy: true }); }   // a name nothing here has: the link forgets it
-      }).catch(() => { cosmosAsked = false; });
+      }).catch(() => { cosmosAsked = false; cosmosFailed = true; });
     }
     return loading;
   }
@@ -275,7 +334,7 @@ export function initGalaxyView({ pause, onHide }) {
         { b: buffer(data.col), l: gl.getAttribLocation(stars, 'aCol'), size: 3, type: gl.UNSIGNED_BYTE, norm: true },
       ],
       quad: buffer(new Float32Array([-1, -1, 3, -1, -1, 3])), skyXY: gl.getAttribLocation(sky, 'aXY'),
-      picProg: pic, PU: slots(pic, ['uVP', 'uC', 'uR', 'uT', 'uGain', 'uPic']), picXY: gl.getAttribLocation(pic, 'aXY'),
+      picProg: pic, PU: slots(pic, ['uVP', 'uC', 'uR', 'uT', 'uGain', 'uRound', 'uPic']), picXY: gl.getAttribLocation(pic, 'aXY'),
       sheet: buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])),
       // "The brighter of the two" blending, for the pictures.  Nearly every WebGL has it; without it they are added, dimmer.
       max: gl.getExtension('EXT_blend_minmax'),
@@ -309,7 +368,18 @@ export function initGalaxyView({ pause, onHide }) {
     const o = box.getBoundingClientRect();
     blocked = ['galaxy-exit', 'galaxy-intro', 'galaxy-stops', 'galaxy-readout'].map((id) => $(id).getBoundingClientRect()).filter((r) => r.width > 0)
       .map((r) => [r.left - o.left - 6, r.top - o.top - 6, r.right - o.left + 6, r.bottom - o.top + 6]);
+    fitFoot();
   }
+  // The app's notices (a pass coming up, the catalog updated, a new version) come up from the foot of the
+  // window, which here is where the readout and its buttons are: one of them sat on Fly out and Fly home
+  // for as long as it showed, 45 seconds for a pass.  The stylesheet lifts them clear by --galaxy-foot,
+  // how far the top of the readout is from the foot of the window.
+  const elReadout = $('galaxy-readout');
+  function fitFoot() {
+    const r = elReadout.getBoundingClientRect();
+    if (r.height) document.documentElement.style.setProperty('--galaxy-foot', `${Math.round(window.innerHeight - r.top)}px`);
+  }
+  if (typeof ResizeObserver === 'function') new ResizeObserver(fitFoot).observe(elReadout);   // a longer caption makes it taller
 
   // ---- the camera circles a focus (the Sun to begin with) at a range, in parsecs ----
   // The tangents of half the view, across and up (the view is wider on a phone held upright).
@@ -350,7 +420,8 @@ export function initGalaxyView({ pause, onHide }) {
     flight = { t: 0, dur: reduced() ? 0.01 : seconds, step: (x) => { const s = ease(x); cam.range = Math.exp(Math.log(r0) + (Math.log(range) - Math.log(r0)) * s); cam.pitch = p0 + (p1 - p0) * s; cam.yaw = yaw0 + 0.096 * seconds * x; } };
     idle = false;
   }
-  function flyToStop(id, seconds = 6) {
+  function flyToStop(id, seconds = 6, onTour = false) {
+    if (!onTour) endTrip();
     const key = String(id).toLowerCase(), stop = resolve(key);
     if (!data) { if (!/^[a-z0-9-]{1,60}$/.test(key)) return false; pendingStop = key; return true; }          // asked for before the stars arrived
     if (!stop) { if (cosmos || !/^[a-z0-9-]{1,60}$/.test(key)) return false; pendingStop = key; return true; }   // not a star: it may be a galaxy, and they have not arrived
@@ -373,6 +444,7 @@ export function initGalaxyView({ pause, onHide }) {
   const span = (a, b) => Math.max(0.25, Math.min(1.25, Math.abs(Math.log(a / b)) / Math.log(OUT_R / 0.12)));   // a share of the full trip's time
   $('galaxy-out').addEventListener('click', () => {
     if (!data) return;
+    endTrip();
     if (focusId !== 'sun') { flyToStop('sun', 3); window.setTimeout(() => { if (visible && focusId === 'sun') zoomTo(OUT_R, 34); }, reduced() ? 50 : 3100); }
     // one press goes to the edge of the stars; from there, another goes out among the galaxies
     else if (cam.range < OUT_R * 0.8) zoomTo(OUT_R, 34 * span(OUT_R, cam.range));
@@ -380,13 +452,14 @@ export function initGalaxyView({ pause, onHide }) {
   });
   $('galaxy-home').addEventListener('click', () => {
     if (!data) return;
+    endTrip();
     if (focusId !== 'sun') { focusId = 'sun'; markStop(); writeHash({ galaxy: true }); flyTo([0, 0, 0], 0.12, 8); }
     else zoomTo(0.12, 26 * span(cam.range, 0.12));
   });
 
   // ---- hands on: drag to turn, scroll or pinch to move in and out, arrow keys and + − ----
   const pts = new Map(); let pinch = 0;
-  const hands = () => { flight = null; idle = false; };
+  const hands = () => { flight = null; idle = false; endTrip(); };
   const setRange = (r) => { cam.range = Math.max(MIN_R, Math.min(MAX_R, r)); };
   // A tap on a name flies there.  A tap is one finger (or the mouse) down and up in the same place, soon;
   // anything else is a drag or a pinch.  A finger gets a wider margin round the name than a mouse does.
@@ -489,7 +562,7 @@ export function initGalaxyView({ pause, onHide }) {
         if (G.max) gl.blendEquation(G.max.MAX_EXT);
       }
       gl.bindTexture(gl.TEXTURE_2D, p.tex);
-      gl.uniform3fv(G.PU.uC, p.center); gl.uniform3fv(G.PU.uR, p.right.map((v) => v * p.halfW)); gl.uniform3fv(G.PU.uT, p.up.map((v) => v * p.halfH)); gl.uniform1f(G.PU.uGain, (G.max ? 0.95 : 0.6) * gain);
+      gl.uniform3fv(G.PU.uC, p.center); gl.uniform3fv(G.PU.uR, p.right.map((v) => v * p.halfW)); gl.uniform3fv(G.PU.uT, p.up.map((v) => v * p.halfH)); gl.uniform1f(G.PU.uGain, (G.max ? 0.95 : 0.6) * gain); gl.uniform1f(G.PU.uRound, p.round ? 1 : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     if (!first) { gl.disableVertexAttribArray(G.picXY); if (G.max) gl.blendEquation(gl.FUNC_ADD); }
@@ -627,6 +700,7 @@ export function initGalaxyView({ pause, onHide }) {
     const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
     if (flight) { flight.t += dt / flight.dur; flight.step(Math.min(1, flight.t)); if (flight.t >= 1) flight = null; }
     else if (idle) cam.yaw += dt * 0.02;
+    if (trip) tripTick(dt);
     updateCamera();
     // At a telescope picture the sky backdrop is turned down, so the picture is not lost against the Milky Way.
     skyDim += ((stopOf(focusId)?.at.picture ? 0.4 : 1) - skyDim) * (1 - Math.exp(-dt / 0.9));
@@ -664,11 +738,14 @@ export function initGalaxyView({ pause, onHide }) {
     cam.focus = [0, 0, 0]; cam.range = START_R; cam.yaw = 2.2; cam.pitch = 0.32; focusId = 'sun'; markStop();
     flight = null; zoomTo(HOME_R, 9);
     idle = !reduced();
+    if (tripAsked) startTrip();                    // #galaxy=tour: straight off on the tour
   }
 
   function show(stopId) {
-    if (visible) { if (stopId) flyToStop(stopId); return; }
-    visible = true;
+    const tour = String(stopId || '').toLowerCase() === 'tour';
+    if (tour) stopId = null;
+    if (visible) { if (tour) { if (!trip) startTrip(); } else if (stopId) flyToStop(stopId); return; }
+    visible = true; tripAsked = tour;
     resume = pause ? pause() : null;
     box.hidden = false;
     document.body.classList.add('galaxy-mode');
@@ -682,7 +759,7 @@ export function initGalaxyView({ pause, onHide }) {
   }
   function hide() {
     if (!visible) return;
-    visible = false; flight = null;
+    visible = false; flight = null; tripAsked = false; endTrip();
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     box.hidden = true;
     document.body.classList.remove('galaxy-mode');
@@ -705,6 +782,9 @@ export function initGalaxyView({ pause, onHide }) {
     galaxyAt: (name) => (cosmos && cosmos.byName[name] != null ? GP(cosmos.byName[name]) : null),
     get pictures() { return pics.map((p) => ({ id: p.id, galaxy: p.galaxy || null, center: p.center, right: p.right, up: p.up, halfW: p.halfW, halfH: p.halfH, drawn: !!p.tex })); },
     screenOf: (p) => project(p),
+    get tour() { return trip ? { at: Math.min(trip.i, TOUR.length), of: TOUR.length, phase: trip.phase } : null; },
+    startTour: () => { if (!trip) startTrip(); },
+    set tourPace(v) { tripPace = Math.max(0.1, Number(v) || 1); },   // the test suites hurry it along
     get names() { return names.map((n) => ({ text: n.text, go: n.go, x: (n.x0 + n.x1) / 2, y: (n.y0 + n.y1) / 2 })); },
     litShare: () => new Promise((done) => { probe = done; }),
   };
