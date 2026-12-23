@@ -10,6 +10,19 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.26 — 23 December 2026
+
+- **Nine more telescope pictures**, each hung where the thing in it is:
+  - the Tarantula Nebula, from Webb. It isn't in our galaxy: it's in the Large
+    Magellanic Cloud next door, 161,000 light-years away;
+  - the Cat's Paw Nebula, from Webb, and the Cone Nebula, from Hubble;
+  - Thor's Helmet, from the Very Large Telescope in Chile;
+  - the galaxies NGC 55, NGC 247 and NGC 3621, from the European Southern
+    Observatory's telescopes, each showing the whole galaxy;
+  - the galaxies NGC 2903 and NGC 1566, from Hubble.
+- That makes 57 pictures: 29 of nebulae and star clusters and 28 of other galaxies.
+- Those five galaxies now have their names on the map, so you can tap them.
+
 ## 0.6.25 — 23 December 2026
 
 - **Eight more telescope pictures**, each hung where the thing in it is:
