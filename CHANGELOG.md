@@ -10,6 +10,19 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.29 — 23 December 2026
+
+- **Nine more telescope pictures**, each hung where the thing in it is:
+  - the Omega Nebula, from the European Southern Observatory;
+  - NGC 5189 and the Monkey Head Nebula, from Hubble;
+  - Westerlund 1, from Webb: the heaviest young star cluster known in the Milky
+    Way, hidden behind dust from ordinary telescopes;
+  - NGC 346, from Webb, in the Small Magellanic Cloud;
+  - the dwarf galaxies NGC 4214 and NGC 4449, and the spirals NGC 2403 and
+    NGC 2841, from Hubble.
+- That makes 74 pictures: 39 of nebulae and star clusters and 35 of other galaxies.
+- Those four galaxies now have their names on the map, so you can tap them.
+
 ## 0.6.28 — 23 December 2026
 
 - **Eight more telescope pictures**, each hung where the thing in it is:
