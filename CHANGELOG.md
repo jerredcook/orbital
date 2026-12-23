@@ -10,6 +10,18 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.25 — 23 December 2026
+
+- **Eight more telescope pictures**, each hung where the thing in it is:
+  - L1527, from Webb: a star about 100,000 years old, still hidden in the cloud
+    it's forming from. At 460 light-years it's one of the nearest pictures;
+  - Wolf-Rayet 124, from Webb: a massive star throwing off its outer layers;
+  - the nebula S106 and the star cluster 47 Tucanae, from Hubble;
+  - Barnard's Galaxy, NGC 300, NGC 4945 and NGC 1232, from the European Southern
+    Observatory's telescopes in Chile. Each one shows the whole galaxy.
+- That makes 48 pictures: 25 inside the Milky Way and 23 of other galaxies.
+- Those four galaxies now have their names on the map, so you can tap them.
+
 ## 0.6.24 — 22 December 2026
 
 - **Eight more telescope pictures**, each hung where the thing in it is:

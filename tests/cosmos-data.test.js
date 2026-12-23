@@ -127,7 +127,7 @@ describe('the galaxy file the app ships (public/galaxy/)', () => {
 
   it('hangs each picture of a galaxy on that galaxy’s dot', () => {
     const shown = PICTURES.filter((p) => p.galaxy);
-    expect(shown.map((p) => p.id)).toEqual(['large-magellanic-cloud', 'small-magellanic-cloud', 'andromeda', 'triangulum-galaxy', 'cigar-galaxy', 'sculptor-galaxy', 'm81', 'centaurus-a', 'm83', 'pinwheel-galaxy', 'm106', 'whirlpool-galaxy', 'm66', 'ngc-6744', 'sombrero-galaxy', 'ngc-1672', 'fornax-a', 'antennae-galaxies', 'stephans-quintet']);
+    expect(shown.map((p) => p.id)).toEqual(['large-magellanic-cloud', 'small-magellanic-cloud', 'barnards-galaxy', 'andromeda', 'triangulum-galaxy', 'ngc-300', 'cigar-galaxy', 'sculptor-galaxy', 'm81', 'centaurus-a', 'ngc-4945', 'm83', 'pinwheel-galaxy', 'm106', 'whirlpool-galaxy', 'm66', 'ngc-6744', 'sombrero-galaxy', 'ngc-1672', 'fornax-a', 'ngc-1232', 'antennae-galaxies', 'stephans-quintet']);
     for (const p of shown) {
       const dot = at(p.galaxy), d = len(dot) * LY_PER_PC;
       expect(dot, p.id).toBeTruthy();
@@ -142,7 +142,7 @@ describe('the galaxy file the app ships (public/galaxy/)', () => {
       expect(Math.abs(len(q.center) - len(dot)) / len(dot), p.id).toBeLessThan(1e-3);
     }
     // a galaxy's core in the middle of its picture, for the ones centred on it
-    for (const id of ['small-magellanic-cloud', 'triangulum-galaxy', 'cigar-galaxy', 'sculptor-galaxy', 'm81', 'm83', 'pinwheel-galaxy', 'whirlpool-galaxy', 'm106', 'sombrero-galaxy', 'ngc-1672', 'fornax-a', 'stephans-quintet']) {   // (the Antennae are two galaxies: the dot is one of them; the Quintet's dot is the pair at its middle; the close-ups of M66 and NGC 6744 are framed a third of the way off their cores)
+    for (const id of ['small-magellanic-cloud', 'barnards-galaxy', 'ngc-300', 'ngc-4945', 'ngc-1232', 'triangulum-galaxy', 'cigar-galaxy', 'sculptor-galaxy', 'm81', 'm83', 'pinwheel-galaxy', 'whirlpool-galaxy', 'm106', 'sombrero-galaxy', 'ngc-1672', 'fornax-a', 'stephans-quintet']) {   // (the Antennae are two galaxies: the dot is one of them; the Quintet's dot is the pair at its middle; the close-ups of M66 and NGC 6744 are framed a third of the way off their cores)
       const p = PICTURES.find((v) => v.id === id), dot = at(p.galaxy), q = placePicture({ ...p, ly: len(dot) * LY_PER_PC }), off = [0, 1, 2].map((k) => dot[k] - q.center[k]);
       expect(Math.hypot(...off) / q.halfW, id).toBeLessThan(0.3);
     }
@@ -152,7 +152,7 @@ describe('the galaxy file the app ships (public/galaxy/)', () => {
     const where = (s) => (s.at.galaxy ? len(at(s.at.galaxy)) : s.at.picture && pictureById(s.at.picture).galaxy ? len(at(pictureById(s.at.picture).galaxy)) : null);
     const far = STOPS.map(where), first = far.findIndex((d) => d != null);
     expect(far.slice(first).every((d) => d != null)).toBe(true);              // nothing but galaxies from the first one on
-    expect(far.slice(first).length).toBe(22);
+    expect(far.slice(first).length).toBe(26);
     expect([...far.slice(first)].sort((a, b) => a - b)).toEqual(far.slice(first));
     expect(STOPS[first].id).toBe('large-magellanic-cloud');
     expect(STOPS[first - 1].id).toBe('milky-way-core');

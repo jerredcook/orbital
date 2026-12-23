@@ -112,12 +112,13 @@ out.sort((a, b) => a.mpc - b.mpc);
 // Found by the name Cosmicflows-3 gives, or by where they are in the sky (galactic longitude, latitude).
 const NAMED = [
   ['Large Magellanic Cloud', { name: 'LMC' }], ['Small Magellanic Cloud', { name: 'SMC' }],
-  ['Andromeda Galaxy', { name: 'NGC0224' }], ['Triangulum Galaxy', { name: 'NGC0598' }],
+  ['Barnard’s Galaxy', { at: [25.34, -18.40] }],
+  ['Andromeda Galaxy', { name: 'NGC0224' }], ['Triangulum Galaxy', { name: 'NGC0598' }], ['NGC 300', { at: [299.21, -79.42] }],
   ['Sculptor Galaxy', { at: [97.36, -87.96] }], ['M81', { name: 'NGC3031' }], ['Cigar Galaxy', { at: [141.41, 40.57] }], ['Centaurus A', { name: 'NGC5128' }],
-  ['M83', { at: [314.58, 31.97] }], ['Pinwheel Galaxy', { at: [102.04, 59.77] }], ['Whirlpool Galaxy', { at: [104.85, 68.56] }],
+  ['NGC 4945', { at: [305.27, 13.34] }], ['M83', { at: [314.58, 31.97] }], ['Pinwheel Galaxy', { at: [102.04, 59.77] }], ['Whirlpool Galaxy', { at: [104.85, 68.56] }],
   ['M106', { at: [138.32, 68.84] }], ['M66', { at: [241.96, 64.42] }], ['NGC 6744', { at: [332.22, -26.15] }],
   ['Sombrero Galaxy', { at: [298.46, 51.15] }], ['Virgo Cluster', { at: [283.78, 74.49] }],
-  ['NGC 1672', { at: [268.78, -38.99] }],
+  ['NGC 1672', { at: [268.78, -38.99] }], ['NGC 1232', { at: [208.77, -57.81] }],
   ['Fornax Cluster', { at: [236.72, -53.64] }], ['Fornax A', { at: [240.16, -56.69] }], ['Antennae Galaxies', { name: 'NGC4038' }],
   ['Centaurus Cluster', { at: [302.40, 21.56] }], ['Hydra Cluster', { name: 'NGC3311' }], ['Perseus Cluster', { name: 'NGC1275' }],
   ['Stephan’s Quintet', { at: [93.25, -20.98] }],          // NGC 7318, the pair at its middle (NGC 7320, the nearer one in front, has its own dot)
