@@ -1315,6 +1315,23 @@ body.galaxy-mode .body-card { display: none; }
 }
 .galaxy-stop:hover { border-color: #FFB454; }
 .galaxy-stop[aria-pressed="true"] { background: #FFB454; border-color: #FFB454; color: #0A0E15; }
+/* The search box at the head of the list.  It stays put while the list scrolls under it; as you type,
+   the list narrows to what matches (galaxy.js), and the outlined one is where Enter goes. */
+#galaxy-stops { padding-top: 0; }
+.galaxy-find { position: sticky; top: 0; z-index: 1; flex: 0 0 auto; margin: 0 -10px; padding: 10px 10px 6px; background: #0D131D; border-radius: 6px 6px 0 0; }
+#galaxy-find {
+  display: block; width: 0; min-width: 100%; box-sizing: border-box;      /* as wide as the list's longest name, and no wider */
+  padding: 6px 10px 6px 28px;
+  background: #060A11 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238595A8' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='6.8' cy='6.8' r='4.3'/%3E%3Cpath d='M10.2 10.2 14 14'/%3E%3C/svg%3E") 9px center / 13px no-repeat;
+  color: #E8EFF8; border: 1px solid #2A3A50; border-radius: 16px;
+  font: inherit; font-size: 12px; outline: none; -webkit-appearance: none; appearance: none;
+}
+#galaxy-find::placeholder { color: #8595A8; }
+#galaxy-find:focus { border-color: #FFB454; }
+#galaxy-stops [hidden] { display: none !important; }
+#galaxy-found { display: contents; }
+.galaxy-stop.galaxy-first { border-color: #FFB454; }
+.galaxy-none { color: #9FAEC2; text-transform: none; letter-spacing: 0.02em; font-size: 11px; padding-top: 4px; }
 
 #galaxy-readout {
   left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
@@ -1386,6 +1403,21 @@ body.galaxy-mode #toasts { bottom: calc(var(--galaxy-foot, 250px) + 10px); }
     background: none; border: 0; border-radius: 0;
   }
   .galaxy-stop { padding: 7px 12px; }
+  /* The search box rides at the left end of the row as a round button with a magnifier on it, and the
+     chips slide under it.  Tapped, it opens into a box to type in; with words in it, it stays open. */
+  .galaxy-find { top: auto; left: 0; margin: 0; padding: 0; background: none; border-radius: 0; }   /* (left: 0 is the row's padded edge, 12 px in) */
+  #galaxy-find {
+    width: 36px; min-width: 36px; height: 34px; padding: 0 0 0 34px; border-radius: 17px;
+    background-color: #0D131D; background-position: 10px center; background-size: 15px;
+    font-size: 16px;                                    /* (under 16 px, iOS zooms the page when the box takes the cursor) */
+    transition: width 0.18s ease, min-width 0.18s ease;
+  }
+  #galaxy-find::placeholder { color: transparent; }
+  #galaxy-find:focus, #galaxy-stops.galaxy-finding #galaxy-find { width: min(48vw, 200px); min-width: min(48vw, 200px); padding-right: 8px; }
+  /* while it narrows the row, what it found comes straight after it: no headings in between */
+  #galaxy-stops.galaxy-finding .galaxy-label-group:not(.galaxy-none) { display: none; }
+  #galaxy-find:focus::placeholder { color: #8595A8; font-size: 13px; }
+  #galaxy-stops .galaxy-none { display: block; }
   #galaxy-stops::-webkit-scrollbar { display: none; }
   #galaxy-stops .galaxy-label { display: none; }
   /* the two group headings ride in the row, between the chips, so you can tell where the pictures and the galaxies begin */

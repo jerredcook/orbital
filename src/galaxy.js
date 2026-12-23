@@ -18,7 +18,7 @@
 //
 // The star file and what is in it: src/galaxy-data.js, tools/galaxy/.
 
-import { decodeStars, tint, STOPS, TOUR, stayFor, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, pictureById, placePicture, slug, starCaption, galaxyCaption, LY_PER_PC as LY } from './galaxy-data.js';
+import { decodeStars, tint, STOPS, TOUR, stayFor, stopRank, findRank, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, pictureById, placePicture, slug, starCaption, galaxyCaption, LY_PER_PC as LY } from './galaxy-data.js';
 import { decodeGalaxies, galaxyTint, cosmosCaption, COSMOS_FROM_LY } from './cosmos-data.js';
 import { writeHash } from './deeplink.js';
 
@@ -123,15 +123,18 @@ export function initGalaxyView({ pause, onHide }) {
   // The list scrolls inside itself (a row across the top on a phone, a column otherwise).  `bring` puts
   // one of its children at the start of what shows; `reveal` does that only when the child is out of sight.
   const rowwise = () => getComputedStyle(stopsEl).flexDirection === 'row';
+  // (The search box stays put at the head of the list while the rest scrolls under it: a child is in
+  // sight only if it is clear of the box.)
+  const findBox = stopsEl.querySelector('.galaxy-find');
   function bring(el) {
     if (!el || !el.offsetWidth) return;
-    const first = el === stopsEl.firstElementChild || el === stopsEl.querySelector('button');
-    stopsEl.scrollTo({ [rowwise() ? 'left' : 'top']: first ? 0 : (rowwise() ? el.offsetLeft - stopsEl.offsetLeft - 12 : el.offsetTop - 10), behavior: reduced() ? 'auto' : 'smooth' });
+    const first = el === stopsEl.firstElementChild || el === stopsEl.querySelector('.galaxy-label') || el === stopsEl.querySelector('button');
+    stopsEl.scrollTo({ [rowwise() ? 'left' : 'top']: first ? 0 : (rowwise() ? el.offsetLeft - stopsEl.offsetLeft - findBox.offsetWidth - 18 : el.offsetTop - findBox.offsetHeight - 6), behavior: reduced() ? 'auto' : 'smooth' });
   }
   function reveal(el) {
     if (!el || !el.offsetWidth) return;
-    const a = el.getBoundingClientRect(), b = stopsEl.getBoundingClientRect();
-    if (a.left < b.left - 1 || a.right > b.right + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1) bring(el);
+    const a = el.getBoundingClientRect(), b = stopsEl.getBoundingClientRect(), row = rowwise();
+    if (a.left < b.left + (row ? findBox.offsetWidth : 0) - 1 || a.right > b.right + 1 || a.top < b.top + (row ? 0 : findBox.offsetHeight) - 1 || a.bottom > b.bottom + 1) bring(el);
   }
   const markStop = () => { stopsEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.stop === focusId))); reveal(stopsEl.querySelector(`button[data-stop="${focusId}"]`)); tripWords(); };
   const P = (i) => [data.pos[3 * i], data.pos[3 * i + 1], data.pos[3 * i + 2]];
@@ -162,6 +165,68 @@ export function initGalaxyView({ pause, onHide }) {
     return own || { id: key, label: galaxy, at: { galaxy }, range: /Cluster$/.test(galaxy) ? 6e6 : 1.2e5, caption: galaxyCaption(galaxy, cosmos.count), adhoc: true };
   }
   const placeOf = (stop) => (stop.at.galaxy ? (cosmos && cosmos.byName[stop.at.galaxy] != null ? GP(cosmos.byName[stop.at.galaxy]) : null) : stop.at.picture ? picOf(stop)?.center : stop.at.place ? data.places[stop.at.place] : stop.at.hole != null ? data.holes[stop.at.hole]?.p : data.byName[stop.at.star] != null ? P(data.byName[stop.at.star]) : null);
+
+  // ---- find: the box at the head of the list narrows it as you type ----
+  // It matches the stops by their labels and their other names (M31, Eagle Nebula), and, past the list,
+  // anything else the map has a name for: 782 stars, the other black holes, the named galaxies with no
+  // stop of their own.  Enter flies to the best match (the one outlined); Esc clears the box.
+  const elFind = $('galaxy-find');
+  const elFound = document.createElement('div'); elFound.id = 'galaxy-found'; elFound.hidden = true; stopsEl.appendChild(elFound);
+  let findFirst = null;
+  const listedStar = new Set(STOPS.map((t) => t.at.star).filter(Boolean));
+  function others(q) {
+    const out = [];
+    const add = (name, go) => { const r = findRank(name, q); if (r >= 0) out.push({ name, go, r }); };
+    if (data) {
+      for (const key of Object.keys(data.bySlug)) { const name = data.bySlug[key]; if (!listedStar.has(name) && !stopById(key)) add(name, key); }
+      data.holes.forEach((h, k) => { if (k > 0) add(h.n, slug(h.n)); });
+    }
+    if (cosmos) for (const key of Object.keys(cosmos.bySlug)) { const name = cosmos.bySlug[key]; if (!stopById(key) && !STOPS.some((t) => t.at.galaxy === name || pictureById(t.at.picture)?.galaxy === name)) add(name, key); }
+    return out.sort((a, b) => a.r - b.r || a.name.localeCompare(b.name)).slice(0, 8);
+  }
+  function find() {
+    const q = elFind.value.trim(), on = q.length > 0, was = stopsEl.classList.contains('galaxy-finding');
+    if (on && !was && !rowwise()) stopsEl.style.minWidth = `${stopsEl.offsetWidth}px`;   // the panel keeps its width while its longer names are out of it
+    if (!on) stopsEl.style.minWidth = '';
+    stopsEl.classList.toggle('galaxy-finding', on);
+    let best = null;
+    for (const b of stopsEl.querySelectorAll('button[data-stop]')) {
+      const r = on ? stopRank(stopById(b.dataset.stop), q) : 0;
+      b.hidden = on && r < 0; b.classList.remove('galaxy-first');
+      if (on && r >= 0 && (!best || r < best.r)) best = { el: b, go: b.dataset.stop, r };
+    }
+    // a group's heading goes when every stop under it has
+    for (const h of stopsEl.querySelectorAll('.galaxy-label')) {
+      let any = !on;
+      for (let n = h.nextElementSibling; n && !any && !n.classList.contains('galaxy-label') && n !== elFound; n = n.nextElementSibling) any = !n.hidden;
+      h.hidden = !any;
+    }
+    elFound.textContent = '';
+    const more = on && q.length >= 2 ? others(q) : [];
+    if (more.length) {
+      const h = document.createElement('div'); h.className = 'galaxy-label galaxy-label-group'; h.textContent = 'Also in the map'; elFound.appendChild(h);
+      for (const m of more) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'galaxy-stop'; b.dataset.go = m.go; b.textContent = m.name;
+        b.addEventListener('click', () => pick(m.go));
+        elFound.appendChild(b);
+        if (!best || m.r < best.r) best = { el: b, go: m.go, r: m.r };
+      }
+    } else if (on && !best) {
+      const none = document.createElement('div'); none.className = 'galaxy-label galaxy-label-group galaxy-none';
+      none.textContent = q.length < 2 || (data && cosmos) ? 'Nothing by that name' : 'Still loading the names…';
+      elFound.appendChild(none);
+    }
+    elFound.hidden = !elFound.firstChild;
+    findFirst = best ? best.go : null;
+    if (best) best.el.classList.add('galaxy-first');
+    if (on !== was || on) stopsEl.scrollTo({ left: 0, top: 0 });
+  }
+  function clearFind() { if (!elFind.value && !stopsEl.classList.contains('galaxy-finding')) return; elFind.value = ''; find(); markStop(); }   // the list is whole again: its pressed stop comes back into sight
+  // A result was chosen: the list goes back to whole (its pressed stop comes into sight), and the keyboard goes away on a phone.
+  function pick(go) { clearFind(); if (document.activeElement === elFind) cvs.focus({ preventScroll: true }); flyToStop(go); }
+  elFind.addEventListener('input', find);
+  elFind.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (findFirst) pick(findFirst); } });
+  stopsEl.addEventListener('click', (e) => { if (e.target.closest('button[data-stop]')) clearFind(); });   // a stop picked from a narrowed list
 
   // ---- the tour: the sights in TOUR, one after another, hands-free ----
   // `trip` is where it has got to: which stop, and whether it is on the way there ('fly'), there ('stay',
@@ -263,6 +328,7 @@ export function initGalaxyView({ pause, onHide }) {
         // a picture of a galaxy hangs on that galaxy's own dot: at the distance the map has for it
         for (const p of pics) { const i = p.galaxy ? cosmos.byName[p.galaxy] : null; if (i != null) Object.assign(p, placePicture({ ...p, ly: Math.hypot(...GP(i)) * LY })); }
         if (G) uploadCosmos();
+        if (elFind.value) find();                     // a name typed before the galaxies came may be one of theirs
         if (pendingStop && visible && data && G) { const id = pendingStop; pendingStop = null; if (resolve(id)) flyToStop(id); else writeHash({ galaxy: true }); }   // a name nothing here has: the link forgets it
       }).catch(() => { cosmosAsked = false; cosmosFailed = true; });
     }
@@ -759,7 +825,7 @@ export function initGalaxyView({ pause, onHide }) {
   }
   function hide() {
     if (!visible) return;
-    visible = false; flight = null; tripAsked = false; endTrip();
+    visible = false; flight = null; tripAsked = false; endTrip(); clearFind();
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     box.hidden = true;
     document.body.classList.remove('galaxy-mode');
@@ -782,6 +848,11 @@ export function initGalaxyView({ pause, onHide }) {
     galaxyAt: (name) => (cosmos && cosmos.byName[name] != null ? GP(cosmos.byName[name]) : null),
     get pictures() { return pics.map((p) => ({ id: p.id, galaxy: p.galaxy || null, center: p.center, right: p.right, up: p.up, halfW: p.halfW, halfH: p.halfH, drawn: !!p.tex })); },
     screenOf: (p) => project(p),
+    // For the app's keys: "/" puts the cursor in the box; Esc, while the box has words or the cursor, clears it and
+    // hands the keys back to the view (and says so, so the same Esc does not also leave the stars).
+    focusFind: () => { elFind.focus(); elFind.select(); },
+    get finding() { return document.activeElement === elFind; },
+    escapeFind: () => { const had = !!elFind.value || document.activeElement === elFind; clearFind(); if (document.activeElement === elFind) cvs.focus({ preventScroll: true }); return had; },
     get tour() { return trip ? { at: Math.min(trip.i, TOUR.length), of: TOUR.length, phase: trip.phase } : null; },
     startTour: () => { if (!trip) startTrip(); },
     set tourPace(v) { tripPace = Math.max(0.1, Number(v) || 1); },   // the test suites hurry it along

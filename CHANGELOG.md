@@ -10,6 +10,19 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.27 — 23 December 2026
+
+- **A search box in the star view.** The Fly-to list has grown to 67 stops, so
+  there's now a box at the top of it. Type a few letters and the list narrows to
+  what matches.
+- **It knows other names.** "M31" finds the Andromeda Galaxy, "eagle" finds the
+  Pillars of Creation, "LMC" the Large Magellanic Cloud.
+- **It finds things that aren't in the list.** Every star and galaxy with a name
+  in the map is in reach: type "deneb" or "polaris" and you can fly there.
+- Press Enter to fly to the best match (the one outlined). Esc clears the box,
+  and "/" puts your cursor in it. On a phone it's a round button at the left end
+  of the row that opens when you tap it.
+
 ## 0.6.26 — 23 December 2026
 
 - **Nine more telescope pictures**, each hung where the thing in it is:

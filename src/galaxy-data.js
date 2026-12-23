@@ -226,6 +226,46 @@ export const STOPS = [
 ];
 export const stopById = (id) => STOPS.find((s) => s.id === String(id).toLowerCase()) || null;
 
+// ---- finding a stop by typing ----
+// Other names people know a stop by.  The search box at the head of the list matches these as well as
+// the label, so "M31" finds Andromeda and "eagle" the Pillars of Creation.
+export const AKA = {
+  'alpha-centauri': ['Rigil Kentaurus', 'Proxima Centauri'], sirius: ['Dog Star'], pleiades: ['M45', 'Seven Sisters'],
+  'l1527': ['protostar'], 'helix-nebula': ['NGC 7293'], 'horsehead-nebula': ['Barnard 33'], 'orion-nebula': ['M42'],
+  'veil-nebula': ['Cygnus Loop', 'NGC 6960'], 'cone-nebula': ['NGC 2264'], 'ring-nebula': ['M57'], 'southern-ring-nebula': ['NGC 3132'],
+  'cats-eye-nebula': ['NGC 6543'], s106: ['Sharpless 2-106', 'Sh2-106'], 'butterfly-nebula': ['NGC 6302'], 'lagoon-nebula': ['M8'],
+  'cats-paw-nebula': ['NGC 6334'], 'trifid-nebula': ['M20'], 'pillars-of-creation': ['Eagle Nebula', 'M16'], 'crab-nebula': ['M1'],
+  'carina-nebula': ['NGC 3372', 'Eta Carinae'], 'bubble-nebula': ['NGC 7635'], 'cassiopeia-a': ['Cas A'], 'wolf-rayet-124': ['WR 124'],
+  '47-tucanae': ['NGC 104', '47 Tuc'], 'thors-helmet': ['NGC 2359'], 'omega-centauri': ['NGC 5139'], 'v838-monocerotis': ['V838 Mon'],
+  'milky-way-core': ['Galactic Center', 'Sagittarius A'], 'tarantula-nebula': ['30 Doradus', 'NGC 2070'],
+  'large-magellanic-cloud': ['LMC'], 'small-magellanic-cloud': ['SMC', 'NGC 292'], 'barnards-galaxy': ['NGC 6822'], andromeda: ['M31', 'NGC 224'],
+  'triangulum-galaxy': ['M33', 'NGC 598'], 'cigar-galaxy': ['M82', 'NGC 3034'], 'sculptor-galaxy': ['NGC 253'], m81: ['Bode’s Galaxy', 'NGC 3031'],
+  'centaurus-a': ['NGC 5128', 'Cen A'], m83: ['Southern Pinwheel', 'NGC 5236'], 'pinwheel-galaxy': ['M101', 'NGC 5457'], m106: ['NGC 4258'],
+  'whirlpool-galaxy': ['M51', 'NGC 5194'], m66: ['NGC 3627', 'Leo Triplet'], 'sombrero-galaxy': ['M104', 'NGC 4594'], 'virgo-cluster': ['M87'],
+  'fornax-a': ['NGC 1316'], 'antennae-galaxies': ['NGC 4038', 'NGC 4039'], 'perseus-cluster': ['NGC 1275'], 'stephans-quintet': ['HCG 92', 'NGC 7318'],
+};
+/** A name as the search compares it: no accents, apostrophes, spaces or case.  "Cat’s Eye Nebula" → "catseyenebula". */
+export const foldName = (t) => slug(String(t).replace(/[’'‘`]/g, '')).replace(/-/g, '');
+/**
+ * How well a name answers what was typed: 0 if the name begins with it, 1 if one of its words does
+ * ("ring" in "Southern Ring Nebula"), 2 if it has it somewhere else, −1 if not at all.  Spaces don't
+ * count, so "ngc300" finds "NGC 300" and "cats eye" the Cat's Eye.
+ */
+export function findRank(name, typed) {
+  const q = foldName(typed);
+  if (!q) return -1;
+  const words = slug(String(name).replace(/[’'‘`]/g, '')).split('-'), all = words.join('');
+  if (all.startsWith(q)) return 0;
+  for (let i = 1; i < words.length; i++) if (words.slice(i).join('').startsWith(q)) return 1;
+  return all.includes(q) ? 2 : -1;
+}
+/** The best of findRank over a stop's label and its other names (−1: none of them). */
+export function stopRank(stop, typed) {
+  let best = -1;
+  for (const n of [stop.label, ...(AKA[stop.id] || [])]) { const r = findRank(n, typed); if (r >= 0 && (best < 0 || r < best)) best = r; }
+  return best;
+}
+
 // ---- the tour ----
 // The sights, nearest first, flown hands-free: a few stars, then pictures inside the Milky Way, then
 // out through the galaxies to the farthest picture in the map.  It ends by flying home.

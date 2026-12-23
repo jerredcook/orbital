@@ -1415,6 +1415,10 @@ searchBox.addEventListener('focusout', (e) => { if (!resultsEl.contains(e.relate
 // (Previously four capture-phase listeners across the view modules all fired on
 // the same Esc because stopPropagation doesn't stop siblings on the same node.)
 document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && galaxyView.visible) {                  // among the stars, "/" is their own search box (typed into it, it's just a character)
+    if (!galaxyView.finding) { e.preventDefault(); galaxyView.focusFind(); }
+    return;
+  }
   if (e.key === '/' && document.activeElement !== searchBox) {
     e.preventDefault(); searchBox.focus(); return;
   }
@@ -1425,7 +1429,7 @@ document.addEventListener('keydown', (e) => {
   if (!missionsEl.hidden) { closeModal(missionsEl); return; }
   if (!catalogUI.hidden) { closeModal(catalogUI); return; }
   if (tour.active) { tour.end(); return; }                 // one press ends the tour, keeps the view
-  if (galaxyView.visible) { galaxyView.hide(); return; }     // then the open view: the stars lie over the system
+  if (galaxyView.visible) { if (!galaxyView.escapeFind()) galaxyView.hide(); return; }   // then the open view: the stars lie over the system (their search box first, if it's in use)
   if (moonView.visible) { moonView.hide(); return; }
   if (systemView.visible) { systemView.stepBack(); return; } // (handles body globe + selections)
   if (!leaveShowpiece()) { clearSelection(); $('infopanel').hidden = true; }   // Earth view

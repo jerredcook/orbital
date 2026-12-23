@@ -593,6 +593,14 @@ Design notes for the 3D close-up view:
   ends it where it is, and the button then offers to go on from there.  While it runs its
   button is the only one in the row, and it holds a screen wake lock where the browser has
   one, so a phone left alone doesn't go dark halfway.
+  **The search box** at the head of the Fly-to list (`find()` in `src/galaxy.js`) narrows the
+  list as you type: `stopRank()` matches a stop's label and its other names (`AKA` in
+  `src/galaxy-data.js`: M31, Eagle Nebula, LMC), ignoring case, accents, apostrophes and
+  spaces, and ranks a name that begins with the words over a word that does.  Past the list it
+  offers up to eight more from everything else the map has a name for (the named stars, the
+  other black holes, the named galaxies without a stop).  Enter flies to the best match; Esc
+  clears the box before it leaves the view; `/` puts the cursor in it.  On a narrow screen the
+  box is a round button at the left end of the row that opens when it takes the cursor.
   **Adding a picture**: the numbers come from the picture's archive page and are checked with
   `tools/galaxy/fit-picture.mjs`, which lays the picture over a survey view of the same sky
   (the notes above `PICTURES` in `src/galaxy-data.js` say what was found for each).  A picture with `round: true` (Omega Centauri, which is

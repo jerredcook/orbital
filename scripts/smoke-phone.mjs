@@ -381,6 +381,26 @@ try {
       check('galaxyNameTakesATap', !!pick && at.focus === pick.go && at.cap.startsWith(`You’re at ${pick.text}.`) && Math.abs(parseFloat(at.dist.replace(/,/g, '')) - at.ly) <= Math.max(0.51, at.ly * 0.02));
       check('galaxyHintSaysNamesTakeATap', await O(() => { const h = document.querySelector('.galaxy-hint-more').getBoundingClientRect(), b = document.getElementById('galaxy-readout').getBoundingClientRect(); return /^tap a name/.test(document.querySelector('.galaxy-hint-more').textContent) && h.width > 0 && h.left >= b.left && h.right <= b.right && h.bottom <= b.bottom; }));
     }
+    // The search box rides at the left end of the row as a round button; tapped, it opens into a box to type
+    // in, what it finds comes straight after it, and a tap on that flies there and shuts the box again.
+    {
+      const fb = () => O(() => { const f = document.getElementById('galaxy-find').getBoundingClientRect(); return { x: f.left, r: f.right, w: f.width, h: f.height }; });
+      const b0 = await fb();
+      await p.locator('#galaxy-find').tap();
+      await sleep(450);
+      const b1 = await fb();
+      R._findBox = `${Math.round(b0.w)}x${Math.round(b0.h)} → ${Math.round(b1.w)} wide`;
+      check('galaxyFindOpensFromAButton', b0.w <= 40 && b0.h >= 32 && b0.x >= 8 && b1.w >= 140 && b1.r <= W);
+      await p.locator('#galaxy-find').fill('orion');
+      await sleep(300);
+      const hit = await rect('.galaxy-stop[data-stop="orion-nebula"]');
+      check('galaxyFindResultBesideTheBox', fits(hit) && hit.x >= b1.r && await O(() => [...document.querySelectorAll('#galaxy-stops button')].filter((b) => b.getBoundingClientRect().width > 0).length === 1));
+      await p.locator('.galaxy-stop[data-stop="orion-nebula"]').tap();
+      await poll(() => O(() => window.__orbital.galaxyView.focus === 'orion-nebula' && !window.__orbital.galaxyView.flying), (v) => v, 120);
+      await sleep(1000);
+      const b2 = await fb(), chip = await rect('.galaxy-stop[data-stop="orion-nebula"]');
+      check('galaxyFindPickFliesAndClosesTheBox', b2.w <= 40 && await O(() => document.getElementById('galaxy-find').value === '') && fits(chip) && chip.x >= b2.r - 1);
+    }
     // The tour's button shares the row with Fly out and Fly home, by its short name; while the tour runs it
     // is the only one there, and it stops it.  So does a finger on the view.
     {

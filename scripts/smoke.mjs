@@ -322,6 +322,43 @@ try {
       await p.locator('.galaxy-stop[data-stop="sun"]').click();
       await until(() => window.__orbital.galaxyView.focus === 'sun' && !window.__orbital.galaxyView.flying, 25000);
     }
+    // The search box at the head of the list: it narrows the list as you type, knows the stops' other names,
+    // and reaches every star and galaxy the map has a name for, listed or not.
+    {
+      const F = () => G(() => { const l = document.getElementById('galaxy-stops'), vis = (e) => e.getBoundingClientRect().width > 0;
+        return { shown: [...l.querySelectorAll('button')].filter(vis).map((b) => b.textContent), first: l.querySelector('.galaxy-first')?.textContent || null,
+          heads: [...l.querySelectorAll('.galaxy-label')].filter(vis).map((e) => e.textContent), value: document.getElementById('galaxy-find').value,
+          active: document.activeElement.id, visible: window.__orbital.galaxyView.visible }; });
+      const all = (await F()).shown.length;
+      await p.locator('#galaxy-find').click();
+      await p.keyboard.type('ring'); await sleep(200);
+      const f1 = await F();
+      R._find = `${all} stops; "ring" → ${f1.shown.join(', ')}`;
+      check('galaxyFindNarrowsTheList', all >= 60 && f1.shown.join('|') === 'Ring Nebula|Southern Ring Nebula' && f1.first === 'Ring Nebula' && f1.heads.join('|') === 'Telescope pictures');
+      await p.locator('#galaxy-find').fill('m31'); await sleep(200);
+      const f2 = await F();
+      check('galaxyFindKnowsOtherNames', f2.shown.join('|') === 'Andromeda Galaxy' && f2.heads.join('|') === 'Galaxies');
+      await p.locator('#galaxy-find').fill('zzzz'); await sleep(200);
+      const f3 = await F();
+      check('galaxyFindSaysWhenNothingMatches', f3.shown.length === 0 && f3.heads.join('|') === 'Nothing by that name');
+      // a star with no stop of its own; Enter flies to the outlined match, and the list is whole again
+      await p.locator('#galaxy-find').fill('deneb'); await sleep(200);
+      const f4 = await F();
+      await p.keyboard.press('Enter');
+      await until(() => window.__orbital.galaxyView.focus === 'deneb' && !window.__orbital.galaxyView.flying, 40000);
+      const f5 = await F();
+      check('galaxyFindReachesAnyNamedStar', f4.heads.includes('Also in the map') && f4.first === 'Deneb' && f5.value === '' && f5.shown.length === all && f5.active !== 'galaxy-find'
+        && await G(() => location.hash === '#galaxy=deneb' && /^You’re at Deneb\./.test(document.getElementById('galaxy-caption').textContent)));
+      // "/" puts the cursor in the box; Esc empties it and stays among the stars (only a second Esc would leave them)
+      await p.keyboard.press('/'); await sleep(150);
+      await p.keyboard.type('and'); await sleep(200);
+      const f6 = await F();
+      await p.keyboard.press('Escape'); await sleep(200);
+      const f7 = await F();
+      check('galaxyFindSlashAndEsc', f6.active === 'galaxy-find' && f6.value === 'and' && f6.first === 'Andromeda Galaxy' && f7.value === '' && f7.visible && f7.shown.length === all && f7.active !== 'galaxy-find');
+      await p.locator('.galaxy-stop[data-stop="sun"]').click();
+      await until(() => window.__orbital.galaxyView.focus === 'sun' && !window.__orbital.galaxyView.flying, 25000);
+    }
     // The tour: the sights one after another, hands-free, from the nearest star to the farthest picture and
     // home again.  (Hurried along here: at its own pace it takes about four minutes.)
     {

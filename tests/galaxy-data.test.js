@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { existsSync } from 'node:fs';
-import { encodeStars, decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, pictureById, placePicture, slug, starCaption, galaxyCaption, TOUR, stayFor, LY_PER_PC } from '../src/galaxy-data.js';
+import { encodeStars, decodeStars, tint, STOPS, stopById, holeCaption, sunCaption, fmtLy, fmtSpeed, PICTURES, pictureById, placePicture, slug, starCaption, galaxyCaption, TOUR, stayFor, AKA, foldName, findRank, stopRank, LY_PER_PC } from '../src/galaxy-data.js';
 import { readHash, writeHash } from '../src/deeplink.js';
 
 const file = (name) => new URL(`../public/galaxy/${name}`, import.meta.url);
@@ -321,6 +321,51 @@ describe('the tour', () => {
       const words = stopById(id).caption.split(/\s+/).length, s = stayFor(stopById(id).caption);
       expect(s, id).toBeGreaterThanOrEqual(8); expect(s, id).toBeLessThanOrEqual(16);
       expect(s, id).toBeGreaterThanOrEqual(Math.min(16, words * 0.3));   // 200 words a minute, at the least
+    }
+  });
+});
+
+describe('finding a stop by typing', () => {
+  it('compares names without case, accents, apostrophes or spaces', () => {
+    expect(foldName('Cat’s Eye Nebula')).toBe('catseyenebula');
+    expect(foldName("  cat's EYE ")).toBe('catseye');
+    expect(foldName('NGC 300')).toBe('ngc300');
+    expect(foldName('Lusitânia')).toBe('lusitania');
+    expect(foldName(' ’ ')).toBe('');
+  });
+
+  it('ranks a name that begins with what was typed over a word that does, and that over the rest', () => {
+    expect(findRank('Ring Nebula', 'ring')).toBe(0);
+    expect(findRank('Southern Ring Nebula', 'ring')).toBe(1);
+    expect(findRank('Southern Ring Nebula', 'ring neb')).toBe(1);        // the words that follow count too
+    expect(findRank('Teegarden’s Star', 'den')).toBe(2);
+    expect(findRank('Vega', 'ring')).toBe(-1);
+    expect(findRank('NGC 300', 'ngc300')).toBe(0);
+    expect(findRank('Cat’s Eye Nebula', "cat's eye")).toBe(0);
+    expect(findRank('Deneb', 'DEN')).toBe(0);
+    expect(findRank('Deneb', '')).toBe(-1);                              // nothing typed finds nothing
+    expect(findRank('Deneb', '  ’ ')).toBe(-1);
+  });
+
+  it('finds a stop by its other names too', () => {
+    const one = (q) => STOPS.filter((s) => stopRank(s, q) >= 0).map((s) => s.id);
+    expect(one('m31')).toEqual(['andromeda']);
+    expect(one('eagle')).toEqual(['pillars-of-creation']);
+    expect(one('lmc')).toEqual(['large-magellanic-cloud']);
+    expect(one('m8')).toEqual(['lagoon-nebula', 'cigar-galaxy', 'm81', 'm83', 'virgo-cluster']);   // M8 is the Lagoon; M82, M81, M83 and M87 begin with it
+    expect(stopRank(stopById('whirlpool-galaxy'), 'whirl')).toBe(0);
+    expect(stopRank(stopById('whirlpool-galaxy'), 'm51')).toBe(0);
+    expect(stopRank(stopById('southern-ring-nebula'), 'ring')).toBe(1);
+    expect(stopRank(stopById('sun'), 'm51')).toBe(-1);
+    expect(one('ngc').length).toBeGreaterThan(15);
+  });
+
+  it('gives other names only to stops that exist, and none that another stop already answers to', () => {
+    for (const id of Object.keys(AKA)) { expect(stopById(id), id).toBeTruthy(); expect(Array.isArray(AKA[id]) && AKA[id].length > 0, id).toBe(true); }
+    const labels = new Map(STOPS.map((s) => [foldName(s.label), s.id]));
+    for (const [id, names] of Object.entries(AKA)) for (const n of names) {
+      const owner = labels.get(foldName(n));
+      expect(owner === undefined || owner === id, `${n} (${id})`).toBe(true);
     }
   });
 });
