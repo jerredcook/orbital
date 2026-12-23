@@ -764,7 +764,7 @@ export function initGalaxyView({ pause, onHide }) {
     raf = requestAnimationFrame(frame);
     if (!data || !G || !W) return;
     const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
-    if (flight) { flight.t += dt / flight.dur; flight.step(Math.min(1, flight.t)); if (flight.t >= 1) flight = null; }
+    if (flight) { flight.t += dt / flight.dur; flight.step(Math.min(1, flight.t)); if (flight.t >= 1) { flight = null; lastWords = 0; } }   // (the readout is rewritten on the frame a flight ends, not up to 120 ms later: its last number in flight is not quite the stop's)
     else if (idle) cam.yaw += dt * 0.02;
     if (trip) tripTick(dt);
     updateCamera();

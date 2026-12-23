@@ -169,7 +169,7 @@ describe('the telescope pictures', () => {
   const lonLat = (p) => [((Math.atan2(p[1], p[0]) * 180 / Math.PI) + 360) % 360, Math.asin(p[2] / len(p)) * 180 / Math.PI];
 
   it('ships every picture it names, and has a stop for each', () => {
-    expect(PICTURES.length).toBe(57);
+    expect(PICTURES.length).toBe(65);
     for (const p of PICTURES) {
       expect(existsSync(file(`pictures/${p.file}`)), p.file).toBe(true);
       expect(STOPS.find((s) => s.at.picture === p.id), p.id).toBeTruthy();
@@ -217,9 +217,17 @@ describe('the telescope pictures', () => {
   });
 
   it('lists the picture stops nearest first, each saying it is a flat picture', () => {
-    const stops = STOPS.filter((s) => s.at.picture), far = stops.map((s) => pictureById(s.at.picture).ly);
+    const stops = STOPS.filter((s) => s.at.picture);
     expect(stops.length).toBe(PICTURES.length);
-    expect([...far].sort((a, b) => a - b)).toEqual(far);
+    // nearest first inside each group of the list: the nebulae and clusters (the last few of which are out in
+    // the Magellanic Clouds, past the first galaxy), then the pictures of whole galaxies
+    for (const whole of [false, true]) {
+      const far = stops.map((s) => pictureById(s.at.picture)).filter((q) => !!q.galaxy === whole).map((q) => q.ly);
+      expect(far.length, whole ? 'galaxies' : 'nebulae').toBeGreaterThan(30);
+      expect([...far].sort((a, b) => a - b)).toEqual(far);
+    }
+    const firstGalaxy = stops.findIndex((s) => pictureById(s.at.picture).galaxy);
+    expect(stops.slice(firstGalaxy).every((s) => pictureById(s.at.picture).galaxy)).toBe(true);   // and the two groups don't mix
     expect(PICTURES.map((p) => p.id)).toEqual(stops.map((s) => s.id));
     for (const s of stops) { expect(s.caption, s.id).toMatch(/^You’re looking at /); expect(s.caption, s.id).toMatch(/It’s a flat picture, set where the .+ (is|are)\.$/); }
     for (const p of PICTURES) expect(p.credit, p.id).toMatch(/NASA|ESO/);

@@ -107,10 +107,16 @@ export const STOPS = [
     caption: 'You’re looking at the cloud L1527 the way the Webb telescope saw it in 2022. A star only about 100,000 years old is hidden in the pinch of the hourglass, and its light is spilling out above and below the disc of gas it’s forming from. It’s a flat picture, set where the cloud is.' },
   { id: 'helix-nebula', label: 'Helix Nebula', at: { picture: 'helix-nebula' }, range: 3,
     caption: 'You’re looking at the Helix Nebula the way the Hubble telescope saw it. It’s the glowing shell a dying star like the Sun threw off, and one of the closest of its kind. It’s a flat picture, set where the nebula is.' },
+  { id: 'dumbbell-nebula', label: 'Dumbbell Nebula', at: { picture: 'dumbbell-nebula' }, range: 2,
+    caption: 'You’re looking at the Dumbbell Nebula the way the Very Large Telescope in Chile saw it in 1998. It’s the glowing gas a dying star threw off, and it was the first nebula of its kind anyone noticed, back in 1764. It’s a flat picture, set where the nebula is.' },
   { id: 'horsehead-nebula', label: 'Horsehead Nebula', at: { picture: 'horsehead-nebula' }, range: 2,
     caption: 'You’re looking at the Horsehead Nebula the way the Hubble telescope saw it in infrared light. It’s a dark cloud of dust in Orion, not far from the Orion Nebula. It’s a flat picture, set where the nebula is.' },
   { id: 'orion-nebula', label: 'Orion Nebula', at: { picture: 'orion-nebula' }, range: 22,
     caption: 'You’re looking at the Orion Nebula the way NASA’s new Roman telescope saw it in October 2026. New stars are forming in that cloud of gas, which is 42 light-years across. It’s a flat picture, set where the nebula is.' },
+  { id: 'm78', label: 'M78', at: { picture: 'm78' }, range: 10,
+    caption: 'You’re looking at the nebula M78 the way a telescope at the European Southern Observatory in Chile saw it. It has no glow of its own: the blue is starlight bouncing off dust, from young stars buried in the cloud. It’s a flat picture, set where the nebula is.' },
+  { id: 'medusa-nebula', label: 'Medusa Nebula', at: { picture: 'medusa-nebula' }, range: 3,
+    caption: 'You’re looking at the Medusa Nebula the way the Very Large Telescope in Chile saw it in 2015. A star like the Sun is shedding its outer layers here, at the very end of its life. The Sun will do the same in about five billion years. It’s a flat picture, set where the nebula is.' },
   { id: 'veil-nebula', label: 'Veil Nebula', at: { picture: 'veil-nebula' }, range: 3,
     caption: 'You’re looking at a small piece of the Veil Nebula the way the Hubble telescope saw it in 2015. It’s the wreck of a star that blew up more than 10,000 years ago, and it’s still spreading out. It’s a flat picture, set where the nebula is.' },
   { id: 'cone-nebula', label: 'Cone Nebula', at: { picture: 'cone-nebula' }, range: 2,
@@ -159,6 +165,10 @@ export const STOPS = [
     caption: 'You’re looking at the heart of the Milky Way the way NASA’s new Roman telescope saw it, with 300 million stars in one picture. Drag to swing around it and you’ll see every star in this map far behind it. It’s a flat picture, set where the core is.' },
   { id: 'tarantula-nebula', label: 'Tarantula Nebula', at: { picture: 'tarantula-nebula' }, range: 300,
     caption: 'You’re looking at the Tarantula Nebula the way the Webb telescope saw it in 2022. It isn’t in our galaxy: it’s in the Large Magellanic Cloud, the galaxy next door, and it’s the biggest and brightest cloud of newborn stars anywhere near us. It’s a flat picture, set where the nebula is.' },
+  { id: 'cosmic-reef', label: 'Cosmic Reef', at: { picture: 'cosmic-reef' }, range: 600,
+    caption: 'You’re looking at two nebulae in the Large Magellanic Cloud the way the Hubble telescope saw them, in the picture chosen for its 30th birthday in 2020. The red one is lit by a cluster of stars each ten or more times the Sun’s mass. The blue one was blown by a single giant star. It’s a flat picture, set where the nebulae are.' },
+  { id: 'ngc-602', label: 'NGC 602', at: { picture: 'ngc-602' }, range: 200,
+    caption: 'You’re looking at the star cluster NGC 602 the way the Hubble telescope saw it. It’s out on the edge of the Small Magellanic Cloud, and its young stars have hollowed out the cloud they were born in. It’s a flat picture, set where the cluster is.' },
   // Galaxies (src/cosmos-data.js; names as in galaxies.json), nearest first.  Ranges in parsecs, like the rest.
   // Some are a telescope picture hung on the galaxy's dot; the clusters are a place among the dots.
   { id: 'large-magellanic-cloud', label: 'Large Magellanic Cloud', at: { picture: 'large-magellanic-cloud' }, range: 3000,
@@ -181,6 +191,8 @@ export const STOPS = [
     caption: 'You’re looking at the Cigar Galaxy, M82, the way the Hubble telescope saw it. It’s making new stars ten times faster than the Milky Way does, and the red plumes are gas they’ve blown out of its middle. It’s a flat picture, set where the galaxy is.' },
   { id: 'sculptor-galaxy', label: 'Sculptor Galaxy', at: { picture: 'sculptor-galaxy' }, range: 6e4,
     caption: 'You’re looking at the Sculptor Galaxy the way the VLT Survey Telescope in Chile saw it. It’s a spiral like ours, seen nearly edge-on, and it’s making new stars so fast that astronomers call it a starburst galaxy. It’s a flat picture, set where the galaxy is.' },
+  { id: 'ngc-7793', label: 'NGC 7793', at: { picture: 'ngc-7793' }, range: 5e4,
+    caption: 'You’re looking at the galaxy NGC 7793 the way a telescope at the European Southern Observatory in Chile saw it. It’s a small spiral whose arms are broken into patches, with pink clouds where stars are forming. It’s a flat picture, set where the galaxy is.' },
   { id: 'm81', label: 'M81', at: { picture: 'm81' }, range: 4e4,
     caption: 'You’re looking at the galaxy M81 the way the Hubble telescope saw it. Its spiral arms wind all the way in to the middle, and Hubble’s view is sharp enough to pick out single stars. It’s a flat picture, set where the galaxy is.' },
   { id: 'centaurus-a', label: 'Centaurus A', at: { picture: 'centaurus-a' }, range: 1e4,
@@ -203,10 +215,14 @@ export const STOPS = [
     caption: 'You’re looking at the middle of the galaxy NGC 2903 the way the Hubble telescope saw it. It’s a spiral with a bar across its middle, like the Milky Way, and a ring of new stars is forming around its core. It’s a flat picture, set where the galaxy is.' },
   { id: 'ngc-6744', label: 'NGC 6744', at: { picture: 'ngc-6744' }, range: 5e4,
     caption: 'You’re looking at the middle of the galaxy NGC 6744 the way the Hubble telescope saw it. Of all the galaxies near us it’s one of the most like the Milky Way, only bigger. It’s a flat picture, set where the galaxy is.' },
+  { id: 'needle-galaxy', label: 'Needle Galaxy', at: { picture: 'needle-galaxy' }, range: 6e4,
+    caption: 'You’re looking at the middle of the Needle Galaxy, NGC 4565, the way the Very Large Telescope in Chile saw it. It’s a spiral like ours seen exactly edge-on, so its dust shows as a dark line down the middle. It’s a flat picture, set where the galaxy is.' },
   { id: 'sombrero-galaxy', label: 'Sombrero Galaxy', at: { picture: 'sombrero-galaxy' }, range: 7e4,
     caption: 'You’re looking at the Sombrero Galaxy the way the Hubble telescope saw it. We see it almost edge-on, so the ring of dust around its rim shows as a dark band across the middle. It’s a flat picture, set where the galaxy is.' },
   { id: 'virgo-cluster', label: 'Virgo Cluster', at: { galaxy: 'Virgo Cluster' }, range: 7e6,
     caption: 'You’re at the Virgo Cluster, the nearest big cluster of galaxies. More than a thousand galaxies are packed in here, and their pull tugs on ours.' },
+  { id: 'm100', label: 'M100', at: { picture: 'm100' }, range: 5e4,
+    caption: 'You’re looking at the middle of the galaxy M100 the way the Hubble telescope saw it in 2018. It’s one of the big spirals of the Virgo Cluster, and one of the first things Hubble photographed after its blurry mirror was fixed in 1993. It’s a flat picture, set where the galaxy is.' },
   { id: 'ngc-1566', label: 'NGC 1566', at: { picture: 'ngc-1566' }, range: 6e4,
     caption: 'You’re looking at the galaxy NGC 1566 the way the Hubble telescope saw it. Its two arms wind out from a small, very bright middle, where gas is falling into a giant black hole. It’s a flat picture, set where the galaxy is.' },
   { id: 'ngc-1672', label: 'NGC 1672', at: { picture: 'ngc-1672' }, range: 6e4,
@@ -238,6 +254,8 @@ export const AKA = {
   'carina-nebula': ['NGC 3372', 'Eta Carinae'], 'bubble-nebula': ['NGC 7635'], 'cassiopeia-a': ['Cas A'], 'wolf-rayet-124': ['WR 124'],
   '47-tucanae': ['NGC 104', '47 Tuc'], 'thors-helmet': ['NGC 2359'], 'omega-centauri': ['NGC 5139'], 'v838-monocerotis': ['V838 Mon'],
   'milky-way-core': ['Galactic Center', 'Sagittarius A'], 'tarantula-nebula': ['30 Doradus', 'NGC 2070'],
+  'dumbbell-nebula': ['M27'], m78: ['NGC 2068'], 'medusa-nebula': ['Abell 21'], 'cosmic-reef': ['NGC 2014', 'NGC 2020'], 'ngc-602': ['N90'],
+  'needle-galaxy': ['NGC 4565'], m100: ['NGC 4321'],
   'large-magellanic-cloud': ['LMC'], 'small-magellanic-cloud': ['SMC', 'NGC 292'], 'barnards-galaxy': ['NGC 6822'], andromeda: ['M31', 'NGC 224'],
   'triangulum-galaxy': ['M33', 'NGC 598'], 'cigar-galaxy': ['M82', 'NGC 3034'], 'sculptor-galaxy': ['NGC 253'], m81: ['Bode’s Galaxy', 'NGC 3031'],
   'centaurus-a': ['NGC 5128', 'Cen A'], m83: ['Southern Pinwheel', 'NGC 5236'], 'pinwheel-galaxy': ['M101', 'NGC 5457'], m106: ['NGC 4258'],
@@ -337,12 +355,14 @@ export function galaxyCaption(name, count) {
 // light-years across" at its 161,000, and its turn is the fit's against 2MASS, which lands on that width
 // and that position to within a third of a percent.  The Cat's Paw, a cloud that glows in infrared and
 // not in visible light, was laid over 2MASS by eye at its page's numbers.
-// Ten are from ESO's archive (eso.org), which gives the same numbers on its pages: Thor's Helmet, the
-// Small Magellanic Cloud, Barnard's Galaxy, NGC 300, NGC 55, NGC 247, the Sculptor Galaxy, NGC 4945,
-// NGC 3621 and NGC 1232.  The pages' turns hold up, but several of their centres do not (NGC 1232's is
-// 12% of the picture's width off, NGC 4945's and NGC 55's 6 to 7%), and Sculptor's field is 4% too wide.
-// Those have the fit's numbers here, which put every bright star on the survey's; Thor's Helmet, NGC 300
-// and NGC 3621 have their pages'.  (A caution learned on NGC 3621 and NGC 247: left free, the fit can
+// Fifteen are from ESO's archive (eso.org), which gives the same numbers on its pages: the Dumbbell, M78,
+// the Medusa, Thor's Helmet, the Small Magellanic Cloud, Barnard's Galaxy, NGC 300, NGC 55, NGC 247, the
+// Sculptor Galaxy, NGC 7793, NGC 4945, NGC 3621, the Needle Galaxy and NGC 1232.  The pages' turns hold up,
+// but several of their centres do not (NGC 1232's is 12% of the picture's width off, NGC 4945's and
+// NGC 55's 6 to 7%, M78's and the Dumbbell's 3 to 4%), and Sculptor's field is 4% too wide.  Those have
+// the fit's numbers here, which put every bright star on the survey's; the Medusa, Thor's Helmet, NGC 300,
+// NGC 3621 and the Needle have their pages'.  (One was left out for this: ESO's close-up of the Omega
+// Nebula came out in three different places against three surveys, a fifth of its width apart.)  (A caution learned on NGC 3621 and NGC 247: left free, the fit can
 // settle on a galaxy at the wrong size or upside down, because a galaxy's glow outweighs the stars round
 // it.  Hold the scale near the page's, S0=0.97 S1=1.03, and look at the result laid over the survey.)
 // The galaxies.  Thirteen are from ESA's Hubble and Webb archives, with the page's numbers, checked the
@@ -364,10 +384,16 @@ export const PICTURES = [
     credit: 'NASA, ESA, CSA, and STScI, J. DePasquale (STScI)' },
   { id: 'helix-nebula', name: 'Helix Nebula', file: 'helix.jpg', ra: 337.42467, dec: -20.83703, ly: 650, widthDeg: 27.26 / 60, aspect: 6145 / 6623, ref: [0.5, 0.5], northCW: -0.3,
     credit: 'NASA, ESA, C.R. O’Dell (Vanderbilt), M. Meixner, P. McCullough and G. Bacon (STScI)' },
+  { id: 'dumbbell-nebula', name: 'Dumbbell Nebula', file: 'dumbbell.jpg', ra: 299.89979, dec: 22.71758, ly: 1200, widthDeg: 0.1148, aspect: 2044 / 2042, ref: [0.5, 0.5], northCW: 0,
+    credit: 'ESO/I. Appenzeller, W. Seifert, O. Stahl, M. Zamani' },
   { id: 'horsehead-nebula', name: 'Horsehead Nebula', file: 'horsehead.jpg', ra: 85.25413, dec: -2.45331, ly: 1300, widthDeg: 5.78 / 60, aspect: 2704 / 2826, ref: [0.5, 0.5], northCW: -103,
     credit: 'NASA, ESA and the Hubble Heritage Team (AURA/STScI)' },
   { id: 'orion-nebula', name: 'Orion Nebula', file: 'orion.jpg', ra: 83.84279, dec: -5.40823, ly: 1400, widthDeg: 1.7, aspect: 6695 / 7000, ref: [0.508, 0.496], northCW: 30,
     credit: 'NASA, STScI, Caltech/IPAC' },
+  { id: 'm78', name: 'M78', file: 'm78.jpg', ra: 86.67388, dec: 0.09332, ly: 1400, widthDeg: 0.5727, aspect: 8679 / 8411, ref: [0.5, 0.5], northCW: 0,
+    credit: 'ESO/Igor Chekalin' },
+  { id: 'medusa-nebula', name: 'Medusa Nebula', file: 'medusa.jpg', ra: 112.29721, dec: 13.26584, ly: 1500, widthDeg: 6.91 / 60, aspect: 3293 / 3430, ref: [0.5, 0.5], northCW: -0.1,
+    credit: 'ESO' },
   { id: 'veil-nebula', name: 'Veil Nebula', file: 'veil.jpg', ra: 311.42758, dec: 30.96498, ly: 2400, widthDeg: 7.11 / 60, aspect: 10681 / 7121, ref: [0.5, 0.5], northCW: -137.7,
     credit: 'NASA, ESA, Hubble Heritage Team' },
   { id: 'cone-nebula', name: 'Cone Nebula', file: 'cone.jpg', ra: 100.30158, dec: 9.42683, ly: 2500, widthDeg: 3.43 / 60, aspect: 4136 / 3102, ref: [0.5, 0.5], northCW: 4.2,
@@ -417,6 +443,11 @@ export const PICTURES = [
   // not in the Milky Way, but not a picture of a galaxy either: a nebula in the Large Magellanic Cloud, at the distance its release gives
   { id: 'tarantula-nebula', name: 'Tarantula Nebula', file: 'tarantula.jpg', ra: 84.69943, dec: -69.09565, ly: 161000, widthDeg: 0.1210, aspect: 14557 / 8418, ref: [0.5, 0.5], northCW: -13.5,
     credit: 'NASA, ESA, CSA, and STScI' },
+  { id: 'cosmic-reef', name: 'Cosmic Reef', file: 'cosmic-reef.jpg', ra: 83.09729, dec: -67.70118, ly: 163000, widthDeg: 11.37 / 60, aspect: 17043 / 11710, ref: [0.5, 0.5], northCW: -24.0,
+    credit: 'NASA, ESA, and STScI' },
+  // …and one in the Small Magellanic Cloud
+  { id: 'ngc-602', name: 'NGC 602', file: 'ngc-602.jpg', ra: 22.37025, dec: -73.55562, ly: 200000, widthDeg: 3.13 / 60, aspect: 3749 / 3659, ref: [0.5, 0.5], northCW: -90,
+    credit: 'NASA, ESA and the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration' },
   // other galaxies, nearest first
   { id: 'large-magellanic-cloud', name: 'Large Magellanic Cloud', galaxy: 'Large Magellanic Cloud', file: 'magellanic-cloud.jpg', ra: 80.34355, dec: -69.50579, ly: 163000, widthDeg: 1.595, aspect: 52205 / 31171, ref: [0.5, 0.5], northCW: 80.75,
     credit: 'NASA, STScI, Caltech/IPAC' },
@@ -438,6 +469,8 @@ export const PICTURES = [
     credit: 'NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: J. Gallagher (University of Wisconsin), M. Mountain (STScI) and P. Puxley (NSF)' },
   { id: 'sculptor-galaxy', name: 'Sculptor Galaxy', galaxy: 'Sculptor Galaxy', file: 'sculptor.jpg', ra: 11.87878, dec: -25.30302, ly: 11.6e6, widthDeg: 0.651, aspect: 11596 / 9168, ref: [0.5, 0.5], northCW: 0,
     credit: 'ESO/INAF-VST. Acknowledgement: A. Grado/L. Limatola/INAF-Capodimonte Observatory' },
+  { id: 'ngc-7793', name: 'NGC 7793', galaxy: 'NGC 7793', file: 'ngc-7793.jpg', ra: 359.45405, dec: -32.58865, ly: 11.74e6, widthDeg: 0.2043, aspect: 3667 / 1964, ref: [0.5, 0.5], northCW: 0,
+    credit: 'ESO' },
   { id: 'm81', name: 'M81', galaxy: 'M81', file: 'm81.jpg', ra: 148.89108, dec: 69.07226, ly: 11.8e6, widthDeg: 18.85 / 60, aspect: 22620 / 15200, ref: [0.5, 0.5], northCW: -114.0,
     credit: 'NASA, ESA and the Hubble Heritage Team (STScI/AURA). Acknowledgment: A. Zezas and J. Huchra (Harvard-Smithsonian Center for Astrophysics)' },
   { id: 'centaurus-a', name: 'Centaurus A', galaxy: 'Centaurus A', file: 'centaurus-a.jpg', ra: 201.34396, dec: -43.00662, ly: 11.9e6, widthDeg: 2.66 / 60, aspect: 4027 / 4174, ref: [0.5, 0.5], northCW: 69.1,
@@ -460,8 +493,12 @@ export const PICTURES = [
     credit: 'ESA/Hubble & NASA, L. Ho, J. Lee and the PHANGS-HST Team' },
   { id: 'ngc-6744', name: 'NGC 6744', galaxy: 'NGC 6744', file: 'ngc-6744.jpg', ra: 287.43067, dec: -63.85200, ly: 33.1e6, widthDeg: 2.67 / 60, aspect: 4052 / 3899, ref: [0.5, 0.5], northCW: 59.3,
     credit: 'NASA, ESA, and the LEGUS team' },
+  { id: 'needle-galaxy', name: 'Needle Galaxy', galaxy: 'Needle Galaxy', file: 'ngc-4565.jpg', ra: 189.08679, dec: 25.98723, ly: 41.5e6, widthDeg: 6.85 / 60, aspect: 2048 / 2046, ref: [0.5, 0.5], northCW: 180,
+    credit: 'ESO' },
   { id: 'sombrero-galaxy', name: 'Sombrero Galaxy', galaxy: 'Sombrero Galaxy', file: 'sombrero.jpg', ra: 189.99704, dec: -11.62275, ly: 42.6e6, widthDeg: 9.57 / 60, aspect: 11472 / 6429, ref: [0.5, 0.5], northCW: 5.0,
     credit: 'NASA/ESA and the Hubble Heritage Team (STScI/AURA)' },
+  { id: 'm100', name: 'M100', galaxy: 'M100', file: 'm100.jpg', ra: 185.72408, dec: 15.81758, ly: 52.4e6, widthDeg: 2.43 / 60, aspect: 3679 / 3645, ref: [0.5, 0.5], northCW: -8.1,
+    credit: 'NASA, ESA' },
   { id: 'ngc-1566', name: 'NGC 1566', galaxy: 'NGC 1566', file: 'ngc-1566.jpg', ra: 65.00112, dec: -54.93667, ly: 55.7e6, widthDeg: 2.77 / 60, aspect: 4182 / 3897, ref: [0.5, 0.5], northCW: -129.1,
     credit: 'ESA/Hubble & NASA. Acknowledgement: Flickr user Det58' },
   { id: 'ngc-1672', name: 'NGC 1672', galaxy: 'NGC 1672', file: 'ngc-1672.jpg', ra: 71.4325, dec: -59.24595, ly: 57.9e6, widthDeg: 4.42 / 60, aspect: 5302 / 3805, ref: [0.5, 0.5], northCW: -34.0,

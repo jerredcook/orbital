@@ -10,6 +10,23 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.28 — 23 December 2026
+
+- **Eight more telescope pictures**, each hung where the thing in it is:
+  - the Dumbbell Nebula, the Medusa Nebula and M78, from the European Southern
+    Observatory's telescopes in Chile;
+  - the Cosmic Reef, two nebulae in the Large Magellanic Cloud, in the picture
+    chosen for Hubble's 30th birthday;
+  - NGC 602, a young star cluster in the Small Magellanic Cloud, from Hubble;
+  - the galaxies NGC 7793 and the Needle Galaxy, from the European Southern
+    Observatory, and M100, from Hubble.
+- That makes 65 pictures: 34 of nebulae and star clusters and 31 of other galaxies.
+- The search box knows the new ones by their other names too: "M27" finds the
+  Dumbbell, "NGC 4565" the Needle.
+- Fixed: for a split second after you arrived at a stop, the distance could still
+  read a touch short (6,490 light-years at the Crab Nebula, then 6,500). It
+  settles the moment you arrive now.
+
 ## 0.6.27 — 23 December 2026
 
 - **A search box in the star view.** The Fly-to list has grown to 67 stops, so
