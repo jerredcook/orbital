@@ -10,6 +10,18 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.24 — 22 December 2026
+
+- **Eight more telescope pictures**, each hung where the thing in it is:
+  - the Southern Ring Nebula, from Webb, in one of its first pictures;
+  - the Trifid Nebula, NGC 3603 and V838 Monocerotis, from Hubble. V838 is a
+    star that flared up in 2002, with the flash still lighting the dust around it;
+  - the Small Magellanic Cloud and the Sculptor Galaxy, from the European
+    Southern Observatory's telescopes in Chile. Both already had their names on
+    the map, and now they have their pictures;
+  - close-ups of the galaxies M66 and NGC 6744, from Hubble.
+- That makes 40 pictures: 21 inside the Milky Way and 19 of other galaxies.
+
 ## 0.6.23 — 21 December 2026
 
 - **Take the tour.** In the star view, one button now flies you to twelve of the

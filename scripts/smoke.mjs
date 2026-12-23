@@ -369,6 +369,13 @@ try {
         const off = dot ? [0, 1, 2].map((k) => dot[k] - q.center[k]) : null;
         return { drawn: q.drawn, off: off ? Math.hypot(...off) / q.halfW : 9, dist: document.getElementById('galaxy-dist').textContent, cap: document.getElementById('galaxy-caption').textContent, attr: document.getElementById('galaxy-attr').textContent }; });
       check('galaxyFarthestPictureIsStephansQuintet', sq.drawn && sq.off < 0.3 && /^277 million light-years from the Sun/.test(sq.dist) && /Webb telescope/.test(sq.cap) && /This picture: NASA, ESA, CSA/.test(sq.attr));
+      // Two pictures are the European Southern Observatory's, not NASA's or ESA's: the credit at the stop says so.
+      await p.locator('.galaxy-stop[data-stop="sculptor-galaxy"]').click();
+      await until(() => window.__orbital.galaxyView.focus === 'sculptor-galaxy' && !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.pictures.find((q) => q.id === 'sculptor-galaxy').drawn, 40000);
+      await sleep(400);
+      const scl = await G(() => { const g = window.__orbital.galaxyView, q = g.pictures.find((x) => x.id === 'sculptor-galaxy'), dot = g.galaxyAt('Sculptor Galaxy');
+        return { off: Math.hypot(...[0, 1, 2].map((k) => dot[k] - q.center[k])) / q.halfW, dist: document.getElementById('galaxy-dist').textContent, cap: document.getElementById('galaxy-caption').textContent, attr: document.getElementById('galaxy-attr').textContent }; });
+      check('galaxyEsoPictureCreditsEso', scl.off < 0.3 && /^12 million light-years from the Sun/.test(scl.dist) && /^You’re looking at the Sculptor Galaxy/.test(scl.cap) && /This picture: ESO\/INAF-VST/.test(scl.attr));
       await p.locator('.galaxy-stop[data-stop="sun"]').click();
       await until(() => window.__orbital.galaxyView.focus === 'sun' && !window.__orbital.galaxyView.flying, 25000);
     }
@@ -410,7 +417,7 @@ try {
         onScreen: corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight),
         // the galaxy's dot is inside the picture, and the picture is as far away as the dot is
         onItsDot: Math.abs(off[0] * q.right[0] + off[1] * q.right[1] + off[2] * q.right[2]) < q.halfW && Math.abs(off[0] * q.up[0] + off[1] * q.up[1] + off[2] * q.up[2]) < q.halfH && Math.abs(Math.hypot(...q.center) / Math.hypot(...dot) - 1) < 1e-3,
-        wideLy: 2 * q.halfW * 3.26156, group: document.querySelector('.galaxy-stop[data-stop="andromeda"]').previousElementSibling?.previousElementSibling?.textContent }; });
+        wideLy: 2 * q.halfW * 3.26156, group: document.querySelector('.galaxy-stop[data-stop="large-magellanic-cloud"]').previousElementSibling?.textContent }; });   // the heading sits just above the group's first stop
     check('galaxyStopFliesToAndromeda', m31.centred && m31.onScreen && m31.pressed === 'andromeda' && m31.hash === '#galaxy=andromeda' && /^You’re looking at the Andromeda Galaxy/.test(m31.cap) && /^2\.5 million light-years from the Sun/.test(m31.dist) && !/That’s/.test(m31.cap));
     check('galaxyPictureHangsOnItsGalaxy', m31.onItsDot && m31.wideLy > 95e3 && m31.wideLy < 110e3 && /This picture: NASA, ESA, B\. Williams/.test(m31.attr));
     check('galaxyPictureOfAGalaxyLightsTheView', await G(() => window.__orbital.galaxyView.litShare()) > 0.01);

@@ -169,11 +169,11 @@ describe('the telescope pictures', () => {
   const lonLat = (p) => [((Math.atan2(p[1], p[0]) * 180 / Math.PI) + 360) % 360, Math.asin(p[2] / len(p)) * 180 / Math.PI];
 
   it('ships every picture it names, and has a stop for each', () => {
-    expect(PICTURES.length).toBe(32);
+    expect(PICTURES.length).toBe(40);
     for (const p of PICTURES) {
       expect(existsSync(file(`pictures/${p.file}`)), p.file).toBe(true);
       expect(STOPS.find((s) => s.at.picture === p.id), p.id).toBeTruthy();
-      expect(p.credit).toContain('NASA');
+      expect(p.credit).toMatch(/NASA|ESO/);                             // (two are the European Southern Observatory's)
     }
     expect(pictureById('orion-nebula').name).toBe('Orion Nebula');
     expect(pictureById('nowhere')).toBeNull();
@@ -222,7 +222,7 @@ describe('the telescope pictures', () => {
     expect([...far].sort((a, b) => a - b)).toEqual(far);
     expect(PICTURES.map((p) => p.id)).toEqual(stops.map((s) => s.id));
     for (const s of stops) { expect(s.caption, s.id).toMatch(/^You’re looking at /); expect(s.caption, s.id).toMatch(/It’s a flat picture, set where the .+ (is|are)\.$/); }
-    for (const p of PICTURES) expect(p.credit, p.id).toMatch(/NASA/);
+    for (const p of PICTURES) expect(p.credit, p.id).toMatch(/NASA|ESO/);
   });
 
   it('faces every picture at the Sun, square and the right way round', () => {
