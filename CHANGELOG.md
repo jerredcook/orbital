@@ -10,6 +10,22 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.32 — 27 December 2026
+
+- **Ten more telescope pictures, which makes 101.** Each is hung where the thing
+  in it is:
+  - two newborn stars and their jets, from Webb: HH 49/50 and L483, both about
+    650 light-years away;
+  - the nebula NGC 1514, from Webb;
+  - the Toby Jug Nebula, NGC 6188 and NGC 2467, from the European Southern
+    Observatory;
+  - WLM, a lonely dwarf galaxy on the edge of our group of galaxies, from the
+    European Southern Observatory;
+  - the galaxies M95 and M99, and the colliding pair IC 1623, 262 million
+    light-years away, from Webb.
+- There are now 54 pictures of nebulae and star clusters and 47 of other galaxies.
+- Those four galaxies now have their names on the map, so you can tap them.
+
 ## 0.6.31 — 27 December 2026
 
 - **Nine more telescope pictures**, each hung where the thing in it is:
