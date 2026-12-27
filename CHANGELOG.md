@@ -10,6 +10,21 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.31 — 27 December 2026
+
+- **Nine more telescope pictures**, each hung where the thing in it is:
+  - three far-off galaxies in the middle of a collision: NGC 3256 and Arp 220,
+    from Webb, and NGC 7252, from the European Southern Observatory. They're 135
+    to 245 million light-years out, where the map had few pictures;
+  - the galaxies NGC 7469 and NGC 1512, from Webb;
+  - NGC 604, from Webb: a cloud in the Triangulum Galaxy where hundreds of
+    massive stars are forming;
+  - HH 211, from Webb: the jets of a newborn star, 1,000 light-years away;
+  - the star clusters NGC 3293 and the Jewel Box, from the European Southern
+    Observatory.
+- That makes 91 pictures: 48 of nebulae and star clusters and 43 of other galaxies.
+- Those five galaxies now have their names on the map, so you can tap them.
+
 ## 0.6.30 — 27 December 2026
 
 - **Eight more telescope pictures**, each hung where the thing in it is:
