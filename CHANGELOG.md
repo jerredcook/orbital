@@ -10,6 +10,20 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.30 — 27 December 2026
+
+- **Eight more telescope pictures**, each hung where the thing in it is:
+  - the Serpens Nebula, from Webb, where the jets from a group of newborn stars
+    all point the same way;
+  - the Prawn Nebula and the Running Chicken Nebula, from the European Southern
+    Observatory;
+  - the star clusters M13 and M15, from Hubble. M13 is the one a radio message
+    was beamed toward from Arecibo in 1974;
+  - the galaxies M96, from Hubble, NGC 1433, from Webb, and NGC 1313, from the
+    Very Large Telescope.
+- That makes 82 pictures: 44 of nebulae and star clusters and 38 of other galaxies.
+- Those three galaxies now have their names on the map, so you can tap them.
+
 ## 0.6.29 — 23 December 2026
 
 - **Nine more telescope pictures**, each hung where the thing in it is:
