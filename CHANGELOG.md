@@ -10,6 +10,19 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.33 — 27 December 2026
+
+- **Ten more telescope pictures**, all from the European Southern Observatory's
+  telescopes in Chile, each hung where the thing in it is:
+  - two of the nearest places where stars are being born: NGC 6729, 400
+    light-years away, and the dark cloud Lupus 3;
+  - two bubbles thrown off by dying stars: Abell 33 and the Southern Owl Nebula;
+  - the nebulae NGC 1788, Gum 15 and Sharpless 29;
+  - two nebulae in the Large Magellanic Cloud: NGC 2035 and N44;
+  - NGC 4650A, a galaxy with a second ring of stars circling over its poles,
+    128 million light-years away.
+- That makes 111 pictures: 63 of nebulae and star clusters and 48 of other galaxies.
+
 ## 0.6.32 — 27 December 2026
 
 - **Ten more telescope pictures, which makes 101.** Each is hung where the thing
