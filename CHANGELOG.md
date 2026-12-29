@@ -10,6 +10,25 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.34 — 29 December 2026
+
+- **Fourteen more telescope pictures**, each hung where the thing in it is.
+  Thirteen are from the European Southern Observatory's telescopes in Chile and
+  one is from Webb:
+  - the Pencil Nebula, a piece of the wreck of a star that blew up about
+    11,000 years ago, 800 light-years away;
+  - the Flame Nebula in Orion, in infrared light, with the star Alnitak of
+    Orion's Belt beside it;
+  - the green bubble IC 1295, thrown off by a dying star;
+  - the head of the Seagull Nebula, Gum 41 and Sh2-284, three clouds lit red by
+    the young stars inside them;
+  - the star cluster RCW 38;
+  - NGC 371, a nebula in the Small Magellanic Cloud;
+  - six galaxies: NGC 3628, seen edge-on; The Eyes, a pair in the Virgo
+    Cluster; Webb's NGC 4535; NGC 3981; NGC 7727, which holds two giant black
+    holes 1,600 light-years apart; and NGC 6902, 121 million light-years away.
+- That makes 125 pictures: 71 of nebulae and star clusters and 54 of other galaxies.
+
 ## 0.6.33 — 27 December 2026
 
 - **Ten more telescope pictures**, all from the European Southern Observatory's
