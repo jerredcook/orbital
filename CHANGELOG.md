@@ -10,6 +10,21 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.36 — 29 December 2026
+
+- **Thirteen more telescope pictures**, eight from the European Southern
+  Observatory's telescopes in Chile and five from Webb, each hung where the
+  thing in it is:
+  - NGC 1333, a cloud 960 light-years away where stars and brown dwarfs are
+    being born;
+  - three shells of gas around dying stars: ESO 577-24, NGC 6072 and NGC 2899;
+  - the nebula RCW 34;
+  - two balls of ancient stars: M4, one of the closest to us, and NGC 6752;
+  - two nebulae in the Large Magellanic Cloud: N159 and N55;
+  - four galaxies: NGC 1792, Webb's NGC 2283 and NGC 2566, and the pair
+    NGC 3169 and NGC 3166, which are bending each other out of shape.
+- That makes 155 pictures: 87 of nebulae and star clusters and 68 of other galaxies.
+
 ## 0.6.35 — 29 December 2026
 
 - **Seventeen more telescope pictures, all from Hubble**, each hung where the
