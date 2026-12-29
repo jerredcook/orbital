@@ -10,6 +10,19 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.38 — 29 December 2026
+
+- **Twelve more telescope pictures, all from Hubble**, each hung where the
+  thing in it is:
+  - HH 24, a newborn star shooting out two jets of gas;
+  - three odd nebulae: the Red Rectangle, the Ant Nebula and Hubble's Variable
+    Nebula;
+  - two balls of old stars, M92 and M79;
+  - two more places in the Large Magellanic Cloud: the nebula NGC 2074 and the
+    bubble SNR 0509, the blast wave of a star that blew up;
+  - four galaxies: NGC 2787, NGC 3511, NGC 4388 and NGC 4639.
+- That makes 180 pictures: 100 of nebulae and star clusters and 80 of other galaxies.
+
 ## 0.6.37 — 29 December 2026
 
 - **Thirteen more telescope pictures, all from Hubble**, each hung where the
