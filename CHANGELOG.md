@@ -10,6 +10,20 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.39 — 29 December 2026
+
+- **Seventeen more telescope pictures, all from Hubble**, each hung where the
+  thing in it is:
+  - the Boomerang Nebula, the coldest place anyone has found in the universe,
+    and the Little Ghost Nebula;
+  - the dark dust knots of NGC 281, and the middle of the star cluster M22;
+  - the wreck of Supernova 1987A and the double star cluster NGC 1850, both in
+    the Large Magellanic Cloud, and the cluster NGC 290 in the Small one;
+  - ten spiral galaxies: NGC 4051, NGC 5248, NGC 4394, NGC 3810, NGC 4689,
+    NGC 4571, NGC 5907 (the Knife Edge Galaxy), NGC 2336, NGC 5728 and
+    NGC 3147, 134 million light-years away.
+- That makes 197 pictures: 107 of nebulae and star clusters and 90 of other galaxies.
+
 ## 0.6.38 — 29 December 2026
 
 - **Twelve more telescope pictures, all from Hubble**, each hung where the
