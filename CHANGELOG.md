@@ -10,6 +10,18 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.37 — 29 December 2026
+
+- **Thirteen more telescope pictures, all from Hubble**, each hung where the
+  thing in it is:
+  - five dying stars and the gas they've thrown off: the Egg Nebula, 1,000
+    light-years away, NGC 7027, the Twin Jet Nebula, NGC 2440 and NGC 2392;
+  - eight galaxies: the small starburst galaxy NGC 1705; NGC 7331, often
+    called the Milky Way's twin; NGC 4522, NGC 4402 and NGC 4526 in the Virgo
+    Cluster; NGC 2775; NGC 7714, pulled out of shape by a passing neighbor; and
+    the brushing pair NGC 2207 and IC 2163, 122 million light-years away.
+- That makes 168 pictures: 92 of nebulae and star clusters and 76 of other galaxies.
+
 ## 0.6.36 — 29 December 2026
 
 - **Thirteen more telescope pictures**, eight from the European Southern
