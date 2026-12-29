@@ -169,7 +169,7 @@ describe('the telescope pictures', () => {
   const lonLat = (p) => [((Math.atan2(p[1], p[0]) * 180 / Math.PI) + 360) % 360, Math.asin(p[2] / len(p)) * 180 / Math.PI];
 
   it('ships every picture it names, and has a stop for each', () => {
-    expect(PICTURES.length).toBe(125);
+    expect(PICTURES.length).toBe(142);
     for (const p of PICTURES) {
       expect(existsSync(file(`pictures/${p.file}`)), p.file).toBe(true);
       expect(STOPS.find((s) => s.at.picture === p.id), p.id).toBeTruthy();
@@ -360,7 +360,7 @@ describe('finding a stop by typing', () => {
     expect(one('m31')).toEqual(['andromeda']);
     expect(one('eagle')).toEqual(['pillars-of-creation']);
     expect(one('lmc')).toEqual(['large-magellanic-cloud']);
-    expect(one('m8')).toEqual(['lagoon-nebula', 'cigar-galaxy', 'm81', 'm83', 'virgo-cluster']);   // M8 is the Lagoon; M82, M81, M83 and M87 begin with it
+    expect(one('m8')).toEqual(['lagoon-nebula', 'm80', 'cigar-galaxy', 'm81', 'm83', 'virgo-cluster']);   // M8 is the Lagoon; M82, M81, M83 and M87 begin with it
     expect(stopRank(stopById('whirlpool-galaxy'), 'whirl')).toBe(0);
     expect(stopRank(stopById('whirlpool-galaxy'), 'm51')).toBe(0);
     expect(stopRank(stopById('southern-ring-nebula'), 'ring')).toBe(1);

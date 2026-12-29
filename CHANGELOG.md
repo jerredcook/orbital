@@ -10,6 +10,22 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.35 — 29 December 2026
+
+- **Seventeen more telescope pictures, all from Hubble**, each hung where the
+  thing in it is:
+  - the Ghost Nebula, 550 light-years away, lit by the star Gamma Cassiopeiae;
+  - the Hourglass Nebula and the Southern Crab Nebula, two dying stars' last
+    shells of gas;
+  - the star cluster Pismis 24 and the giant star AG Carinae in its shell;
+  - M80, a ball of hundreds of thousands of old stars;
+  - N49, the wreck of an exploded star in the Large Magellanic Cloud;
+  - ten galaxies: the Black Eye Galaxy (M64), NGC 7090, NGC 2683 (the "UFO
+    Galaxy"), M60 with its small neighbor NGC 4647, the pair NGC 4302 and
+    NGC 4298, NGC 5866, NGC 5584, NGC 7049, NGC 1309, and NGC 2623, two
+    galaxies near the end of a collision 253 million light-years away.
+- That makes 142 pictures: 78 of nebulae and star clusters and 64 of other galaxies.
+
 ## 0.6.34 — 29 December 2026
 
 - **Fourteen more telescope pictures**, each hung where the thing in it is.
