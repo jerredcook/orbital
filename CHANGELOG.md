@@ -10,6 +10,18 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.41 — 30 December 2026
+
+- **Fifteen more telescope pictures, all from Hubble**, each hung where the
+  thing in it is:
+  - NGC 1999, a glowing cloud in Orion with a keyhole-shaped hole in it;
+  - two newborn stars' jets of gas, HH 46/47 and HH 110;
+  - N11, one of the busiest star-making clouds in the Large Magellanic Cloud;
+  - eleven spiral galaxies: NGC 4618 (which has only one arm), NGC 2500,
+    NGC 4753, NGC 5921, NGC 5806, NGC 6000, NGC 3583, NGC 7541, NGC 5468,
+    NGC 976 and NGC 7038, 209 million light-years away.
+- That makes 221 pictures: 120 of nebulae and star clusters and 101 of other galaxies.
+
 ## 0.6.40 — 30 December 2026
 
 - **Nine more telescope pictures**, seven from the European Southern
