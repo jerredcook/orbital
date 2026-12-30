@@ -10,6 +10,19 @@ twice a week, the satellite lists every four hours) do not change the version.
 The version and build you are running are shown at the foot of the welcome
 card (the **?** button reopens it).
 
+## 0.6.40 — 30 December 2026
+
+- **Nine more telescope pictures**, seven from the European Southern
+  Observatory's telescopes in Chile and two from Webb, each hung where the
+  thing in it is:
+  - the Dark Wolf Nebula, a cloud of cold dust against a red glow;
+  - two shells of gas around dying stars: IC 5148 and Fleming 1, whose twin
+    jets curl into matching S shapes;
+  - IC 348, a young star cluster 1,000 light-years away;
+  - four balls of old stars: NGC 6397, M107, NGC 6362 and NGC 6440;
+  - NGC 2100, a star cluster in the Large Magellanic Cloud.
+- That makes 206 pictures: 116 of nebulae and star clusters and 90 of other galaxies.
+
 ## 0.6.39 — 29 December 2026
 
 - **Seventeen more telescope pictures, all from Hubble**, each hung where the

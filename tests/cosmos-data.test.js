@@ -155,9 +155,9 @@ describe('the galaxy file the app ships (public/galaxy/)', () => {
     expect(far.slice(first).length).toBe(93);
     expect([...far.slice(first)].sort((a, b) => a - b)).toEqual(far.slice(first));
     expect(STOPS[first].id).toBe('large-magellanic-cloud');
-    // fifteen nebulae and clusters in the Magellanic Clouds are the last of the pictures that aren't of a whole galaxy
+    // sixteen nebulae and clusters in the Magellanic Clouds are the last of the pictures that aren't of a whole galaxy
     // (and one in the Triangulum Galaxy)
-    expect(STOPS.slice(first - 16, first).map((t) => t.id)).toEqual(['tarantula-nebula', 'n159', 'cosmic-reef', 'ngc-2035', 'n44', 'n49', 'n55', 'ngc-2074', 'snr-0509', 'sn-1987a', 'ngc-1850', 'ngc-602', 'ngc-371', 'ngc-290', 'ngc-346', 'ngc-604']);
+    expect(STOPS.slice(first - 17, first).map((t) => t.id)).toEqual(['tarantula-nebula', 'n159', 'cosmic-reef', 'ngc-2035', 'n44', 'n49', 'n55', 'ngc-2074', 'snr-0509', 'sn-1987a', 'ngc-1850', 'ngc-2100', 'ngc-602', 'ngc-371', 'ngc-290', 'ngc-346', 'ngc-604']);
     // sizes that make sense: Andromeda's strip about 100,000 light-years long, the Sombrero's picture a bit over 100,000 at the map's distance
     const wide = (id) => { const p = PICTURES.find((v) => v.id === id); return 2 * placePicture({ ...p, ly: len(at(p.galaxy)) * LY_PER_PC }).halfW * LY_PER_PC; };
     expect(wide('andromeda')).toBeGreaterThan(95e3); expect(wide('andromeda')).toBeLessThan(110e3);
