@@ -22,6 +22,7 @@ const MIME = {
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
   '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.glb': 'model/gltf-binary',
   '.wasm': 'application/wasm', '.tle': 'text/plain', '.csv': 'text/csv', '.txt': 'text/plain',
+  '.xml': 'application/xml',
 };
 
 createServer(async (req, res) => {

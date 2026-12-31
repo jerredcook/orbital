@@ -107,10 +107,10 @@ try {
     && !overlap(card, await rect('#topbar')) && !overlap(card, await rect('#timebar')));
   check('starterTouchTargets', (await Promise.all(['#starter-iss', '#starter-timeline', '#starter-tour', '#starter-stars', '#starter-close'].map(rect))).every((q) => fits(q) && Math.min(q.w, q.h) >= 34));
   // …and it says how many there are, from the catalog actually loaded.
-  const head = await poll(() => O(() => document.getElementById('starter-head').textContent), (t) => /^\d/.test(t), 12);
+  const head = await poll(() => O(() => document.getElementById('starter-head').textContent), (t) => /\d/.test(t), 12);
   const sats = await O(() => window.__orbital.catalog.filter((s) => s.kind === 'SAT').length);
   // (the headline counts ACTIVE satellites only — never the dead ones, rocket bodies or debris also on screen)
-  check('starterShowsLiveCount', head.startsWith(`${sats.toLocaleString('en-US')} satellites`) && /^Tap/.test(await O(() => document.getElementById('starter-verb').textContent)));
+  check('starterShowsLiveCount', head.startsWith(`Orbital shows ${sats.toLocaleString('en-US')} working satellites`) && /^Tap/.test(await O(() => document.getElementById('starter-verb').textContent)));
 
   // ---------------------------------------------------------------- layout
   const bar = {};
@@ -378,7 +378,7 @@ try {
       await sleep(400);
       const at = await O(() => { const g = window.__orbital.galaxyView; return { focus: g.focus, cap: document.getElementById('galaxy-caption').textContent, dist: document.getElementById('galaxy-dist').textContent, ly: Math.hypot(...g.cam.focus) * 3.26156 }; });
       R._nameTap = { name: pick && pick.text, dist: at.dist, ly: Math.round(at.ly * 10) / 10 };
-      check('galaxyNameTakesATap', !!pick && at.focus === pick.go && at.cap.startsWith(`You’re at ${pick.text}.`) && Math.abs(parseFloat(at.dist.replace(/,/g, '')) - at.ly) <= Math.max(0.51, at.ly * 0.02));
+      check('galaxyNameTakesATap', !!pick && at.focus === pick.go && at.cap.startsWith(`This is ${pick.text}.`) && Math.abs(parseFloat(at.dist.replace(/,/g, '')) - at.ly) <= Math.max(0.51, at.ly * 0.02));
       check('galaxyHintSaysNamesTakeATap', await O(() => { const h = document.querySelector('.galaxy-hint-more').getBoundingClientRect(), b = document.getElementById('galaxy-readout').getBoundingClientRect(); return /^tap a name/.test(document.querySelector('.galaxy-hint-more').textContent) && h.width > 0 && h.left >= b.left && h.right <= b.right && h.bottom <= b.bottom; }));
     }
     // The search box rides at the left end of the row as a round button; tapped, it opens into a box to type
@@ -439,7 +439,7 @@ try {
     await poll(() => O(() => window.__orbital.galaxyView.pictures.find((q) => q.id === 'milky-way-core').drawn), (v) => v, 60);
     check('galaxyPictureByTapFitsThePhone', await O(() => { const g = window.__orbital.galaxyView, q = g.pictures.find((x) => x.id === 'milky-way-core');
       const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => g.screenOf(q.center.map((v, k) => v + a * q.right[k] * q.halfW + b * q.up[k] * q.halfH)));
-      return q.drawn && corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight) && /heart of the Milky Way/.test(document.getElementById('galaxy-caption').textContent); }));
+      return q.drawn && corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight) && /core of the Milky Way/.test(document.getElementById('galaxy-caption').textContent); }));
     check('galaxyPictureCaptionFitsItsBox', await O(() => { const c = document.getElementById('galaxy-caption').getBoundingClientRect(), b = document.getElementById('galaxy-readout').getBoundingClientRect(); return c.bottom <= b.bottom + 1 && b.bottom <= innerHeight + 1; }));
     if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/phone-core.png` });
     // a picture of another galaxy, near the end of the row: Andromeda, the longest and thinnest of them, with the longest caption
@@ -448,7 +448,7 @@ try {
     await poll(() => O(() => window.__orbital.galaxyView.focus === 'andromeda' && !window.__orbital.galaxyView.flying && window.__orbital.galaxyView.pictures.find((q) => q.id === 'andromeda').drawn), (v) => v, 120);
     check('galaxyPictureOfAGalaxyFitsThePhone', await O(() => { const g = window.__orbital.galaxyView, q = g.pictures.find((x) => x.id === 'andromeda');
       const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => g.screenOf(q.center.map((v, k) => v + a * q.right[k] * q.halfW + b * q.up[k] * q.halfH)));
-      return q.drawn && corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight) && /^You’re looking at the Andromeda Galaxy/.test(document.getElementById('galaxy-caption').textContent); }));
+      return q.drawn && corners.every((s) => s && s[0] > 0 && s[0] < innerWidth && s[1] > 0 && s[1] < innerHeight) && /^This is Hubble’s picture of the Andromeda Galaxy/.test(document.getElementById('galaxy-caption').textContent); }));
     check('galaxyPictureOfAGalaxyCaptionFitsItsBox', await O(() => { const c = document.getElementById('galaxy-caption').getBoundingClientRect(), b = document.getElementById('galaxy-readout').getBoundingClientRect(); return c.bottom <= b.bottom + 1 && b.bottom <= innerHeight + 1; }));
     if (process.env.SHOT_DIR) await p.screenshot({ path: `${process.env.SHOT_DIR}/phone-andromeda.png` });
     // the credit line is under the readout on a phone, not on top of it: here, and at the stop with the longest credit
@@ -579,6 +579,27 @@ try {
     let cy = 1957;
     for (let i = 0; i < 30 && cy === 1957; i++) { await sleep(300); cy = await c.evaluate(() => Number(document.getElementById('clip-year').textContent)); }
     check('clipStartsOnTap', cy > 1957);
+    await c.close();
+  }
+
+  // ---- a share page on a phone (tools/build-share-pages.mjs; a dev server has none): nothing off the side,
+  // the links at the top on one line, and the button that opens the app on the first screen.
+  {
+    const c = await ctx.newPage();
+    const res = await c.goto(`${URL}pictures/pillars-of-creation/`, { waitUntil: 'load', timeout: 30000 }).catch(() => null);
+    if (!(res && res.ok()) && !/\/orbital\/$/.test(URL)) R._sharePages = 'not checked: this server has no built site';
+    else {
+      const m = await c.evaluate((vw) => { const i = document.querySelector('figure img').getBoundingClientRect(), g = document.querySelector('a.go').getBoundingClientRect(), t = document.querySelector('.top').getBoundingClientRect();
+        return { noScroll: document.documentElement.scrollWidth <= vw + 1 && innerWidth <= vw + 1, picIn: i.left >= 0 && i.right <= vw + 1 && i.width > vw * 0.5, go: g.top > 0 && g.bottom <= innerHeight && g.left >= 0 && g.right <= vw,
+          top: t.height, links: [...document.querySelectorAll('.top nav a')].map((a) => a.getBoundingClientRect()).every((r) => r.width > 0 && r.height < 30 && r.right <= vw) }; }, W);
+      R._sharePagePhone = `top bar ${Math.round(m.top)} px`;
+      check('sharePageFitsAPhone', m.noScroll && m.picIn && m.links && m.top < 64);
+      check('sharePageButtonOnTheFirstScreen', m.go);
+      await c.goto(`${URL}pictures/`, { waitUntil: 'load', timeout: 30000 });
+      const g = await c.evaluate((vw) => { const tiles = [...document.querySelectorAll('.grid li')].slice(0, 4).map((e) => e.getBoundingClientRect());
+        return { noScroll: document.documentElement.scrollWidth <= vw + 1, twoUp: tiles.length === 4 && Math.abs(tiles[0].top - tiles[1].top) < 2 && tiles[2].top > tiles[0].bottom - 1 && tiles.every((r) => r.left >= 0 && r.right <= vw) }; }, W);
+      check('galleryTwoAcrossOnAPhone', g.noScroll && g.twoUp);
+    }
     await c.close();
   }
 

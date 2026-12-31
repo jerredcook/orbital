@@ -1,6 +1,6 @@
 {
   "name": "orbital-tracker",
-  "version": "0.6.41",
+  "version": "0.6.42",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "dev": "vite",
     "prebuild": "node tools/prepare-data.mjs",
     "build": "vite build",
+    "postbuild": "node tools/build-share-pages.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "coverage": "vitest run --coverage",

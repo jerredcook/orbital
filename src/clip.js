@@ -103,7 +103,7 @@ export function initClip({ viewer, isReady, dataAgeDays }) {
     // saved snapshot, and "today's satellites" would be weeks or months out.
     const age = dataAge();
     $('clip-hint').innerHTML = age >= STALE_DAYS
-      ? `<span class="clip-warn">⚠ live satellite data is unavailable — this is a snapshot about ${age} days old.<br>For current numbers, come back and record later.</span><br>${how}`
+      ? `<span class="clip-warn">⚠ Live satellite data is unavailable. This is a snapshot about ${age} days old.<br>Come back and record later to get current numbers.</span><br>${how}`
       : how;
     $('clip-hint').hidden = false;
   }

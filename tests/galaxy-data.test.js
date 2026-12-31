@@ -128,7 +128,7 @@ describe('the stops and the words', () => {
   it('says plainly that a black hole cannot be seen', () => {
     const c = holeCaption({ n: 'Gaia-BH21', m: 10.2, days: 173 }, true);
     expect(c).toContain('Gaia-BH21 is the nearest black hole');
-    expect(c).toContain('about 10 times the Sun’s mass');
+    expect(c).toContain('about 10 times the mass of the Sun');
     expect(c).toContain('you can’t see it');
     expect(c).toContain('every 173 days');
     expect(holeCaption({ n: 'Gaia-BH3', m: 31.1, days: 4400 }, false)).toContain('one of the black holes');
@@ -229,8 +229,35 @@ describe('the telescope pictures', () => {
     const firstGalaxy = stops.findIndex((s) => pictureById(s.at.picture).galaxy);
     expect(stops.slice(firstGalaxy).every((s) => pictureById(s.at.picture).galaxy)).toBe(true);   // and the two groups don't mix
     expect(PICTURES.map((p) => p.id)).toEqual(stops.map((s) => s.id));
-    for (const s of stops) { expect(s.caption, s.id).toMatch(/^You’re looking at /); expect(s.caption, s.id).toMatch(/It’s a flat picture, set where the .+ (is|are)\.$/); }
+    for (const s of stops) { expect(s.caption, s.id).toMatch(/^This is /); expect(s.caption, s.id).toMatch(/ It is a flat picture at (the .+ actual distance|that distance)\.$/); }
     for (const p of PICTURES) expect(p.credit, p.id).toMatch(/NASA|ESA|ESO/);
+  });
+
+  // The app's owner sent the captions back for sounding machine-written ("Stop writing like Yoda dude, write
+  // like me!"), and approved this form: "This is Hubble’s picture of the Crab Nebula. It is what is left of a
+  // star that exploded, and people on Earth saw the explosion in the year 1054."  Whole sentences, the subject
+  // first, the words in the order you would say them.  These are the constructions that were taken out; a new
+  // caption that brings one back fails here.
+  it('writes every caption as plain whole sentences, the way the owner writes', () => {
+    const not = [
+      [/—|–/, 'a dash'], [/[:;]/, 'a colon or a semicolon'],
+      [/\b(It|They|You|That|There|What|We|Who)’(s|re|ll|ve|d)\b/i, 'a contraction'],
+      [/\bblew up\b|\bblown up\b|\bblows up\b|\bwreck\b|\bbeing born\b|\bstar-making\b/, 'a story-book word'],
+      [/the way .+ saw (it|them)|\bset where\b|\bYou’re looking\b/, 'the old frame'],
+      [/\bat (its|the) middle\b|\bin its middle\b/, '"at its middle"'],
+      [/\bdisc\b|\bcentre|\bcolour|\bneighbour|kilometre|\bmetres\b/, 'British spelling'],
+      [/, (with|where|making|leaving|giving) /, 'a tail after a comma'],
+    ];
+    // a sentence that opens with its set-up and not its subject ("From the ground it looked like a red box")
+    const setUp = /^(From|In|On|Of|Like|Up|Lately|Hidden|Where|When|Someday|After|Before|During|With|Although|While|Until|By|For|At|As|To|Seen|Because|Since|Once|Then|Here|Now|Today|Over|Under|Between|Among|Inside|Outside|Near)\b/;
+    const stops = STOPS.filter((s) => s.caption);
+    expect(stops.length).toBeGreaterThan(PICTURES.length);
+    for (const s of stops) {
+      for (const [re, what] of not) expect(re.test(s.caption) ? `${s.id} has ${what}: ${re.exec(s.caption)[0]}` : '').toBe('');
+      for (const sentence of s.caption.split(/(?<=[.!?)])\s+(?=[A-Z“])/)) expect(setUp.test(sentence) ? `${s.id}: ${sentence}` : '').toBe('');
+    }
+    expect(stopById('pillars-of-creation').caption).toBe('This is the Webb telescope’s 2022 picture of the Pillars of Creation. They are columns of gas and dust in the Eagle Nebula that are a few light-years tall and have new stars forming inside them. It is a flat picture at the pillars’ actual distance.');
+    expect(stopById('ngc-1999').caption).toMatch(/^This is Hubble’s picture of the nebula NGC 1999\. A newborn star in the middle lights up the dust around it\. The black keyhole is an actual hole in the nebula \(not a dark cloud in front of it\)\. /);
   });
 
   it('faces every picture at the Sun, square and the right way round', () => {
@@ -287,20 +314,20 @@ describe('anything with a name', () => {
   });
 
   it('says how much light a star gives off, from its absolute magnitude', () => {
-    expect(starCaption('Sirius', 1.42)).toBe('You’re at Sirius. It gives off about 23 times as much light as the Sun.');
+    expect(starCaption('Sirius', 1.42)).toBe('This is Sirius. It gives off about 23 times as much light as the Sun.');
     expect(starCaption('Deneb', -8.4)).toMatch(/about 200,000 times as much light as the Sun\.$/);
     expect(starCaption('A twin', 4.83)).toMatch(/about as much light as the Sun\.$/);
-    expect(starCaption('A dwarf', 8)).toMatch(/about 5% of the light the Sun does\.$/);
-    expect(starCaption('A dim dwarf', 15)).toMatch(/less than 1% of the light the Sun does\.$/);
+    expect(starCaption('A dwarf', 8)).toMatch(/about 5% as much light as the Sun\.$/);
+    expect(starCaption('A dim dwarf', 15)).toMatch(/less than 1% as much light as the Sun\.$/);
     // brighter stars never read as dimmer ones
     const times = (m) => Number((starCaption('x', m).match(/about ([\d,.]+) times/) || [0, '0'])[1].replace(/,/g, ''));
     expect(times(-6)).toBeGreaterThan(times(-2)); expect(times(-2)).toBeGreaterThan(times(2));
   });
 
   it('says what a galaxy or a cluster is when it has no stop of its own', () => {
-    expect(galaxyCaption('Hydra Cluster', 17574)).toBe('You’re at the Hydra Cluster, one of the big clusters of galaxies in this map.');
-    expect(galaxyCaption('Sculptor Galaxy', 17574)).toBe('You’re at the Sculptor Galaxy, one of the 17,574 galaxies in this map.');
-    expect(galaxyCaption('M81', 17574)).toMatch(/^You’re at M81, /);
+    expect(galaxyCaption('Hydra Cluster', 17574)).toBe('This is the Hydra Cluster. It is one of the big clusters of galaxies in this map.');
+    expect(galaxyCaption('Sculptor Galaxy', 17574)).toBe('This is the Sculptor Galaxy. It is one of the 17,574 galaxies in this map.');
+    expect(galaxyCaption('M81', 17574)).toMatch(/^This is M81\. It is one of /);
   });
 });
 

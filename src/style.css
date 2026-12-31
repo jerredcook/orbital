@@ -1300,6 +1300,9 @@ body.galaxy-mode .body-card { display: none; }
 .galaxy-eyebrow, .galaxy-label { font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #FFB454; }
 #galaxy-intro h2 { margin: 4px 0 6px; font-size: 16px; line-height: 1.25; color: #E8EFF8; }
 #galaxy-intro p { margin: 0; font-size: 12px; line-height: 1.5; color: #9FAEC2; }
+#galaxy-intro .galaxy-more { margin-top: 8px; }
+#galaxy-intro .galaxy-more a { color: #FFB454; text-decoration: none; }
+#galaxy-intro .galaxy-more a:hover { text-decoration: underline; }
 
 /* The list is long (stars, then telescope pictures): it scrolls inside itself on a short window. */
 #galaxy-stops { top: calc(12px + env(safe-area-inset-top, 0px)); right: 16px; padding: 10px; display: flex; flex-direction: column; gap: 5px;

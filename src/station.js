@@ -49,13 +49,13 @@ export function initStation({
       console.error('passes worker error', err);
       track('error/worker-passes');
       rescanOnRestart = !!passing?.active;
-      if (passing) { passing.active = false; updatePassStatus('pass scan interrupted — restarting…'); }
+      if (passing) { passing.active = false; updatePassStatus('pass scan interrupted, restarting…'); }
     },
     onRestart: () => {
       if (rescanOnRestart && $('toggle-station').checked && station) startPasses();
       rescanOnRestart = false;
     },
-    onGiveUp: () => updatePassStatus('pass scan failed — reload the page to retry'),
+    onGiveUp: () => updatePassStatus('pass scan failed · reload the page to retry'),
     onMessage: (e) => onPassesMessage(e),
   });
 
@@ -230,8 +230,8 @@ export function initStation({
       if (alertedPasses.has(key)) continue;
       alertedPasses.add(key);
       toast(
-        `🛰 <b>${label}</b> visible pass in ~${Math.max(1, Math.round(lead / 60_000))} min` +
-        ` · rises in the ${compass(pass.riseAz)}, peaks ~${Math.round(pass.peakEl)}° · go look up!`,
+        `🛰 <b>${label}</b> will be visible in ~${Math.max(1, Math.round(lead / 60_000))} min.` +
+        ` It rises in the ${compass(pass.riseAz)} and peaks at ~${Math.round(pass.peakEl)}°.`,
         45_000,
       );
     }
@@ -248,7 +248,7 @@ export function initStation({
     // On a phone the pass list lives in the ☰ drawer, which we closed to free the
     // globe for the tap — point them back to it.
     if (window.matchMedia?.('(pointer: coarse)').matches) {
-      toast('Ground station set — reopen ☰ for upcoming passes', 5000);
+      toast('The ground station is set. Open ☰ for its passes.', 5000);
     }
   }
 
@@ -324,7 +324,7 @@ export function initStation({
     if (!sent) {   // worker mid-restart (it rescans when it is back) or given up
       passing.active = false;
       rescanOnRestart = !passesWorker.gaveUp;
-      updatePassStatus(passesWorker.gaveUp ? 'pass scan failed — reload the page to retry' : 'pass scan restarting…');
+      updatePassStatus(passesWorker.gaveUp ? 'pass scan failed · reload the page to retry' : 'pass scan restarting…');
       return;
     }
     updatePassStatus(`scanning ${candidates.length.toLocaleString()} satellites… 0%`);
@@ -380,7 +380,7 @@ export function initStation({
     if (visOnly && !upcoming.length) {
       const note = document.createElement('div');
       note.className = 'pass-status';
-      note.textContent = 'no naked-eye passes in the scan window';
+      note.textContent = `no naked-eye passes in the next ${PASS_HORIZON_H} h`;
       listEl.appendChild(note);
     }
   }
@@ -417,7 +417,7 @@ export function initStation({
     if (e.target.checked) {
       $('pass-controls').hidden = false;
       if (station) { prepStation(); $('sky-now').hidden = false; drawStation(); startPasses(); }
-      else updatePassStatus('Use your location, or tap the map, to set a ground station');
+      else updatePassStatus('Use “My location” or “Tap map” to set a ground station.');
     } else {
       stationPlacing = false;
       cancelPasses();
@@ -441,7 +441,7 @@ export function initStation({
   // over my house".  Falls back to the tap-the-map flow if it's denied/blocked.
   $('pass-geoloc').addEventListener('click', () => {
     if (!navigator.geolocation) {
-      toast('Location isn’t available here — tap the map to place your station instead');
+      toast('Location isn’t available here. Use “Tap map” to place your station.');
       return;
     }
     stationPlacing = false;                       // geolocation supersedes any pending tap-to-place
@@ -462,8 +462,8 @@ export function initStation({
       },
       () => {
         $('pass-geoloc').classList.remove('active');
-        updatePassStatus('couldn’t get your location — tap the map instead');
-        toast('Couldn’t get your location — tap the map to place your station');
+        updatePassStatus('couldn’t get your location · use “Tap map”');
+        toast('Orbital couldn’t get your location. Use “Tap map” instead.');
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
     );

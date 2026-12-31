@@ -49,7 +49,7 @@ initRecovery();    // count failures; recover from a lost graphics context (reco
 const ESRI_IMAGERY = new UrlTemplateImageryProvider({
   url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
   maximumLevel: 19,
-  credit: new Credit('Imagery © Esri — Maxar, Earthstar Geographics, and the GIS User Community'),
+  credit: new Credit('Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community'),
 });
 
 // How close the camera may get to the globe when not inspecting a satellite.
@@ -163,7 +163,7 @@ const worker = guardWorker({
     workerBusy = false; busyMs = 0;
     console.error('propagator worker error', err);
     track('error/worker-propagator');
-    status('position engine hiccuped — restarting…');
+    status('position engine stopped, restarting…');
   },
   onRestart: () => { if (catalog.length) worker.post(initMsg()); },
   onGiveUp: () => {
@@ -174,7 +174,7 @@ const worker = guardWorker({
   onMessage: (e) => {
     const msg = e.data;
     if (msg.type === 'ready') {
-      status(`${msg.count.toLocaleString()} objects on orbit`);
+      status(`${msg.count.toLocaleString()} objects in orbit`);
       return;
     }
     if (msg.type === 'positions') {
@@ -242,8 +242,8 @@ function updateDriftBadge() {
   if (Math.abs(days) < DRIFT_WARN_DAYS) { el.hidden = true; return; }
   const n = Math.round(Math.abs(days));
   el.textContent = days > 0
-    ? `⚠ positions extrapolated ~${n} day${n === 1 ? '' : 's'} past the latest elements — accuracy degrades`
-    : `⚠ positions computed ~${n} day${n === 1 ? '' : 's'} before the elements' epoch`;
+    ? `⚠ positions extrapolated ~${n} day${n === 1 ? '' : 's'} past the latest orbit data (less accurate)`
+    : `⚠ positions are ~${n} day${n === 1 ? '' : 's'} before the orbit data’s date`;
   el.hidden = false;
 }
 
@@ -319,7 +319,7 @@ function bootFailed() {
   status('couldn’t load the catalog');
   const el = document.createElement('div');
   el.className = 'toast boot-error';
-  el.innerHTML = '<div class="t-head">Couldn’t load the satellite catalog</div>'
+  el.innerHTML = '<div class="t-head">The satellite catalog didn’t load</div>'
     + '<div>Check your connection, then retry.</div>';
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'toast-retry'; btn.textContent = 'Retry';
@@ -432,7 +432,7 @@ function toastCatalogDiff(addedNames, removedNames, sinceMs) {
   const ago = h < 1.5 ? `${Math.round(h * 60)} min` : `${h.toFixed(1)} h`;
   const parts = [`<div class="t-head">catalog updated · vs ${ago} ago</div>`];
   if (addedNames.length) {
-    parts.push(`<div class="t-add">▲ ${addedNames.length} new on orbit: ${fmtList(addedNames)}</div>`);
+    parts.push(`<div class="t-add">▲ ${addedNames.length} new in orbit: ${fmtList(addedNames)}</div>`);
   }
   if (removedNames.length) {
     parts.push(`<div class="t-del">▼ ${removedNames.length} gone (decayed/delisted): ${fmtList(removedNames)}</div>`);
@@ -459,7 +459,7 @@ async function refreshCatalog({ patient = false } = {}) {
     // have: the saved copy is what is on screen, so "nothing newer" comes back
     // as null and costs one tiny request — no download, no re-parse, no swap.
     const list = await loadCatalog(status, { patient, have: true });
-    if (!list) { status(`${catalog.length.toLocaleString()} objects on orbit`); return; }
+    if (!list) { status(`${catalog.length.toLocaleString()} objects in orbit`); return; }
     const unchanged = list.length === catalog.length
       && list.every((s, i) => s.norad === catalog[i].norad);
     if (unchanged) {
@@ -483,7 +483,7 @@ async function refreshCatalog({ patient = false } = {}) {
       // ring) still close over the boot-time elements — rebuild the selection so
       // the one object rendered at per-frame precision isn't left drifting.
       if (selected) { const wasF = following; selectByIndex(selected.index); if (wasF) engageFollow(); }
-      status(`${catalog.length.toLocaleString()} objects on orbit`);
+      status(`${catalog.length.toLocaleString()} objects in orbit`);
       showDataDate();
       return;
     }
@@ -798,7 +798,7 @@ function inspectByNorad(norad, tries = 0) {
     // A welcome-chip tap on a slow cold load: acknowledge it once, then keep
     // waiting for the catalog however long the fetch takes (boot settling — not
     // a fixed try-count — ends the loop; a failed boot shows its own Retry toast).
-    if (tries === 0) toast('On it — flying there as soon as the catalog finishes loading…', 6000);
+    if (tries === 0) toast('Orbital will fly there when the catalog has loaded…', 6000);
     setTimeout(() => inspectByNorad(norad, tries + 1), 400);
     return;
   }
@@ -1010,7 +1010,7 @@ window.addEventListener('appinstalled', () => { if (installBtn) installBtn.hidde
 async function copyShareLink() {
   try {
     await navigator.clipboard.writeText(location.href);
-    toast('Link copied — paste it to share this view', 3000);
+    toast('The link is copied. Paste it to share this view.', 3000);
   } catch {
     toast(`Share this link:<br><span class="toast-url">${esc(location.href)}</span>`, 8000);
   }
@@ -1075,7 +1075,7 @@ const timeline = initTimeline({
 function startTimelineShow(tries = 0) {
   if (catalog.length) { timeline.startShow(); return; }
   if (bootSettled) return;                    // the catalog failed — boot shows its own Retry toast
-  if (tries === 0) toast('Starting as soon as the catalog finishes loading…', 6000);
+  if (tries === 0) toast('The animation starts when the catalog has loaded…', 6000);
   setTimeout(() => startTimelineShow(tries + 1), 400);
 }
 

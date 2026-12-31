@@ -3,6 +3,8 @@
 //
 //   npm run dev -- --port 5199      (in another terminal)
 //   PORT=5199 node tools/make-og-image.mjs
+// or, against the built site:  node scripts/serve-dist.mjs 4173, then
+//   OG_URL=http://localhost:4173/orbital/ node tools/make-og-image.mjs
 //
 // It loads the live app headlessly, hides the UI, slides the globe to the
 // right, lays the wordmark + pitch over the left, and screenshots at 2× so the
@@ -21,11 +23,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--enable-gpu'] });
 const p = await b.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 2 });
 await p.addInitScript(() => { try { localStorage.setItem('orbital.welcomed', '1'); } catch { /* ignore */ } });
-await p.goto(`http://localhost:${PORT}/`, { waitUntil: 'domcontentloaded' });
+await p.goto(process.env.OG_URL || `http://localhost:${PORT}/`, { waitUntil: 'domcontentloaded' });
 
-// Wait for the catalog (the legend's LEO count fills in), then read the total.
-await p.waitForFunction(() => /\d/.test(document.getElementById('count-LEO')?.textContent || ''), null, { timeout: 90_000 });
-const total = await p.evaluate(() => ['LEO', 'MEO', 'GEO', 'HEO', 'DEB']
+// Wait for the catalog (the legend's counts fill in), then read the total: working satellites in their
+// four kinds of orbit, and the inactive satellites, rocket bodies and debris.
+await p.waitForFunction(() => ['LEO', 'DEAD', 'RB', 'DEB'].every((c) => /\d/.test(document.getElementById(`count-${c}`)?.textContent || '')), null, { timeout: 90_000 });
+const total = await p.evaluate(() => ['LEO', 'MEO', 'GEO', 'HEO', 'DEAD', 'RB', 'DEB']
   .reduce((n, c) => n + Number((document.getElementById(`count-${c}`)?.textContent || '0').replace(/\D/g, '')), 0));
 const rounded = `${Math.floor(total / 1000).toLocaleString('en-US')},000+`;
 
@@ -38,20 +41,21 @@ await p.addStyleTag({ content: `
   #og-card { position: fixed; inset: 0; z-index: 99999; pointer-events: none;
     background: linear-gradient(90deg, rgba(5,7,12,0.96) 0%, rgba(5,7,12,0.88) 34%, rgba(5,7,12,0) 62%);
     font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #E8EFF8; }
-  #og-card .mark { position: absolute; left: 72px; top: 150px; font: 600 30px ui-monospace, Menlo, monospace;
-    letter-spacing: 0.42em; color: #7FD4F5; }
-  #og-card .pitch { position: absolute; left: 72px; top: 214px; width: 520px; font-size: 62px; font-weight: 700;
-    line-height: 1.06; letter-spacing: -0.02em; }
-  #og-card .sub { position: absolute; left: 72px; top: 428px; width: 480px; font-size: 25px; line-height: 1.4; color: #A9B8CB; }
+  #og-card .words { position: absolute; left: 72px; top: 0; bottom: 0; width: 520px; display: flex; flex-direction: column; justify-content: center; }
+  #og-card .mark { font: 600 30px ui-monospace, Menlo, monospace; letter-spacing: 0.42em; color: #7FD4F5; margin-bottom: 30px; }
+  #og-card .pitch { font-size: 56px; font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; }
+  #og-card .sub { width: 480px; font-size: 25px; line-height: 1.4; color: #A9B8CB; margin-top: 26px; }
   #og-card .credit { position: absolute; right: 18px; bottom: 12px; font-size: 13px; color: rgba(232,239,248,0.55); }
 ` });
+// Light the whole globe: with the day and night shading on, a card made in the evening shows a dark Earth.
+await p.evaluate(() => { const v = window.__orbital && window.__orbital.viewer; if (v) { v.scene.globe.enableLighting = false; v.scene.requestRender(); } });
 await p.evaluate((n) => {
   const d = document.createElement('div');
   d.id = 'og-card';
-  d.innerHTML = `<div class="mark">ORBITAL</div>
-    <div class="pitch">Every satellite orbiting Earth, live.</div>
-    <div class="sub">${n} tracked objects in 3D — plus the whole solar system to fly through.</div>
-    <div class="credit">Imagery: Esri · Orbits: CelesTrak</div>`;
+  d.innerHTML = `<div class="words"><div class="mark">ORBITAL</div>
+    <div class="pitch">See all ${n} tracked objects in Earth orbit</div>
+    <div class="sub">You can also fly out to the solar system, the stars and other galaxies.</div></div>
+    <div class="credit">Imagery: Esri · Orbit data: Space-Track, CelesTrak</div>`;
   document.body.appendChild(d);
 }, rounded);
 

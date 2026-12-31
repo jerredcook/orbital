@@ -105,7 +105,7 @@ export function activeListNote({ fetchedAt, activeListAt }) {
   if (!Number.isFinite(fetchedAt) || !Number.isFinite(activeListAt) || activeListAt <= 0) return '';
   if (fetchedAt - activeListAt < LIST_LAG_NOTE_MS) return '';
   const day = new Date(activeListAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  return `list of active satellites: ${day} · a few may be shown as active or inactive wrongly`;
+  return `list of active satellites: ${day} · a few may be wrongly shown as active or inactive`;
 }
 /** That line for the data on screen. */
 export function dataListNote() {
@@ -227,7 +227,7 @@ export async function loadCatalog(onStatus, { patient = false, have = false } = 
         return same;
       }
     }
-    onStatus?.('fetching element sets…');
+    onStatus?.('fetching orbit data…');
     // ?v=<stamp>: a browser or CDN cache can never answer with an older file
     // than the one meta.json just described.
     const q = `?v=${meta.stamp}`;
@@ -250,7 +250,7 @@ export async function loadCatalog(onStatus, { patient = false, have = false } = 
       optional('satcat.json', saved?.satcat ?? '[]'),
     ]);
     const bodies = { active, inactive, rocketbodies, debris, satcat };
-    onStatus?.('parsing the catalog…');
+    onStatus?.('reading the catalog…');
     const list = build(bodies);
     if (list.length < MIN_OBJECTS) throw new BadData('the active list is not a catalog');
     // Saved only when all three files arrived: a partial set is shown, but the

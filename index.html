@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Orbital — live satellite tracker</title>
-  <meta name="description" content="Every satellite orbiting Earth, live — and the whole solar system to fly through." />
+  <title>Orbital - live satellite tracker</title>
+  <meta name="description" content="Orbital shows all 32,000+ tracked objects in Earth orbit at their current positions. You can also fly out to the solar system, the stars and other galaxies." />
 
   <!-- Link preview (Reddit, Discord, Slack, iMessage…).  Scrapers need absolute
        URLs.  The card is public/og.jpg — regenerate with tools/make-og-image.mjs. -->
@@ -12,15 +12,15 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Orbital" />
   <meta property="og:url" content="https://jerredcook.github.io/orbital/" />
-  <meta property="og:title" content="Orbital — every satellite orbiting Earth, live in 3D" />
-  <meta property="og:description" content="Track every satellite, rocket body and piece of debris in orbit — over 30,000 objects — in real time, replay every launch since 1957, then fly out through the whole solar system. Free, no sign-up." />
+  <meta property="og:title" content="Orbital - live satellite tracker" />
+  <meta property="og:description" content="Orbital shows all 32,000+ tracked objects at their current positions: about 17,000 working satellites, 2,900 dead ones, 2,200 spent rocket bodies and 10,700 pieces of debris. You can also fly out to the solar system, the stars and other galaxies. It is a free site with no accounts and no ads." />
   <meta property="og:image" content="https://jerredcook.github.io/orbital/og.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Earth surrounded by thousands of live satellite positions" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Orbital — every satellite orbiting Earth, live in 3D" />
-  <meta name="twitter:description" content="Track every satellite, rocket body and piece of debris in orbit — over 30,000 objects — in real time, replay every launch since 1957, then fly out through the whole solar system." />
+  <meta name="twitter:title" content="Orbital - live satellite tracker" />
+  <meta name="twitter:description" content="Orbital shows all 32,000+ tracked objects in Earth orbit at their current positions. You can also fly out to the solar system, the stars and other galaxies." />
   <meta name="twitter:image" content="https://jerredcook.github.io/orbital/og.jpg" />
 
   <!-- Warm the connection on the critical path: the Esri Earth imagery loads
@@ -45,7 +45,7 @@
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
-  <h1 class="sr-only">Orbital — live satellite tracker and solar-system explorer</h1>
+  <h1 class="sr-only">Orbital - live satellite tracker</h1>
   <div id="cesiumContainer" role="main" aria-label="3D globe and solar-system view"></div>
   <div id="boot-chip" role="status">🛰 fetching the live catalog…</div>
 
@@ -53,8 +53,8 @@
        ways in (src/starter.js).  The full welcome card below is behind "?". -->
   <div id="starter" role="region" aria-label="Getting started" hidden>
     <button id="starter-close" type="button" aria-label="Close this introduction">✕</button>
-    <p class="starter-head" id="starter-head">Every active satellite, where it is right now.</p>
-    <p class="starter-sub">Each dot is a real, working satellite. <span id="starter-verb">Tap</span> any dot to see what it is, or start here:</p>
+    <p class="starter-head" id="starter-head">Orbital shows every working satellite at its current position.</p>
+    <p class="starter-sub">Each dot is a real satellite. <span id="starter-verb">Tap</span> on any dot to see what it is, or start here:</p>
     <div class="starter-row">
       <button id="starter-iss" class="starter-btn" type="button">🛰 Find the Space Station</button>
       <button id="starter-timeline" class="starter-btn" type="button">▶ Watch 1957 → today</button>
@@ -70,7 +70,7 @@
       <button id="tour-close" type="button" aria-label="End the tour">✕</button>
     </div>
     <p class="tour-story" id="tour-story" aria-live="polite"></p>
-    <p class="tour-hint" id="tour-hint" hidden>That is the short tour. Seven more stops go on to the Moon, the planets and the edge of the solar system.</p>
+    <p class="tour-hint" id="tour-hint" hidden>That is the short tour. There are 7 more stops at the Moon, the planets and the edge of the solar system.</p>
     <div class="tour-nav">
       <button id="tour-back" type="button">← Back</button>
       <button id="tour-stop" type="button" hidden>Finish here ✓</button>
@@ -81,14 +81,14 @@
   <div id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title" hidden>
     <div class="welcome-card">
       <div class="welcome-mark" id="welcome-title">ORBITAL</div>
-      <p class="welcome-lede">Thousands of satellites circling Earth live — and the whole solar system to fly through.</p>
+      <p class="welcome-lede">Orbital shows all 32,000+ tracked objects in Earth orbit at their current positions. You can also fly out to the solar system, the stars and other galaxies.</p>
       <ul class="welcome-tips">
-        <li><span>🛰</span><div><b>Tap any dot</b> to track a satellite — blue, violet, yellow and orange are working satellites by how high they orbit. Tick <b>Inactive</b>, <b>Rocket bodies</b> or <b>Debris</b> in the side panel to add the dead satellites, spent rocket stages and debris. Search up top by name or number.</div></li>
-        <li><span>☉</span><div><b>System</b> flies you out to the Sun, the planets, their moons and the spacecraft visiting them — tap anything to fly to it. From there, <b>Fly out to the stars</b> keeps going, through 415,000 real stars and out to 17,000 galaxies.</div></li>
-        <li><span>☰</span><div>The <b>side panel</b> (tap <b>☰</b> on a phone) has orbit filters, close-approach alerts, and <b>ground-station passes</b>: drop a spot on Earth and see what flies over.</div></li>
+        <li><span>🛰</span><div><b>Click on any dot</b> to follow that satellite. The blue, violet, yellow and orange dots are working satellites (the color shows how high they orbit). You can tick <b>Inactive</b>, <b>Rocket bodies</b> or <b>Debris</b> in the side panel to add the dead satellites, spent rocket bodies and debris. You can also search by name or number at the top.</div></li>
+        <li><span>☉</span><div>Click on <b>System</b> to fly out to the Sun, the planets, their moons and the spacecraft that orbit them. You can click on anything there to fly to it. <b>Fly out to the stars</b> then takes you through 415,000 real stars and out to 17,000 galaxies.</div></li>
+        <li><span>☰</span><div>The <b>side panel</b> (tap <b>☰</b> on a phone) has the orbit filters, the list of close approaches and the <b>ground-station passes</b>. You can drop a point on the globe and it lists what is traveling overhead.</div></li>
       </ul>
       <div class="welcome-jump">
-        <span class="welcome-jump-label">Or jump right in — fly up close to</span>
+        <span class="welcome-jump-label">Or go straight to one of these:</span>
         <div class="welcome-jump-row">
           <button class="welcome-chip" type="button" data-go="sat:25544">🛰 The ISS</button>
           <button class="welcome-chip" type="button" data-go="sat:20580">🔭 Hubble</button>
@@ -102,11 +102,11 @@
           <button class="welcome-chip" type="button" data-go="galaxy:whirlpool-galaxy">🌀 Whirlpool Galaxy</button>
         </div>
       </div>
-      <p class="welcome-hint">Drag to rotate · pinch or scroll to zoom · the ✕ (or Esc) steps back</p>
-      <button id="welcome-tour" class="welcome-tour" type="button">🚀 New here? Take the guided tour</button>
-      <button id="welcome-go" class="welcome-go">Start exploring →</button>
+      <p class="welcome-hint">Drag to rotate · pinch or scroll to zoom · press ✕ (or Esc) to go back</p>
+      <button id="welcome-tour" class="welcome-tour" type="button">🚀 Take the guided tour</button>
+      <button id="welcome-go" class="welcome-go">Go to the map →</button>
       <button id="welcome-install" class="welcome-install" type="button" hidden>📲 Install Orbital as an app</button>
-      <button id="welcome-guide" class="welcome-guide" type="button">Or see everything it can do →</button>
+      <button id="welcome-guide" class="welcome-guide" type="button">Read the guide →</button>
       <p class="welcome-version" id="app-version"></p>
       <p class="welcome-version welcome-data" id="data-version"></p>
       <p class="welcome-version welcome-data" id="data-list-note"></p>
@@ -117,7 +117,7 @@
     <div class="guide-card missions-card">
       <button id="missions-close" class="guide-close" type="button" aria-label="Close missions">✕</button>
       <div class="welcome-mark" id="missions-title">MISSIONS</div>
-      <p class="guide-sub">The story of spaceflight — every milestone from <b>Sputnik</b> to <b>this week</b>, told in the missions that mattered. Where the subject is flying in this app right now, a card will take you to it. The final section updates itself as new launches happen.</p>
+      <p class="guide-sub">These are the main missions in the history of spaceflight from <b>Sputnik</b> to <b>this week</b>. Some cards have a “Fly to it” button, and you can click on it to fly to that spacecraft or place in Orbital. The last section updates itself when there are new launches.</p>
       <div id="missions-body"></div>
     </div>
   </div>
@@ -126,7 +126,7 @@
     <div class="guide-card catalog-card">
       <button id="catalog-close" class="guide-close" type="button" aria-label="Close catalog">✕</button>
       <div class="welcome-mark" id="catalog-title">SATELLITE CATALOG</div>
-      <p class="guide-sub">Every tracked object in the live catalog — <b>search by name or NORAD ID</b>, filter by orbit type, and tap any row to fly straight to it. The numbers are the official NORAD catalog IDs.</p>
+      <p class="guide-sub">This is every tracked object in the catalog. You can <b>search by name or NORAD ID</b>, filter by orbit type and click on any row to fly to that object. The numbers are the official NORAD catalog IDs.</p>
       <div id="catalog-ui"></div>
     </div>
   </div>
@@ -135,82 +135,82 @@
     <div class="guide-card">
       <button id="guide-close" class="guide-close" type="button" aria-label="Close guide">✕</button>
       <div class="welcome-mark" id="guide-title">ORBITAL</div>
-      <p class="guide-sub">Everything this map can do. It's really two worlds in one — a <b>live satellite tracker</b> around Earth, and the <b>whole solar system</b> to fly through. Switch any time with <b>☉ System</b> in the top bar, and <b>Esc</b> always steps back a level. New here? The <b>🚀 guided tour</b> on the welcome card (the <b>?</b> button reopens it) flies you through the twelve best stops with the story of each. And <b>✦ Missions</b> in the top bar tells the whole story of spaceflight — Sputnik to this week, with a live tail that updates itself. And <b>▦ Catalog</b> lets you search all ~33,000 tracked objects by name or NORAD ID and fly straight to any of them.</p>
-      <a class="guide-full-link" href="guide/" target="_blank" rel="noopener">📖 Prefer pictures? Open the full illustrated guide →</a>
+      <p class="guide-sub">This guide covers everything Orbital can do. Orbital is a <b>live satellite tracker</b> around Earth, and you can also fly out to the <b>whole solar system</b>. You can switch between the two at any time with <b>☉ System</b> in the top bar, and <b>Esc</b> always goes back one level. The <b>🚀 guided tour</b> on the welcome card flies you to twelve stops and tells you about each one (the <b>Help</b> button reopens the welcome card). <b>✦ Missions</b> in the top bar has the history of spaceflight from Sputnik to this week, and its last section updates itself. <b>▦ Catalog</b> lets you search all 32,000+ tracked objects by name or NORAD ID and fly to any of them.</p>
+      <a class="guide-full-link" href="guide/" target="_blank" rel="noopener">📖 Open the full guide with pictures →</a>
 
       <section class="guide-sec">
         <h3>🛰 The live satellite tracker</h3>
-        <p>The opening view is every <b>active</b> satellite in the public catalog — about 17,000 — each flown live from real tracking data, moving in real time. Everything else in orbit is one tick away: over 30,000 objects in all.</p>
+        <p>Orbital opens with every <b>active</b> satellite in the public catalog (about 17,000). It computes each position from real tracking data and moves the dots in real time. You can add everything else in orbit by ticking it in the side panel, and that makes 32,000+ objects in all.</p>
         <ul>
-          <li><b>Tap any dot</b> to lock on and follow it. The panel shows its name, catalog number, altitude, speed and orbit — and, for the ones somebody has written about, a real photo, what it is for, when it stopped working and a link to read more; the big, well-known craft (ISS, Hubble, Tiangong…) load a real 3D model as you zoom in.</li>
-          <li><b>Colour says what it is</b> — working satellites by orbit type (low-Earth, medium, geostationary, highly-elliptical), then everything else up there: inactive satellites, spent rocket bodies and debris. The legend (top-left — behind ☰ on a phone) explains it and switches each kind on or off. Those last three start switched off; tick them to see the whole crowd, and your choice is remembered.</li>
-          <li><b>Search</b> up top by name or catalog number to jump straight to a craft.</li>
+          <li><b>Click on any dot</b> to follow it. The panel shows its name, catalog number, altitude, speed and orbit. For the well-known ones it pulls up a real photo (where available), what it is for, when it stopped working and a link to read more. The big ones (the ISS, Hubble, Tiangong and others) also load a real 3D model when you zoom in.</li>
+          <li><b>Each dot is color coded.</b> Orbital colors the working satellites by orbit type (low Earth, medium, geostationary and highly elliptical). The inactive satellites, spent rocket bodies and debris each have their own color. The legend (at the top left, or behind ☰ on a phone) explains the colors, and you can switch each kind on or off there. The last three kinds start switched off. You can tick them to see everything, and Orbital remembers your choice.</li>
+          <li>You can <b>search</b> by name or catalog number at the top to go straight to a satellite.</li>
         </ul>
       </section>
 
       <section class="guide-sec">
-        <h3>📋 The control desk</h3>
-        <p>The side panel — tap <b>☰</b> on a phone — runs the show.</p>
+        <h3>📋 The side panel</h3>
+        <p>The side panel has the rest of the controls (tap <b>☰</b> on a phone to open it).</p>
         <ul>
-          <li><b>Focus a group</b>: chips that isolate one slice of the sky — Starlink, OneWeb, GPS… or a whole nation's fleet (USA, China, Russia…), with live counts. Tap again to show everything.</li>
-          <li><b>“In view” coverage</b>: paints the Earth with how many satellites of the focused group are overhead everywhere right now — see Starlink's dense mid-latitude band, or why GPS works from anywhere. Line of sight, not service quality.</li>
-          <li><b>Conjunctions</b>: every pair of objects passing within 5, 10 or 25 km of each other, found live. Click a row to fly to the close approach. These come from public orbit data, which is not precise enough for real collision warnings — treat them as an illustration of how crowded it is, not a forecast.</li>
-          <li><b>Screen one satellite</b>: select it, then “Screen close approaches” to list everything that comes within 25 km of it over the next day.</li>
-          <li><b>Launch timeline</b>: replay the Space Age — drag the year slider (or press ▶) and watch the sky fill from Sputnik to the Starlink era. The year and count show on the globe while it runs, and a link ending in <b>#timeline</b> opens straight into it.</li>
+          <li><b>Focus a group</b>: each button shows only one group of satellites (Starlink, OneWeb, GPS and others) or all of one country’s satellites (USA, China, Russia and others). Each button has a live count. Click on it again to show everything.</li>
+          <li><b>“In view” coverage</b>: it colors the Earth by how many satellites of the focused group are overhead at each place right now. You can see that Starlink is densest over the middle latitudes and why GPS works from anywhere. It shows line of sight only and says nothing about service quality.</li>
+          <li><b>Conjunctions</b>: it finds every pair of objects that are within 5, 10 or 25 km of each other right now. Click on a row to fly to that close approach. The list comes from public orbit data, and that data is not precise enough for real collision warnings. It shows how crowded Earth orbit is, and it is not a forecast.</li>
+          <li><b>Screen one satellite</b>: select a satellite and click on “Screen close approaches” to list everything that comes within 25 km of it over the next day.</li>
+          <li><b>Launch timeline</b>: there is an animation that shows launch history from 1957 to today. Drag the year slider (or press ▶) to watch the satellites appear from Sputnik to Starlink. The year and the count show on the globe while it runs, and a link that ends in <b>#timeline</b> opens Orbital with the animation playing.</li>
         </ul>
       </section>
 
       <section class="guide-sec">
-        <h3>📍 What flies over your house</h3>
+        <h3>📍 Passes over your location</h3>
         <ul>
-          <li><b>Drop a spot</b> on Earth (or use your location) and Orbital works out which satellites pass over it, and exactly when.</li>
-          <li><b>Naked-eye passes</b>: every pass is checked for real visibility — the craft sunlit overhead while you're down in darkness. Passes you could actually see are marked 👁, there's a "naked-eye passes only" filter, and for the bright ones (the ISS, Tiangong) Orbital counts down to the next sighting.</li>
-          <li><b>The sky chart</b>: a naked-eye map of what's crossing your sky right now, horizon to overhead.</li>
-          <li><b>Pass alerts</b> count down to the next good viewing opportunity.</li>
+          <li>You can <b>drop a point</b> on the globe (or use your location) and Orbital works out which satellites will pass over it and when.</li>
+          <li><b>Naked-eye passes</b>: Orbital checks whether you could really see each pass (the satellite has to be in sunlight while it is dark where you are). It marks the passes you could see with 👁, and there is a “naked-eye passes only” filter. For the bright ones (the ISS and Tiangong) it also alerts you when a visible pass is coming.</li>
+          <li><b>The sky chart</b>: it is a map of what is crossing your sky right now, from the horizon to straight overhead.</li>
+          <li><b>Pass alerts</b> tell you how many minutes are left before a visible pass and where it will rise.</li>
         </ul>
       </section>
 
       <section class="guide-sec">
-        <h3>☉ Fly the solar system</h3>
-        <p>Hit <b>☉ System</b> to leave Earth for a Sun's-eye view: all eight planets on their real orbits, the five dwarf planets — Ceres in the asteroid belt, and Pluto, Haumea, Makemake and Eris out beyond Neptune — famous comets on their dramatic paths, the three known interstellar visitors on their unbound trajectories, the asteroid belt, Jupiter's two Trojan clouds, the Hilda triangle, the major asteroid families, and an accurate star sky behind it all. Tap <b>anything</b> — planet, dwarf planet, comet, interstellar object, moon or spacecraft — to fly over and orbit it, right down to just above its surface.</p>
+        <h3>☉ The solar system</h3>
+        <p>Click on <b>☉ System</b> to fly out to the solar system. It shows all eight planets on their real orbits and the five dwarf planets (Ceres in the asteroid belt, and Pluto, Haumea, Makemake and Eris beyond Neptune). It also shows well-known comets, the three known interstellar objects, the asteroid belt, Jupiter’s two Trojan clouds, the Hilda triangle and the major asteroid families, and there is an accurate star sky behind all of it. You can click on <b>anything</b> (a planet, dwarf planet, comet, interstellar object, moon or spacecraft) to fly to it and orbit it, and you can zoom in until you are just above its surface.</p>
         <ul>
-          <li><b>The positions are real</b> — planets, dwarf planets, comets, interstellar visitors, moons and probes are all placed from real JPL ephemerides, not decoration.</li>
-          <li><b>The moons keep their true configuration.</b> Watch the Galilean moons dance around Jupiter, or Triton circle Neptune backwards. Each probe flies its real orbit's tilt and character too — Juno's dramatic polar ellipse, MESSENGER's stretched loop at Mercury (shapes gently eased so they stay in frame).</li>
-          <li><b>The dwarf planets and comets ride their real paths</b> — Pluto crossing Neptune's orbit, Eris out past 90 AU on a 44°-inclined sweep, Halley's retrograde 76-year loop, Hale-Bopp's near-vertical dive.</li>
-          <li><b>Pluto brings its whole family.</b> It wears its real New Horizons map — fly close and you'll see the heart — and all five moons: Charon, half Pluto's size on a steeply-tipped 6.4-day orbit (tap it for the story of the great binary), plus the tiny chaotic tumblers Styx, Nix, Kerberos and Hydra. Pluto and Ceres can even be <b>entered</b> as full navigable globes — Ceres streams NASA's real Dawn mosaic down to ~140 m/px.</li>
-          <li><b>Three visitors from other stars.</b> ʻOumuamua, Borisov and 3I/ATLAS aren't in orbit at all — they fell in from interstellar space, whipped once around the Sun, and are leaving forever on <b>open, unbound paths</b> (violet arcs, not closed loops). Their eccentricities climb from 1.2 to a wild 6.1 — the clearest sign these came from somewhere else.</li>
-          <li><b>A planet's panel</b> lets you <b>enter it</b> as a full navigable globe, or <b>Show moon orbits</b> to ring it with its satellites' paths.</li>
-          <li><b>True scale</b> toggle: trade the legible “orrery” spacing for the real distances and sizes — space is mostly emptiness, and this shows how much.</li>
-          <li><b>The spacecraft timeline</b> scrubs through the decades — watch the orbiters arrive and depart across mission history.</li>
+          <li><b>The positions are real.</b> Orbital places the planets, dwarf planets, comets, interstellar objects, moons and spacecraft from real JPL ephemerides.</li>
+          <li><b>The moons follow their real orbits.</b> You can watch the Galilean moons orbit Jupiter, or see Triton orbit Neptune backwards. Each spacecraft also keeps the real tilt and general shape of its orbit (Orbital adjusts the shapes so they stay in view). Two examples are Juno’s polar ellipse at Jupiter and MESSENGER’s long ellipse at Mercury.</li>
+          <li><b>The dwarf planets and comets follow their real orbits.</b> Pluto crosses Neptune’s orbit, and Eris goes out past 90 AU on an orbit that is tilted 44°. Halley orbits the Sun backwards (retrograde) once every 76 years, and Hale-Bopp’s orbit is almost at a right angle to the orbits of the planets.</li>
+          <li><b>Pluto has all five of its moons.</b> Pluto uses its real map from New Horizons, and you can see the heart-shaped region when you fly close. Charon is half the size of Pluto and its steeply tilted orbit takes 6.4 days (click on it to read why Pluto and Charon are a binary). The other four are Styx, Nix, Kerberos and Hydra, and they are tiny and tumble chaotically. You can also <b>enter</b> Pluto and Ceres as full globes, and Ceres streams NASA’s real Dawn mosaic down to about 140 m/px.</li>
+          <li><b>There are three objects from other stars.</b> ʻOumuamua, Borisov and 3I/ATLAS do not orbit the Sun. They came in from interstellar space, passed the Sun once and are leaving for good on <b>open, unbound paths</b> (the violet arcs, which are not closed loops). Their eccentricities range from 1.2 to 6.1. That is the clearest sign that they came from outside the solar system.</li>
+          <li><b>A planet’s panel</b> lets you <b>enter it</b> as a full globe that you can move around. It also has <b>Show moon orbits</b>, which draws the orbits of its moons.</li>
+          <li><b>True scale</b>: this switches from the readable layout (where sizes and distances are not to scale) to the real distances and sizes. It shows how much of space is empty.</li>
+          <li><b>The spacecraft timeline</b> lets you move through the decades and watch the orbiters arrive and leave.</li>
         </ul>
       </section>
 
       <section class="guide-sec">
-        <h3>🌑 Land on another world</h3>
-        <p>Pick a planet or one of 14 moons and press <b>Descend to the surface</b>. You're on its own globe, wearing the pictures the spacecraft took, and they get sharper as you zoom in.</p>
+        <h3>🌑 The surface of planets and moons</h3>
+        <p>Pick a planet or one of 14 moons and click on <b>Descend to the surface</b>. Orbital opens a globe of it with the pictures that spacecraft took, and they get sharper as you zoom in.</p>
       </section>
 
       <section class="guide-sec">
-        <h3>🔭 The showpieces</h3>
-        <p>Some famous craft never appear in the tracker because they don't orbit Earth — they sit at gravitational balance points or sail through deep space. They're all here, findable by search or a tap:</p>
+        <h3>🔭 Spacecraft that do not orbit Earth</h3>
+        <p>Some well-known spacecraft are not in the tracker because they don’t orbit Earth. They stay at gravitational balance points or travel through deep space. Orbital has them too, and you can find them with search or click on them:</p>
         <ul>
-          <li><b>At the Lagrange points</b>: the James Webb out at L2 (and WMAP, retired from there to a Sun-circling orbit in 2010); SOHO, DSCOVR and ACE at L1.</li>
-          <li><b>Out in deep space</b>: Voyager 1 &amp; 2, Pioneer 10, New Horizons and more — billions of km out, far too far to draw to scale, so each is shown in its true direction with its real distance noted on the card.</li>
+          <li><b>At the Lagrange points</b>: the James Webb Space Telescope is at L2 (WMAP was there too, and it was retired to an orbit around the Sun in 2010). SOHO, DSCOVR and ACE are at L1.</li>
+          <li><b>Out in deep space</b>: Voyager 1 &amp; 2, Pioneer 10, New Horizons and others are billions of km away. That is much too far to draw to scale, so Orbital shows each one in its true direction and gives its real distance on its card.</li>
         </ul>
       </section>
 
       <section class="guide-sec">
-        <h3>🔗 Share what you find &amp; get around</h3>
+        <h3>🔗 Sharing links and getting around</h3>
         <ul>
-          <li><b>The link updates as you explore</b> — copy the address to send someone the exact thing you're looking at, whether a satellite, a planet, a moon or a probe. They'll open right to it.</li>
-          <li><b>Time travel</b>: the bar at the bottom runs the clock — <b>−</b>/<b>+</b> warp from real time up to 7200×, <b>NOW</b> snaps back to the present. If you warp far, an amber badge reminds you positions are being extrapolated.</li>
-          <li><b>Controls</b>: drag to rotate, scroll or pinch to zoom, <b>Esc</b> steps back one level, <b>/</b> jumps to search. The <b>?</b> button (top-right) reopens the welcome any time.</li>
-          <li><b>Keep it as an app</b>: Android/Chrome offer an Install button on the welcome card; on iPhone use Safari's <b>Share → Add to Home Screen</b>.</li>
+          <li><b>The link updates as you move around.</b> You can copy the address to send someone exactly what you are looking at (a satellite, a planet, a moon or a spacecraft), and it opens there for them.</li>
+          <li><b>Time controls</b>: the bar at the bottom controls the clock. <b>−</b> and <b>+</b> change the speed from real time up to 7200×, and <b>NOW</b> goes back to the present. An amber badge reminds you that Orbital is extrapolating the positions if you go far from the present.</li>
+          <li><b>Controls</b>: drag to rotate, and scroll or pinch to zoom. <b>Esc</b> goes back one level and <b>/</b> goes to the search box. The <b>Help</b> button in the top bar reopens the welcome card at any time.</li>
+          <li><b>Install it as an app</b>: Android and Chrome offer an Install button on the welcome card. On an iPhone you can use <b>Share → Add to Home Screen</b> in Safari.</li>
         </ul>
       </section>
 
-      <p class="guide-foot">Orbit data: <a href="https://www.space-track.org" target="_blank" rel="noopener">Space-Track.org</a> (U.S. Space Command, 18th Space Defense Squadron) for everything in orbit, and <a href="https://celestrak.org" target="_blank" rel="noopener">CelesTrak</a> (Dr. T.S. Kelso) for which satellites are active. Satellite descriptions and photos: <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> and Wikimedia Commons (each photo credited where shown); purposes and end-of-life dates: data from GCAT (J. McDowell, <a href="https://planet4589.org/space/gcat" target="_blank" rel="noopener">planet4589.org/space/gcat</a>). A note on the realism: the planets ride JPL's Keplerian elements; the moons and probes carry real osculating elements from JPL Horizons (epoch 2026 — most accurate in the current era), with the major moons landing within about a degree of the truth. Two honest cheats: probe orbits keep their real tilt but have their shape gently eased so they stay in frame, and the system view is lit by a viewing light rather than the real Sun, so day/night lines out there aren't physical. Source code: <a href="https://github.com/jerredcook/orbital" target="_blank" rel="noopener">github.com/jerredcook/orbital</a>. It's a labour of love — a free page for family and friends. Clear skies! 🌌</p>
-      <button id="guide-done" class="welcome-go" type="button">Back to exploring →</button>
+      <p class="guide-foot">The orbit data for everything in orbit comes from <a href="https://www.space-track.org" target="_blank" rel="noopener">Space-Track.org</a> (U.S. Space Command, 18th Space Defense Squadron). <a href="https://celestrak.org" target="_blank" rel="noopener">CelesTrak</a> (Dr. T.S. Kelso) provides the list of which satellites are active. The satellite descriptions and photos come from <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> and Wikimedia Commons (each photo is credited where it is shown). The purposes and end-of-life dates are data from GCAT (J. McDowell, <a href="https://planet4589.org/space/gcat" target="_blank" rel="noopener">planet4589.org/space/gcat</a>). The planets use JPL’s Keplerian elements. The moons and spacecraft use real osculating elements from JPL Horizons (epoch 2026, so they are most accurate near the present), and the major moons are within about a degree of their true positions. Two things are not realistic. The spacecraft orbits keep their real tilt, but Orbital adjusts their shapes so they stay in view. The system view is also lit from the camera’s direction and not by the real Sun, so the day and night lines out there are not real. The source code is at <a href="https://github.com/jerredcook/orbital" target="_blank" rel="noopener">github.com/jerredcook/orbital</a>. Orbital is a free site with no accounts and no ads.</p>
+      <button id="guide-done" class="welcome-go" type="button">Back to the map →</button>
     </div>
   </div>
 
@@ -222,20 +222,21 @@
 
   <!-- The Galaxy view (src/galaxy.js): one level above the System view. -->
   <div id="galaxyContainer" hidden>
-    <canvas id="galaxy-stars" tabindex="0" aria-label="A field of stars around the Sun. Drag to turn it, scroll or pinch to move in and out. Arrow keys turn it; plus and minus move in and out."></canvas>
+    <canvas id="galaxy-stars" tabindex="0" aria-label="This is a 3D map of the stars around the Sun. You can drag to turn it and scroll or pinch to move in and out. The arrow keys also turn it, and the plus and minus keys move in and out."></canvas>
     <canvas id="galaxy-overlay" aria-hidden="true"></canvas>
     <button id="galaxy-exit" type="button">← Back to the solar system</button>
     <div id="galaxy-intro" class="galaxy-panel">
       <div id="galaxy-intro-stars">
         <div class="galaxy-eyebrow">Orbital · the stars</div>
-        <h2>Out of the solar system, into the stars</h2>
+        <h2>The stars around the Sun</h2>
         <p>Fly beyond the solar system through <span id="galaxy-count">416,000</span> real stars at their actual distances. Nearby stars shine at their true apparent brightness; past 80 light-years, they’re boosted so you don’t lose sight of the starfield.</p>
       </div>
       <div id="galaxy-intro-far" hidden>
         <div class="galaxy-eyebrow">Orbital · the galaxies</div>
-        <h2>Out of the Milky Way, into the galaxies</h2>
-        <p>You’re flying through <span id="galaxy-far-count">17,000</span> real galaxies, each where astronomers measured it. Every dot is a whole galaxy, and the map reaches 300 million light-years from home. Some have their real picture: pick one under Galaxies.</p>
+        <h2>The galaxies around the Milky Way</h2>
+        <p>Fly beyond the Milky Way through <span id="galaxy-far-count">17,000</span> real galaxies at their actual distances. Each dot is a whole galaxy, and the map goes out to 300 million light-years from the Sun. Some have a real telescope picture, and you can pick one under “Galaxies”.</p>
       </div>
+      <p class="galaxy-more"><a href="pictures/" target="_blank" rel="noopener">See all the telescope pictures →</a></p>
     </div>
     <div id="galaxy-stops" class="galaxy-panel" role="group" aria-label="Fly to"><div class="galaxy-find"><input id="galaxy-find" type="search" placeholder="Find a star or galaxy" aria-label="Find a star, nebula or galaxy by name" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" /></div><div class="galaxy-label">Fly to a star</div></div>
     <div id="galaxy-readout" class="galaxy-panel">
@@ -243,7 +244,7 @@
       <div id="galaxy-speed"></div>
       <p id="galaxy-caption" aria-live="polite"></p>
       <div id="galaxy-controls">
-        <button id="galaxy-tour" type="button" aria-pressed="false" title="Fly from the nearest star out to the farthest galaxies, hands-free. Touch the view to stop."><span class="gt-wide">▶ Take the tour</span><span class="gt-narrow">▶ Tour</span></button>
+        <button id="galaxy-tour" type="button" aria-pressed="false" title="It flies from the nearest star to the farthest galaxies by itself. Touch the view to stop."><span class="gt-wide">▶ Take the tour</span><span class="gt-narrow">▶ Tour</span></button>
         <button id="galaxy-out" type="button">Fly out ▶</button>
         <button id="galaxy-home" type="button">◀ Fly home</button>
       </div>
@@ -258,7 +259,7 @@
   <button id="system-exit" hidden>✕ Exit solar system</button>
   <button id="system-galaxy" type="button" title="Leave the solar system and fly through the stars Gaia has mapped" aria-label="Fly out to the stars">✦ <span class="sg-wide">Fly out to the stars</span><span class="sg-narrow">Stars</span></button>
   <label id="system-scale" hidden><input type="checkbox" /> True scale</label>
-  <button id="system-legend-toggle" type="button" aria-label="What's in orbit — legend">☰ Legend</button>
+  <button id="system-legend-toggle" type="button" aria-label="Legend: what is in orbit">☰ Legend</button>
   <div id="probe-timeline" hidden>
     <label class="ptl-row"><input id="ptl-toggle" type="checkbox" /> Spacecraft timeline</label>
     <div id="ptl-controls" hidden>
@@ -269,11 +270,11 @@
   </div>
   <div id="system-attr">Planet &amp; Moon maps © Solar System Scope (CC BY 4.0) · other moon, Pluto &amp; Ceres maps S. Albers / B. Jónsson (NASA/JPL/USGS data) · planet positions: JPL Keplerian elements · moon, probe, dwarf-planet, comet &amp; interstellar orbits: JPL Horizons · star sky: ESA/Gaia/DPAC (CC BY-SA 3.0 IGO)</div>
 
-  <aside id="system-legend" hidden aria-label="What's in orbit">
+  <aside id="system-legend" hidden aria-label="What is in orbit">
     <div class="sl-title">In orbit · fly to a planet</div>
-    <div class="sl-row"><span class="sl-dot sl-active"></span>spacecraft — operating</div>
-    <div class="sl-row"><span class="sl-dot sl-derelict"></span>derelict — dead, still orbiting</div>
-    <div class="sl-row"><span class="sl-dot sl-gone"></span>reentering — fading out</div>
+    <div class="sl-row"><span class="sl-dot sl-active"></span>operating spacecraft</div>
+    <div class="sl-row"><span class="sl-dot sl-derelict"></span>derelict (dead, still in orbit)</div>
+    <div class="sl-row"><span class="sl-dot sl-gone"></span>reentering (fading out)</div>
     <div class="sl-row"><span class="sl-dot sl-moon"></span>natural moon</div>
     <div class="sl-divider"></div>
     <div class="sl-row"><span class="sl-dot sl-trojan"></span>Jupiter Trojans</div>
@@ -294,7 +295,7 @@
       <div><dt>Year</dt><dd id="sys-year">—</dd></div>
     </dl>
     <div id="sys-earth-actions" hidden>
-      <button id="sys-enter-earth" class="action">Enter Earth — satellite tracker ▸</button>
+      <button id="sys-enter-earth" class="action">Enter Earth (satellite tracker) ▸</button>
       <button id="sys-goto-moon" class="action">Go to the Moon ▸</button>
     </div>
     <button id="sys-enter-planet" class="action" hidden>Descend to the surface ▸</button>
@@ -339,8 +340,8 @@
     </div>
     <button id="system-toggle" title="Fly out to the whole solar system" aria-label="Solar system view"><span class="tb-icon">☉ </span><span class="tb-label">System</span></button>
     <button id="moon-toggle" title="Fly to the Moon" aria-label="Moon view"><span class="tb-icon">◐ </span><span class="tb-label">Moon</span></button>
-    <button id="missions-toggle" title="The story of spaceflight, Sputnik to this week" aria-label="Missions — the story of spaceflight"><span class="tb-icon">✦ </span><span class="tb-label">Missions</span></button>
-    <button id="catalog-toggle" title="Browse every tracked object by name or NORAD ID" aria-label="Satellite catalog — browse and search by NORAD ID"><span class="tb-icon">▦ </span><span class="tb-label">Catalog</span></button>
+    <button id="missions-toggle" title="Spaceflight history from Sputnik to this week" aria-label="Missions: the history of spaceflight"><span class="tb-icon">✦ </span><span class="tb-label">Missions</span></button>
+    <button id="catalog-toggle" title="Browse every tracked object by name or NORAD ID" aria-label="Satellite catalog: browse and search by NORAD ID"><span class="tb-icon">▦ </span><span class="tb-label">Catalog</span></button>
     <button id="help-toggle" title="What this is, the guided tour and the guide" aria-label="Help: what this is, the guided tour and the guide"><span class="tb-icon">? </span><span class="tb-label">Help</span></button>
     <div class="topbar-right">
       <input id="search" type="search" placeholder="Search name or NORAD ID…" autocomplete="off" aria-label="Search satellites, planets and spacecraft by name or NORAD ID" role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" />
@@ -351,16 +352,16 @@
   <div id="legend-scrim"></div>
   <aside id="legend" aria-label="Display options">
     <div class="legend-title">Active satellites <span class="legend-hint">by orbit</span></div>
-    <label class="legend-row" title="Low Earth orbit — a few hundred km up, one lap every ~90 minutes (the ISS, Starlink)"><input type="checkbox" data-cat="LEO" checked /><span class="swatch leo"></span>LEO <span class="count" id="count-LEO"></span></label>
-    <label class="legend-row" title="Medium Earth orbit — where the navigation constellations live (GPS, Galileo…)"><input type="checkbox" data-cat="MEO" checked /><span class="swatch meo"></span>MEO <span class="count" id="count-MEO"></span></label>
-    <label class="legend-row" title="Geostationary — ~35,800 km up, hovering over one spot on Earth (TV, weather)"><input type="checkbox" data-cat="GEO" checked /><span class="swatch geo"></span>GEO <span class="count" id="count-GEO"></span></label>
-    <label class="legend-row" title="Highly-elliptical orbits — swinging far out and diving back in"><input type="checkbox" data-cat="HEO" checked /><span class="swatch heo"></span>HEO <span class="count" id="count-HEO"></span></label>
+    <label class="legend-row" title="Low Earth orbit is a few hundred km up. One orbit takes ~90 minutes (ISS, Starlink)."><input type="checkbox" data-cat="LEO" checked /><span class="swatch leo"></span>LEO <span class="count" id="count-LEO"></span></label>
+    <label class="legend-row" title="Medium Earth orbit has the navigation satellites (GPS, Galileo and others)."><input type="checkbox" data-cat="MEO" checked /><span class="swatch meo"></span>MEO <span class="count" id="count-MEO"></span></label>
+    <label class="legend-row" title="Geostationary satellites stay over one spot, ~35,800 km up (TV, weather)."><input type="checkbox" data-cat="GEO" checked /><span class="swatch geo"></span>GEO <span class="count" id="count-GEO"></span></label>
+    <label class="legend-row" title="Highly elliptical orbits go far out and come back in close."><input type="checkbox" data-cat="HEO" checked /><span class="swatch heo"></span>HEO <span class="count" id="count-HEO"></span></label>
     <div class="legend-title legend-title-sub">Also in orbit <span class="legend-hint">tick to show</span></div>
-    <label class="legend-row" title="Satellites that no longer work but have not come down — some have been up since the 1950s"><input type="checkbox" data-cat="DEAD" /><span class="swatch dead"></span>Inactive <span class="count" id="count-DEAD"></span></label>
+    <label class="legend-row" title="Satellites that no longer work but are still in orbit (some since the 1950s)"><input type="checkbox" data-cat="DEAD" /><span class="swatch dead"></span>Inactive <span class="count" id="count-DEAD"></span></label>
     <label class="legend-row" title="Spent rocket stages left in orbit after delivering their payloads"><input type="checkbox" data-cat="RB" /><span class="swatch rb"></span>Rocket bodies <span class="count" id="count-RB"></span></label>
     <label class="legend-row" title="Tracked fragments from breakups, collisions and anti-satellite tests, and objects not yet identified"><input type="checkbox" data-cat="DEB" /><span class="swatch deb"></span>Debris <span class="count" id="count-DEB"></span></label>
     <div class="legend-divider"></div>
-    <div class="legend-title">Focus a group <span class="legend-hint">tap to isolate</span></div>
+    <div class="legend-title">Focus a group <span class="legend-hint">click one</span></div>
     <div id="group-filter"></div>
     <label class="legend-row"><input type="checkbox" id="toggle-coverage" /><span class="swatch cov"></span><span id="cov-label">Starlink</span>&nbsp;in view <span class="count" id="cov-count">—</span></label>
     <div id="cov-scale" class="cov-scale" hidden>
@@ -374,7 +375,7 @@
       <option value="10" selected>10 km</option>
       <option value="25">25 km</option>
     </select></label>
-    <div class="conj-note" id="conj-note" hidden>From public orbit data — an illustration, not a collision warning.</div>
+    <div class="conj-note" id="conj-note" hidden>This uses public orbit data and is not a collision warning.</div>
     <div id="conj-list"></div>
     <div class="legend-divider"></div>
     <label class="legend-row"><input type="checkbox" id="toggle-station" /><span class="swatch station"></span>Ground station <span class="count" id="pass-count">—</span></label>
@@ -391,8 +392,8 @@
     <div id="pass-status" class="pass-status" role="status" hidden></div>
     <div id="sky-now" hidden>
       <div class="sky-head">Overhead now · <span id="sky-count">—</span></div>
-      <canvas id="sky-canvas" role="img" aria-label="Overhead sky chart: satellites currently above your ground station, zenith at centre. The live summary is shown above; use the search box to select any satellite by name."></canvas>
-      <div class="sky-foot">zenith at centre, horizon at the rim · in a dark sky, sunlit craft stay bright (shadowed ones dim); the ISS is ringed when you can spot it · tap a dot to track</div>
+      <canvas id="sky-canvas" role="img" aria-label="This is a chart of the sky above your ground station. It shows the satellites that are overhead right now, and the zenith is at the center. The line above the chart has the live counts. You can use the search box to select any satellite by name."></canvas>
+      <div class="sky-foot">zenith at center, horizon at the rim · sunlit dots are bright in a dark sky (others are dim) · the ISS is ringed when you can see it · click a dot to follow it</div>
     </div>
     <div id="pass-list"></div>
     <div class="legend-divider"></div>
@@ -404,7 +405,7 @@
         <option value="2">fast</option>
         <option value="1" selected>normal</option>
         <option value="0.5">slow</option>
-        <option value="0.2">crawl</option>
+        <option value="0.2">very slow</option>
       </select></div>
     </div>
     <div class="legend-divider"></div>
@@ -418,7 +419,7 @@
     <button id="info-close" aria-label="Close panel">×</button>
     <div class="eyebrow" id="info-regime">—</div>
     <h2 id="info-name">—</h2>
-    <p id="info-presumed" hidden>Presumed active: launched recently and not yet on the list of active satellites.</p>
+    <p id="info-presumed" hidden>Orbital shows it as active because it launched recently and is not on the list of active satellites yet.</p>
     <!-- What this object is: photo, description, purpose (src/about.js; data/about.json). -->
     <div id="info-about" hidden>
       <a id="about-photo-link" target="_blank" rel="noopener" hidden><img id="about-photo" alt="" referrerpolicy="no-referrer" /></a>
@@ -444,7 +445,7 @@
         <div><dt>Int'l designator</dt><dd id="info-intl">—</dd></div>
         <div><dt>Launched</dt><dd id="info-launch">—</dd></div>
         <div><dt>Launch site</dt><dd id="info-site">—</dd></div>
-        <div><dt>Time on orbit</dt><dd id="info-age">—</dd></div>
+        <div><dt>Time in orbit</dt><dd id="info-age">—</dd></div>
       </dl>
     </details>
     <button class="copy-link" type="button">🔗 Copy link to this satellite</button>

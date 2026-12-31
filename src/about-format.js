@@ -20,7 +20,7 @@ const PURPOSE = {
   MET: 'weather imaging', 'MET-RO': 'weather sounding by radio occultation', MGRAV: 'microgravity experiments',
   MISC: 'miscellaneous', NAV: 'navigation and timing', PLAN: 'deep-space mission', RB: 'rocket stage',
   RV: 're-entry vehicle', SCI: 'science', SIG: 'signals intelligence', SS: 'human spaceflight',
-  TARG: 'target for missile-defence or anti-satellite tests', TECH: 'technology testing and training', WEAPON: 'weapon',
+  TARG: 'target for missile-defense or anti-satellite tests', TECH: 'technology testing and training', WEAPON: 'weapon',
 };
 /** "IMG-R" → "radar imaging"; "COM/MET-RO" → "communications and weather sounding…"; unknown codes are left out. */
 export function purposeText(code) {
@@ -38,6 +38,10 @@ export const wikipediaUrl = (title) => `https://en.wikipedia.org/wiki/${enc(titl
 /** First letter capitalised, no trailing full stop — Wikidata descriptions are lower-case fragments. */
 export const sentence = (s) => { const t = String(s ?? '').trim().replace(/\.$/, ''); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 
+// An end date as the end of a sentence: "8 Apr 2012" → "on 8 Apr 2012", "Mar 1964" → "in Mar 1964",
+// "2012" → "in 2012".  A date that is already hedged ("about 2012") is used as it is.
+const whenText = (date) => (/^about /.test(date) ? date : `${/^\d{1,2} \D/.test(date) ? 'on' : 'in'} ${date}`);
+
 /**
  * The facts line for an object.  `kind` is the app's (SAT / DEAD / RB / DEB):
  * an end date is only stated for a satellite the active list says is no longer
@@ -47,9 +51,9 @@ export const sentence = (s) => { const t = String(s ?? '').trim().replace(/\.$/,
 export function factsText(a, kind) {
   const out = [];
   const purpose = purposeText(a.purpose);
-  if (purpose) out.push(`Purpose: ${purpose}${a.note ? ` — ${a.note.replace(/\.$/, '')}` : ''}.`);
+  if (purpose) out.push(`Purpose: ${purpose}${a.note ? ` (${a.note.replace(/\.$/, '')})` : ''}.`);
   else if (a.note) out.push(`${sentence(a.note)}.`);
-  if (a.failed) out.push('Failed early in its mission.');
-  if (kind === 'DEAD' && a.ended) out.push(`Believed to have stopped working: ${a.ended}.`);
+  if (a.failed) out.push('It failed early in its mission.');
+  if (kind === 'DEAD' && a.ended) out.push(`It is believed to have stopped working ${whenText(a.ended)}.`);
   return out.join(' ');
 }

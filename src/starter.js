@@ -36,7 +36,7 @@ export function initStarter({ getCount, actions, onDismiss }) {
       const n = getCount();
       if (!n) return;
       clearInterval(poll);
-      $('starter-head').textContent = `${n.toLocaleString()} satellites, where they are right now.`;
+      $('starter-head').textContent = `Orbital shows ${n.toLocaleString()} working satellites at their current positions.`;
     }, 300);
   }
 

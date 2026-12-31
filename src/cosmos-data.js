@@ -89,9 +89,9 @@ export function galaxyTint(type) {
  */
 export const COSMOS_FROM_LY = 60_000;
 export function cosmosCaption(ly) {
-  return ly < 600_000 ? 'You’ve left the Milky Way. Every star in the map is inside that one dot, and the two Magellanic Clouds are the small galaxies right beside it.'
-    : ly < 8e6 ? 'You’re looking at the Local Group, our own small family of galaxies. Andromeda is the other big one, 2.5 million light-years away.'
-    : ly < 45e6 ? 'Every point out here is a galaxy. Most of them live in small groups like ours.'
-    : ly < 160e6 ? 'Look for the Virgo Cluster, the tight knot about 50 million light-years away. It holds more than a thousand galaxies.'
-    : 'You’re seeing 300 million light-years of galaxies. They bunch into clusters and string out in long walls, with empty space between. The blank wedge is where the Milky Way blocks our view.';
+  return ly < 600_000 ? 'You have left the Milky Way. Every star in the map is inside that one dot, and the two small galaxies right next to it are the Magellanic Clouds.'
+    : ly < 8e6 ? 'This is the Local Group, which is our own small group of galaxies. Andromeda is the other big galaxy in it and it is 2.5 million light-years away.'
+    : ly < 45e6 ? 'Every point out here is a galaxy. Most of them are in small groups like ours.'
+    : ly < 160e6 ? 'Look for the Virgo Cluster (the tight group about 50 million light-years away). It has more than a thousand galaxies in it.'
+    : 'You are seeing 300 million light-years of galaxies. They group together in clusters and in long walls, and there is empty space between them. The blank wedge is where the Milky Way blocks our view.';
 }

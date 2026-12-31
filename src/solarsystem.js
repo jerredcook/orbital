@@ -772,7 +772,7 @@ function bodyFacts(name) {
   const years = orbitalPeriodCenturies(name) * 100;
   const yearStr = years >= 2 ? `${fmt(years, 1)} yr` : `${fmt(years * 365.25, 0)} days`;
   return {
-    type: name === 'Earth' ? 'Planet · home' : 'Planet',
+    type: 'Planet',
     dist: `${fmt(distAu, 2)} AU`, diameter: fmt(diameterKm),
     day: dayOut, year: yearStr,
   };

@@ -40,16 +40,16 @@ export function initTimeline({ getCatalog, getSwarm, catVisible, catOf, passesGr
 
   // Milestones flashed as the play-head crosses their year.
   const ERAS = [
-    [1957, 'Sputnik 1 — the Space Age begins'],
+    [1957, 'Sputnik 1 (first satellite)'],
     [1958, 'Explorer 1 · NASA is founded'],
-    [1960, 'TIROS-1 — first weather satellite'],
-    [1962, 'Telstar — first active comsat'],
-    [1971, 'Salyut 1 — first space station'],
+    [1960, 'TIROS-1 (first weather satellite)'],
+    [1962, 'Telstar (first active comsat)'],
+    [1971, 'Salyut 1 (first space station)'],
     [1978, 'First GPS satellites'],
-    [1981, 'Space Shuttle era begins'],
+    [1981, 'First Space Shuttle launch'],
     [1990, 'Hubble Space Telescope'],
     [1998, 'ISS assembly begins'],
-    [2019, 'Starlink — the megaconstellation era'],
+    [2019, 'Starlink launches begin'],
   ];
   const flashEra = createEraFlasher($('tl-era'));
 

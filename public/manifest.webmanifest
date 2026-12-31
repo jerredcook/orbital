@@ -1,7 +1,7 @@
 {
-  "name": "Orbital — live satellite tracker",
+  "name": "Orbital - live satellite tracker",
   "short_name": "Orbital",
-  "description": "Every satellite orbiting Earth, live — and the whole solar system to fly through.",
+  "description": "Orbital shows all 32,000+ tracked objects in Earth orbit at their current positions. You can also fly out to the solar system, the stars and other galaxies.",
   "start_url": ".",
   "scope": ".",
   "id": "./",

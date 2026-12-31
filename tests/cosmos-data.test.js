@@ -120,7 +120,7 @@ describe('the galaxy file the app ships (public/galaxy/)', () => {
       const p = at(s.at.galaxy);
       expect(p, s.id).toBeTruthy();
       expect(s.range, s.id).toBeGreaterThan(1e5); expect(s.range, s.id).toBeLessThan(len(p) * 0.9);   // the stop is nearer the galaxy than home is
-      expect(s.caption, s.id).toMatch(/^You’re at the /);
+      expect(s.caption, s.id).toMatch(/^This is the /);
     }
     expect(stopById('andromeda').label).toBe('Andromeda Galaxy');
   });
@@ -173,7 +173,7 @@ describe('the words on the way out', () => {
     const seen = new Set();
     for (const ly of [80e3, 400e3, 2e6, 20e6, 100e6, 300e6, 560e6]) { const c = cosmosCaption(ly); expect(c.length).toBeGreaterThan(40); seen.add(c); }
     expect(seen.size).toBe(5);
-    expect(cosmosCaption(80e3)).toMatch(/^You’ve left the Milky Way/);
+    expect(cosmosCaption(80e3)).toMatch(/^You have left the Milky Way/);
     expect(cosmosCaption(2e6)).toMatch(/Local Group/);
     expect(cosmosCaption(560e6)).toMatch(/blank wedge/);
   });

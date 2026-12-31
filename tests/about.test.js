@@ -129,15 +129,23 @@ describe('what the app says', () => {
   it('a dead satellite: what it did and when it is believed to have stopped', () => {
     const envisat = decodeAbout(o[27386]);
     expect(sentence(envisat.desc)).toBe('Former Earth observation satellite of the European Space Agency');
-    expect(factsText(envisat, 'DEAD')).toBe('Purpose: radar imaging — SAR, Altimeter, radiometer. Believed to have stopped working: 8 Apr 2012.');
+    expect(factsText(envisat, 'DEAD')).toBe('Purpose: radar imaging (SAR, Altimeter, radiometer). It is believed to have stopped working on 8 Apr 2012.');
   });
   it('never says a satellite shown as active has stopped working', () => {
     // GCAT gives Starlink-1007 an end date; if the active list still has it, the two disagree — say only the purpose.
     expect(factsText(decodeAbout(o[44713]), 'SAT')).toBe('Purpose: communications.');
-    expect(factsText(decodeAbout(o[44713]), 'DEAD')).toBe('Purpose: communications. Believed to have stopped working: 28 Jun 2024.');
+    expect(factsText(decodeAbout(o[44713]), 'DEAD')).toBe('Purpose: communications. It is believed to have stopped working on 28 Jun 2024.');
   });
   it('says so when a satellite failed early', () => {
-    expect(factsText({ purpose: 'TECH', note: '', ended: '', failed: true }, 'DEAD')).toBe('Purpose: technology testing and training. Failed early in its mission.');
+    expect(factsText({ purpose: 'TECH', note: '', ended: '', failed: true }, 'DEAD')).toBe('Purpose: technology testing and training. It failed early in its mission.');
+  });
+  it('puts each kind of end date into the sentence', () => {
+    const stopped = (ended) => factsText({ purpose: '', note: '', ended, failed: false }, 'DEAD');
+    expect(stopped('12 Dec 1959')).toBe('It is believed to have stopped working on 12 Dec 1959.');
+    expect(stopped('Mar 1964')).toBe('It is believed to have stopped working in Mar 1964.');
+    expect(stopped('1967')).toBe('It is believed to have stopped working in 1967.');
+    expect(stopped('about 1965')).toBe('It is believed to have stopped working about 1965.');
+    expect(stopped('about 8 Oct 2010')).toBe('It is believed to have stopped working about 8 Oct 2010.');
   });
   it('builds links only to Wikipedia and Wikimedia Commons, whatever the text', () => {
     expect(wikipediaUrl('Hubble_Space_Telescope')).toBe('https://en.wikipedia.org/wiki/Hubble_Space_Telescope');

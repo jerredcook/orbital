@@ -17,66 +17,66 @@ const GPS_DOT_SCALE = 2.4;
 
 const STOPS = [
   {
-    title: 'The station overhead',
-    story: 'This is the International Space Station — a real home, about the size of a football field, 400 km up and moving at 7.7 km per second. It circles the whole Earth every 92 minutes, so the people aboard see 16 sunrises a day. It has been continuously lived in since November 2000.',
+    title: 'The International Space Station',
+    story: 'This is the International Space Station (ISS). It is about the size of a football field, it is 400 km up and it moves at 7.7 km per second. It orbits Earth every 92 minutes, so the astronauts on board see 16 sunrises a day. Astronauts have been living on it since November 2000.',
     go: (d) => { d.tidy(); d.ensureEarth(); d.inspectByNorad(25544); },
   },
   {
-    title: 'The shell of the internet',
-    story: 'Every dot you see now is a Starlink internet satellite — more than half of all working satellites belong to this one constellation. Notice the weave: they fly in tilted rings about 550 km up, arranged so that somewhere overhead, there is always one passing.',
+    title: 'Starlink',
+    story: 'Every dot you see now is a Starlink internet satellite. More than half of all working satellites are Starlinks. They fly in tilted rings about 550 km up, and the rings make the crisscross pattern you see. They are spread out so there is always one passing overhead.',
     go: (d) => { d.tidy(); d.ensureEarth(); d.clearSelection(); d.focusGroup('starlink'); d.flyHome(); },
   },
   {
-    title: 'You used space today',
-    story: 'These are the GPS satellites — just a few dozen, but flying high at 20,200 km so each one sees a third of the planet. The glow shows how many are in view from every point on Earth: everywhere is covered, which is why your phone always knows where it is. Their atomic clocks even correct for Einstein’s relativity — without that, GPS would drift by kilometres a day.',
+    title: 'GPS',
+    story: 'These are the GPS satellites. There are only a few dozen, but they are 20,200 km up, so each one sees a third of the planet. The glow shows how many are in view from every point on Earth. They cover the whole planet, which is why your phone always knows where it is. Their atomic clocks correct for Einstein’s relativity, and GPS would drift by kilometers a day without that.',
     // (flyOut, not flyHome: the home view sits about 16,000 km from Earth's centre,
     // INSIDE this shell — every GPS satellite was off-screen, and a tester turned
     // the empty globe round 16 times looking for them.  November 2026.)
     go: (d) => { d.tidy(); d.ensureEarth(); d.clearSelection(); d.focusGroup('gps'); d.setCoverage(true); d.setDotScale(GPS_DOT_SCALE); d.flyOut(GPS_VIEW_KM); },
   },
   {
-    title: 'The orbit that stands still',
-    story: 'This satellite is 35,786 km up — the one special altitude where an orbit takes exactly as long as Earth’s rotation. So from the ground it appears to hover over one spot forever. Weather satellites and TV broadcasters live here, on a single crowded ring around the equator.',
+    title: 'Geostationary orbit',
+    story: 'This satellite is 35,786 km up. That is the one altitude where an orbit takes exactly as long as Earth’s rotation, so the satellite stays over one spot on the ground. Weather and TV satellites use this orbit, and they all share one crowded ring around the equator.',
     go: (d) => { d.tidy(); d.ensureEarth(); const n = d.findGeo(); if (n != null) d.gotoSat(n); },
   },
   {
-    title: 'Seventy years in twenty seconds',
-    story: 'Watch the Space Age happen: Sputnik alone in 1957, the Cold War build-up, GPS arriving in the 70s and 80s — and then the explosion after 2019, when reusable rockets made space cheap. Most of everything ever launched went up in the last few years.',
+    title: 'Launch history from 1957 to today',
+    story: 'This animation starts with Sputnik alone in 1957. More satellites go up during the Cold War, and GPS arrives in the 70s and 80s. The numbers jump after 2019 because reusable rockets made launches cheap. Most of everything ever launched went up in the last few years.',
     go: (d) => { d.tidy(); d.ensureEarth(); d.clearSelection(); d.playTimeline(); },
   },
   {
-    title: 'Our Moon',
-    story: 'The Moon is 384,400 km away — you could line up all the other planets of the solar system in the gap, with room to spare. It is tidally locked, always showing us the same face; the far side stayed unseen by anyone until a spacecraft photographed it in 1959. Twelve people have walked here.',
+    title: 'The Moon',
+    story: 'The Moon is 384,400 km away. You could line up all of the other planets in the solar system in that gap and have room to spare. The Moon is tidally locked, so we always see the same side. Nobody had seen the far side until a spacecraft photographed it in 1959. Twelve people have walked on it.',
     go: (d) => { d.tidy(); d.showMoon(); },
   },
   {
-    title: 'Leaving Earth behind',
-    story: 'This is the whole solar system — every planet exactly where it really is today. The spacing is gently compressed so you can see everything at once; flip “True scale” later to feel how empty space really is. Light from the Sun takes hours to cross what you’re looking at. Everything here can be tapped and flown to.',
+    title: 'The solar system',
+    story: 'This is the whole solar system, and every planet is at its current position. Orbital compresses the spacing so you can see everything at once. You can switch on “True scale” later to see how empty space really is. Light from the Sun takes hours to cross what you are looking at. You can click on anything here to fly to it.',
     go: (d) => { d.tidy(); d.showSystem(); },
   },
   {
-    title: 'The king and its dance',
-    story: 'Jupiter — heavier than every other planet combined. The four bright moons circling it are the ones Galileo spotted through his little telescope in 1610, the discovery that proved not everything orbits the Earth. Io is the most volcanic world known; Europa hides a saltwater ocean under its ice that may be the best place to look for life.',
+    title: 'Jupiter and its moons',
+    story: 'Jupiter has more mass than all of the other planets combined. The four bright moons that orbit it are the ones Galileo discovered with his small telescope in 1610. That proved that not everything orbits the Earth. Io is the most volcanically active object known, and Europa has a saltwater ocean under its ice that may be the best place to look for life.',
     go: (d) => { d.tidy(); d.gotoBody('Jupiter'); },
   },
   {
-    title: 'The jewel',
-    story: 'Saturn’s rings are almost pure water ice — billions of tumbling snowballs from dust-size to house-size. For all their quarter-million-kilometre width, they are staggeringly thin: mostly just tens of metres. The tilt you see is real, and the moons weave through and around them.',
+    title: 'Saturn and its rings',
+    story: 'Saturn’s rings are almost pure water ice. They are billions of tumbling pieces that range from the size of dust to the size of a house. The rings are about 250,000 km wide but mostly only tens of meters thick. The tilt you see is real, and the moons move through and around them.',
     go: (d) => { d.tidy(); d.gotoBody('Saturn'); },
   },
   {
-    title: 'The heart of Pluto',
-    story: 'Pluto, five and a half light-hours from the Sun — and it has a heart. The bright lobe is a glacier of frozen nitrogen the size of Texas, photographed by New Horizons in 2015. Pluto and its moon Charon are so evenly matched they orbit a point in the space between them: a true double world.',
+    title: 'Pluto and Charon',
+    story: 'Pluto is 5.5 light-hours from the Sun. It has an area in the shape of a heart, and the bright lobe of the heart is a glacier of frozen nitrogen the size of Texas. New Horizons photographed it in 2015. Its moon Charon is so large that the two orbit a point in the space between them.',
     go: (d) => { d.tidy(); d.gotoBody('Pluto'); },
   },
   {
-    title: 'A visitor from another star',
-    story: 'This arc doesn’t close — that’s the whole story. 3I/ATLAS fell in from interstellar space, is swinging once past the Sun, and will leave forever; no orbit, just a visit. It is only the third such interstellar visitor ever caught passing through, after ʻOumuamua and Borisov.',
+    title: 'Interstellar object 3I/ATLAS',
+    story: 'This arc doesn’t close because 3I/ATLAS is not in orbit around the Sun. It came from interstellar space, passes the Sun once and then leaves forever. It is only the third interstellar object that astronomers have found passing through, after ʻOumuamua and Borisov.',
     go: (d) => { d.tidy(); d.gotoBody('3I/ATLAS'); },
   },
   {
-    title: 'The farthest thing we ever made',
-    story: 'Voyager 1 left Earth in 1977 and never stopped: it is now more than 25 billion km away, in interstellar space, the most distant human-made object. Its radio whisper takes almost a full day to reach us, and it still calls home. Bolted to its side is a golden record of Earth’s sounds — just in case. That’s the tour; the rest of the sky is yours.',
+    title: 'Voyager 1',
+    story: 'Voyager 1 launched in 1977. It is now more than 25 billion km away in interstellar space, and it is the most distant human-made object. Its radio signal takes almost a full day to reach us, and it is still sending data back. It has a golden record of sounds from Earth bolted to its side in case anyone ever finds it.',
     go: (d) => { d.tidy(); d.ensureEarth(); d.inspectShowpiece('voyager1'); },
   },
 ];
@@ -140,7 +140,7 @@ export function initTour(deps) {
     at = -1;
     card.hidden = true;
     deps.tidy();                 // leave no tour state armed (group / coverage / timeline)
-    if (finished) deps.toast('🌌 Enjoy the sky. The 📖 illustrated guide (behind the ? button) covers everything else.', 8000);
+    if (finished) deps.toast('That is the end of the tour. The guide (click on the “Help” button) covers everything else.', 8000);
   }
 
   $('tour-next').addEventListener('click', next);

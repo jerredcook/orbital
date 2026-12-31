@@ -239,7 +239,7 @@ export function initGalaxyView({ pause, onHide }) {
   function tripWords() {
     const on = !!trip, more = !on && tripMore();
     const stop = on ? `■ Stop the tour · ${trip.i < TOUR.length ? `${trip.i + 1} of ${TOUR.length}` : 'heading home'}` : '';
-    elTour.querySelector('.gt-wide').textContent = on ? stop : more ? '▶ Go on with the tour' : '▶ Take the tour';
+    elTour.querySelector('.gt-wide').textContent = on ? stop : more ? '▶ Continue the tour' : '▶ Take the tour';
     elTour.querySelector('.gt-narrow').textContent = on ? stop : more ? '▶ Go on' : '▶ Tour';
     elTour.setAttribute('aria-pressed', String(on));
     box.classList.toggle('galaxy-on-tour', on);

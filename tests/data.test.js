@@ -80,7 +80,7 @@ describe('activeListNote — the active list is older than the data it was used 
   });
   it('names the list\'s date once it lags the data by three days', () => {
     expect(activeListNote({ fetchedAt, activeListAt: fetchedAt - 3 * DAY }))
-      .toBe('list of active satellites: 22 Nov 2026 · a few may be shown as active or inactive wrongly');
+      .toBe('list of active satellites: 22 Nov 2026 · a few may be wrongly shown as active or inactive');
     expect(activeListNote({ fetchedAt, activeListAt: Date.UTC(2026, 9, 31, 23, 59) })).toContain('31 Oct 2026');   // UTC, whatever the device's zone
   });
   it('goes by the gap between the two, not by how long ago either was: an old saved copy is not an outage', () => {

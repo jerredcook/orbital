@@ -90,18 +90,18 @@ export function initMissions({ onFly }) {
       host.replaceChildren();
       const head = mk('div', 'mi-era');
       head.appendChild(mk('div', 'mi-era-span', `updated ${fmtDate(data.updated)} · refreshes automatically`));
-      head.appendChild(mk('h3', 'mi-era-title', 'The story continues'));
+      head.appendChild(mk('h3', 'mi-era-title', 'The latest launches'));
       head.appendChild(mk('p', 'mi-era-blurb',
-        'Spaceflight no longer pauses between chapters — these are the latest launches and what’s scheduled next, pulled from live launch data. Check back; this page keeps itself current.'));
+        'These are the most recent launches and the ones that are scheduled next. Orbital pulls them from live launch data, and this section updates itself.'));
       host.appendChild(head);
-      const prev = mk('div', 'mi-live-sub', 'Just flew');
+      const prev = mk('div', 'mi-live-sub', 'Recent launches');
       host.appendChild(prev);
       for (const l of (data.previous ?? []).slice(0, 8)) host.appendChild(liveRow(l, false));
-      const up = mk('div', 'mi-live-sub', 'Up next');
+      const up = mk('div', 'mi-live-sub', 'Upcoming launches');
       host.appendChild(up);
       for (const l of (data.upcoming ?? []).slice(0, 8)) host.appendChild(liveRow(l, true));
     } catch {
-      host.replaceChildren(mk('p', 'mi-era-blurb', 'The live launch feed couldn’t be loaded right now — the story above still stands.'));
+      host.replaceChildren(mk('p', 'mi-era-blurb', 'Orbital couldn’t load the latest launches right now.'));
     }
   }
 
@@ -150,7 +150,7 @@ export function initMissions({ onFly }) {
     loadLive(live);
 
     host.appendChild(mk('p', 'mi-foot',
-      'Milestones curated and fact-checked by hand · live launch data: Launch Library 2 by The Space Devs · photos: NASA Image and Video Library (public domain) and launch providers via Launch Library.'));
+      'The milestones were chosen and fact-checked by hand. The live launch data is from Launch Library 2 by The Space Devs. The photos are from the NASA Image and Video Library (public domain) and from launch providers via Launch Library.'));
   }
 
   return { build, count: MISSIONS.length };
