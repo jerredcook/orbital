@@ -679,7 +679,9 @@ Design notes for the 3D close-up view:
   pages (how many objects are in orbit, how many are Starlinks, how high the ISS is) are counted
   from the satellite lists at build time.  The spacecraft cards (`public/share/`) are screenshots
   of the app, retaken with `node tools/make-share-cards.mjs --spacecraft` while the built site
-  is being served.
+  is being served.  The file `public/googleed13ea0531007a68.html` is Google Search Console's
+  proof that the owner controls the site (the sitemap is submitted there).  It has to stay in
+  the repo, because Google checks for it again from time to time.
 - Pictures of other galaxies (`public/galaxy/pictures/`; the entries of
   `PICTURES` with a `galaxy`): Hubble's Andromeda mosaic, Triangulum, M81,
   Centaurus A, M83, Pinwheel, Whirlpool, Sombrero and Antennae from ESA's
